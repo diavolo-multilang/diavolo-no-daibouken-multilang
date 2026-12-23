@@ -1,0 +1,85 @@
+#include "game_exe.h"
+#include "game_text.h"
+#include "guard.h"
+#include "log.h"
+#include "patterns.h"
+#include "strings.h"
+
+static char b5[5], b6[6], b7[7], b8[8];
+
+static void copies_without_splitting_characters(void) {
+    CHECK_INT(guard_copy(b5, 5, T(L"가나다")), 1); CHECK_STR(b5, T(L"가나"));        /* 4바이트 + 끝 표시 */
+    CHECK_INT(guard_copy(b6, 6, T(L"가나다")), 1); CHECK_STR(b6, T(L"가나"));        /* 반쪽 글자를 남기지 않는다 */
+    CHECK_INT(guard_copy(b7, 7, T(L"가나다")), 0); CHECK_STR(b7, T(L"가나다"));
+    CHECK_INT(guard_copy(b5, 5, ""), 0); CHECK_STR(b5, "");
+    CHECK_INT(guard_copy(b5, 1, "a"), 1); CHECK_STR(b5, "");
+}
+static void appends_without_splitting_characters(void) {
+    strcpy(b5, "a"); CHECK_INT(guard_append(b5, 5, T(L"가나")), 1); CHECK_STR(b5, T(L"a가"));
+    strcpy(b8, "a"); CHECK_INT(guard_append(b8, 8, T(L"가나")), 0); CHECK_STR(b8, T(L"a가나"));
+    strcpy(b5, "abcd"); CHECK_INT(guard_append(b5, 5, "e"), 1); CHECK_STR(b5, "abcd"); CHECK_INT(guard_append(b5, 5, ""), 0);
+}
+static int format(char *dst, size_t size, int *cut, const char *f, ...) {
+    va_list a; va_start(a, f); int n = guard_format(dst, size, f, a, cut); va_end(a); return n;
+}
+static void formats_without_splitting_characters(void) {
+    int cut = 9; char big[64];
+    CHECK_INT(format(b8, 8, &cut, "%s!%d", T(L"가나"), 12345), 7); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"가나!12"));
+    CHECK_INT(format(b8, 8, &cut, "%d%s", 123, T(L"가나다")), 7); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"123가나"));
+    CHECK_INT(format(b8, 8, &cut, "%d%s", 12, T(L"가나다")), 6); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"12가나"));
+    CHECK_INT(format(big, 64, &cut, "%s %3d %-4d| %02x %5.1f%%", "ab", 7, 8, 10, 1.25), 22); CHECK_INT(cut, 0); CHECK_STR(big, "ab   7 8   | 0a   1.2%");
+}
+
+typedef int (*Copy)(char *, size_t, const char *); typedef int (*Format)(char *, size_t, const char *, ...);
+static Image im; static unsigned char *base; static Copy cpy, cat; static Format fmt; static int k, ko; static wchar_t logfile[MAX_PATH];
+
+static void finds_each_function_once(void) {
+    const struct { const char *build; unsigned cpy, cat, fmt; } known[] = {{"10", 0x31f49f, 0x31fb55, 0x1060}, {"03", 0x31ca9f, 0x31d156, 0x1060}};
+    for (int i = 0; i < 2; i++) {
+        unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
+        CHECK(image_find(&x, PATTERN_STRCPY_S, &n) == m + known[i].cpy); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_STRCAT_S, &n) == m + known[i].cat); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_SPRINTF_S, &n) == m + known[i].fmt); CHECK_INT(n, 1);
+    }
+    unsigned char *old = map_exe("KR"); Image x; if (old && image_open(&x, old)) CHECK(!guard_install(&x));
+}
+static void protects_the_functions_inside_the_game(void) {
+    if (!(base = map_exe("10")) || !image_open(&im, base)) return;
+    cpy = (Copy)(base + 0x31f49f); cat = (Copy)(base + 0x31fb55); fmt = (Format)(base + 0x1060);
+    GetTempPathW(MAX_PATH, logfile); wcscat(logfile, L"diavo-guard.txt"); log_open(logfile);
+    CHECK_INT(cpy(b8, 8, "abc"), 0); CHECK_STR(b8, "abc");
+    CHECK(guard_install(&im));
+    CHECK_INT(cpy(b8, 8, "abc"), 0); CHECK_STR(b8, "abc"); CHECK_INT(cat(b8, 8, "de"), 0); CHECK_STR(b8, "abcde");
+    CHECK_INT(cpy(b6, 6, T(L"가나다")), 0); CHECK_STR(b6, T(L"가나"));               /* 원래는 여기서 게임이 꺼진다 */
+    CHECK_INT(cat(b8, 8, T(L"가나")), 0); CHECK_STR(b8, T(L"abcde가"));
+    CHECK_INT(fmt(b8, 8, "%s-%d", "ab", 12), 5); CHECK_STR(b8, "ab-12"); CHECK_INT(fmt(b8, 8, "%d%s", 12, T(L"가나다")), 6); CHECK_STR(b8, T(L"12가나"));
+}
+static void writes_each_cut_string_once(void) {
+    if (!base) return;
+    for (int i = 0; i < 3; i++) cpy(b6, 6, T(L"라마바"));
+    char text[4096]; FILE *f = _wfopen(logfile, L"rb"); CHECK(f != NULL); if (!f) return;
+    text[fread(text, 1, sizeof text - 1, f)] = 0; fclose(f);
+    const char *at = strstr(text, "라마바"); CHECK(at != NULL); CHECK(!at || !strstr(at + 1, "라마바"));
+}
+static void switches_only_cells_that_still_hold_our_text(void) {
+    if (!base) return;
+    char *data = (char *)base + im.data + 0x200000, *item = data, *other = data + 40, *small = data + 80, *renamed = data + 120, outside[40]; int filled, changed;
+    ko = strings_add(parse("# language: ko\nあいう\t가나다라\nえ\t마\n")); k = strings_find(T(L"あいう")); int e = strings_find(T(L"え"));
+    cpy(item, 40, strings_text(ko, k)); cpy(other, 40, strings_text(ko, e)); cpy(small, 6, strings_text(ko, k)); cpy(renamed, 40, strings_text(ko, e));
+    cpy(outside, 40, strings_text(ko, k)); cpy(data + 160, 40, "not ours"); strcpy(renamed, "player");
+    CHECK_INT(guard_switch(0, &filled, &changed), 4); CHECK_INT(filled, 4); CHECK_INT(changed, 3);
+    CHECK_STR(item, T(L"あいう")); CHECK_STR(other, T(L"え")); CHECK_STR(small, T(L"あい")); CHECK_STR(renamed, "player"); CHECK_STR(outside, T(L"가나다라"));
+    CHECK_INT(guard_switch(ko, &filled, &changed), 4); CHECK_INT(changed, 3); CHECK_STR(item, T(L"가나다라")); CHECK_STR(small, T(L"가나"));
+    cpy(item, 40, strings_text(0, e)); guard_switch(ko, &filled, &changed); CHECK_STR(item, T(L"마"));      /* 다른 문장으로 다시 채워진 칸 */
+    item[0] = 0; guard_switch(0, &filled, &changed); CHECK_INT(filled, 3); CHECK_STR(item, "");
+}
+static DWORD WINAPI elsewhere(void *cell) { cpy(cell, 40, strings_text(ko, k)); return 0; }
+static void ignores_other_threads(void) {
+    if (!base) return;
+    int filled, changed, before = guard_switch(ko, &filled, &changed); char *cell = (char *)base + im.data + 0x201000;
+    HANDLE t = CreateThread(NULL, 0, elsewhere, cell, 0, NULL); WaitForSingleObject(t, INFINITE); CloseHandle(t);
+    CHECK_STR(cell, T(L"가나다라")); CHECK_INT(guard_switch(ko, &filled, &changed), before);
+}
+TEST_MAIN(RUN(copies_without_splitting_characters) RUN(appends_without_splitting_characters) RUN(formats_without_splitting_characters)
+          RUN(finds_each_function_once) RUN(protects_the_functions_inside_the_game) RUN(writes_each_cut_string_once)
+          RUN(switches_only_cells_that_still_hold_our_text) RUN(ignores_other_threads))

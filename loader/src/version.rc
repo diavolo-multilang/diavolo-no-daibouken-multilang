@@ -1,0 +1,28 @@
+/* 파일 속성의 「자세히」에 보이는 정보. 이것이 없으면 Windows Defender가 악성으로 의심해 격리한다 */
+#include <windows.h>
+#include "version.h"
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "ProductName", "Diavolo multi-language loader"
+      VALUE "FileDescription", "Language loader for the free game 'Diavolo no Daibouken' 0.16"
+      VALUE "Comments", "Loaded by diavo.exe in place of winmm.dll. Shows translated text and passes every sound call to the Windows winmm.dll."
+      VALUE "FileVersion", VERSION
+      VALUE "ProductVersion", VERSION
+      VALUE "InternalName", "winmm"
+      VALUE "OriginalFilename", "winmm.dll"
+      VALUE "LegalCopyright", "Contains MinHook (BSD 2-Clause License)."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

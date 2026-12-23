@@ -1,0 +1,425 @@
+"""게임을 실제로 켜는 시험의 공용 도구.
+
+원본은 사용자의 Downloads 폴더에서 읽기만 하고, 임시 폴더의 복사본을 실행한다.
+창은 보이지 않는 별도 데스크톱에 만들고 소리를 끈다. 키는 게임 프로세스의 메모리에 직접 넣는다.
+음악은 따로 달라고 할 때만 켠다. 음악을 트는 게임이 여럿이면 원본도 서로 음악 장치를 기다리느라 몇십 초씩 멈춘다.
+"""
+import ctypes as C
+import ctypes.wintypes as W
+import hashlib
+import os
+import shutil
+import stat
+import struct
+import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import devenv
+
+DIST = ROOT / 'build' / 'dist'
+SHOTS = ROOT / 'build' / 'shots'
+SOURCES = devenv.GAMES
+# 시험 도구만 쓰는 위치 (RVA). 로더는 이런 고정 위치를 쓰지 않는다.
+ADDR = {
+    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c),
+    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210),
+}
+ADDR['kr'] = ADDR['10']
+KEY = dict(Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
+           UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
+VK = dict(F9=0x78, UP=0x26, DOWN=0x28, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
+LANG_WINDOW, BOX = 'DiavoLangWindow', '#32770'
+MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
+
+k32 = C.WinDLL('kernel32', use_last_error=True)
+u32 = C.WinDLL('user32', use_last_error=True)
+nt = C.WinDLL('ntdll')
+for lib, name, res, args in (
+    (k32, 'VirtualAllocEx', C.c_void_p, [W.HANDLE, C.c_void_p, C.c_size_t, W.DWORD, W.DWORD]),
+    (k32, 'VirtualProtectEx', W.BOOL, [W.HANDLE, C.c_void_p, C.c_size_t, W.DWORD, C.POINTER(W.DWORD)]),
+    (k32, 'WriteProcessMemory', W.BOOL, [W.HANDLE, C.c_void_p, C.c_char_p, C.c_size_t, C.c_void_p]),
+    (k32, 'ReadProcessMemory', W.BOOL, [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]),
+    (u32, 'CreateDesktopW', W.HANDLE, [W.LPCWSTR, W.LPCWSTR, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]),
+    (u32, 'SetThreadDesktop', W.BOOL, [W.HANDLE]),
+    (u32, 'GetThreadDesktop', W.HANDLE, [W.DWORD]),
+    (u32, 'CloseDesktop', W.BOOL, [W.HANDLE]),
+    (u32, 'PostMessageW', W.BOOL, [W.HWND, W.UINT, W.WPARAM, W.LPARAM]),
+    (u32, 'GetWindowTextW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),
+    (u32, 'GetClassNameW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),
+    (u32, 'GetDlgItem', W.HWND, [W.HWND, C.c_int]),
+    (u32, 'SendMessageW', C.c_ssize_t, [W.HWND, W.UINT, W.WPARAM, C.c_void_p]),
+):
+    f = getattr(lib, name); f.restype = res; f.argtypes = args
+
+
+class STARTUPINFO(C.Structure):
+    _fields_ = [('cb', W.DWORD), ('r', W.LPWSTR), ('desktop', W.LPWSTR), ('title', W.LPWSTR), ('x', W.DWORD), ('y', W.DWORD),
+                ('xs', W.DWORD), ('ys', W.DWORD), ('xc', W.DWORD), ('yc', W.DWORD), ('fa', W.DWORD), ('flags', W.DWORD),
+                ('show', W.WORD), ('cb2', W.WORD), ('r2', C.c_void_p), ('i', W.HANDLE), ('o', W.HANDLE), ('e', W.HANDLE)]
+
+
+class PROCESS_INFORMATION(C.Structure):
+    _fields_ = [('process', W.HANDLE), ('thread', W.HANDLE), ('pid', W.DWORD), ('tid', W.DWORD)]
+
+
+USER_DESKTOP = u32.GetThreadDesktop(k32.GetCurrentThreadId())     # 창을 만들지 않고, 돌아올 자리로만 쓴다
+
+
+def delete(folder):
+    """시험용 복사본을 지운다. 읽기 전용으로 만든 파일도 지우고, 방금 끝난 게임이 놓을 때까지 조금 기다린다"""
+    def retry(fn, path, _):
+        os.chmod(path, stat.S_IWRITE); fn(path)
+    for _ in range(30):
+        try:
+            if folder.exists():
+                shutil.rmtree(folder, onexc=retry)
+            return
+        except OSError:
+            time.sleep(0.1)
+    raise OSError(f'시험 폴더를 지우지 못했다: {folder.name}')
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def available(build):
+    return (SOURCES[build] / 'diavo.exe').exists()
+
+
+class Game:
+    """복사본 하나와 그것을 실행한 프로세스 하나"""
+
+    def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False):
+        self.build, self.addr, self.music = build, ADDR[build], music
+        base = Path(folder) if folder else Path(tempfile.gettempdir()) / 'diavo-test'
+        self.dir = base / f'{build}-{slot}'
+        self._fresh_copy(loader, saves)
+        if prepare:
+            prepare(self.dir)
+        self.original = {n: sha256(self.dir / n) for n in ('diavo.exe', 'data.dat')}
+        self.pi = None
+        # 게임은 같은 데스크톱에 다른 게임이 떠 있으면 스스로 꺼진다. 그래서 하나에 하나씩 쓴다
+        self.desktop_name = f'diavo-{os.getpid()}-{build}-{slot}'
+        self.desktop = u32.CreateDesktopW(self.desktop_name, None, None, 0, 0x10000000, None)
+        if not self.desktop:
+            raise C.WinError(C.get_last_error())
+
+    def _fresh_copy(self, loader, saves):
+        delete(self.dir)
+        self.dir.mkdir(parents=True)
+        src = SOURCES[self.build]
+        for n in ('diavo.exe', 'data.dat'):
+            shutil.copyfile(src / n, self.dir / n)
+        shutil.copytree(src / 'data', self.dir / 'data')
+        for s in (saves or {}).items():
+            shutil.copyfile(s[1], self.dir / s[0])
+        if loader:
+            shutil.copytree(DIST, self.dir, dirs_exist_ok=True)
+
+    # ---- 실행 ----
+    def start(self, patch=None):
+        si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name
+        self.pi = PROCESS_INFORMATION()
+        if not k32.CreateProcessW(str(self.dir / 'diavo.exe'), None, None, None, False, 0x4, None, str(self.dir), C.byref(si), C.byref(self.pi)):
+            raise C.WinError(C.get_last_error())
+        peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
+        self.base = struct.unpack('<I', self.read_at(peb.value + 8, 4))[0]
+        self._install_keys()
+        if patch:
+            patch(self)
+        threading.Thread(target=self._mute, daemon=True).start()
+        slot = self.addr['mci']; unset = self.u32(slot)
+        k32.ResumeThread(self.pi.thread)
+        if not self.music and self.wait(lambda: self.u32(slot) != unset, 5, 0.005):
+            self.write_at(self.u32(slot), bytes.fromhex('31c0 c21000'))    # mciSendString: xor eax, eax; ret 16
+        return self
+
+    def _install_keys(self):
+        """게임이 키를 읽는 호출 하나를 바꿔, 진짜 키에 시험용 키를 더하고 읽은 횟수를 센다"""
+        a = self.addr; self.inj = k32.VirtualAllocEx(self.pi.process, None, 0x1000, 0x3000, 0x40)
+        stub, count = self.inj + 0x200, self.inj + 0x400
+        code = (bytes.fromhex('8b442404 50 e8') + struct.pack('<i', self.base + a['get_keys'] - (stub + 10))
+                + bytes.fromhex('83c404 56 57 51 8b7c2410 be') + struct.pack('<I', self.inj)
+                + bytes.fromhex('b900010000 8a06 0807 46 47 49 75f7 59 5f 5e ff05') + struct.pack('<I', count) + bytes.fromhex('31c0 c3'))
+        self.write_at(stub, code)
+        site = self.base + a['read_keys'] + 0x1b
+        assert self.read_at(site, 1) == b'\xe8'
+        self.write_at(site + 1, struct.pack('<i', stub - (site + 5)))
+        self.write_at(self.base + a['active'], bytes.fromhex('b801000000c3'))   # 창이 앞에 있는 것으로 여기게 한다
+
+    def _mute(self):
+        try:
+            import comtypes
+            from pycaw.pycaw import AudioUtilities
+            comtypes.CoInitialize()
+            for _ in range(100):               # 소리를 처음 낼 때 생기는 자리 하나만 끄면 된다
+                time.sleep(0.2)
+                if not self.pi or not self.alive():
+                    return
+                for s in AudioUtilities.GetAllSessions():
+                    if s.ProcessId == self.pi.pid:
+                        s.SimpleAudioVolume.SetMute(1, None); return
+        except Exception:
+            pass   # 소리를 못 꺼도 시험 결과는 같다
+
+    def loudness(self, seconds, meanwhile=None):
+        """그동안 잰 소리 크기들 (0~1). 음소거해도 잴 수 있다. comtypes를 부른 스레드는 데스크톱을 옮길 수 없어서 따로 돌린다"""
+        out = [0.0]
+
+        def measure():
+            import comtypes
+            from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
+            comtypes.CoInitialize(); end = time.time() + seconds
+            while time.time() < end:
+                for s in AudioUtilities.GetAllSessions():
+                    if s.ProcessId == self.pi.pid:
+                        out.append(s._ctl.QueryInterface(IAudioMeterInformation).GetPeakValue())
+                time.sleep(0.02)
+        t = threading.Thread(target=measure); t.start()
+        if meanwhile:
+            meanwhile()
+        t.join(); return out
+
+    def alive(self):
+        return self.exit_code() == 0x103
+
+    def exit_code(self):
+        c = W.DWORD(); k32.GetExitCodeProcess(self.pi.process, C.byref(c)); return c.value
+
+    def died(self):
+        code = self.exit_code()
+        return AssertionError(f'게임이 꺼졌다 ({code:#x})' + (' 백신이 로더를 막았다' if code == 0xC0000906 else ''))
+
+    def close(self):
+        if self.pi:
+            k32.TerminateProcess(self.pi.process, 0); k32.WaitForSingleObject(self.pi.process, 3000)
+            k32.CloseHandle(self.pi.thread); k32.CloseHandle(self.pi.process); self.pi = None
+
+    def quit(self, timeout=8):
+        """창을 닫아 정상으로 끝낸다. 강제로 끄면 게임이 00.dat를 빈 채로 남겨 다음에 키가 먹지 않는다"""
+        u32.PostMessageW(self.window(), 0x10, 0, 0)
+        return self.ended(timeout)
+
+    def ended(self, timeout=8):
+        """게임이 끝나기를 기다려 종료 코드를 돌려준다. 끝나지 않으면 강제로 끄고 None"""
+        done = k32.WaitForSingleObject(self.pi.process, int(timeout * 1000)) == 0
+        code = self.exit_code(); self.close()
+        return code if done else None
+
+    def remove(self):
+        self.close()
+        u32.SetThreadDesktop(USER_DESKTOP); u32.CloseDesktop(self.desktop)
+        delete(self.dir)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.remove()
+
+    # ---- 메모리 ----
+    def read_at(self, address, n):
+        b = C.create_string_buffer(n)
+        if not k32.ReadProcessMemory(self.pi.process, address, b, n, None):
+            raise C.WinError(C.get_last_error())
+        return b.raw
+
+    def write_at(self, address, data):
+        old = W.DWORD(); h = self.pi.process
+        k32.VirtualProtectEx(h, address, len(data), 0x40, C.byref(old))
+        if not k32.WriteProcessMemory(h, address, bytes(data), len(data), None):
+            raise C.WinError(C.get_last_error())
+        k32.VirtualProtectEx(h, address, len(data), old, C.byref(old)); k32.FlushInstructionCache(h, address, len(data))
+
+    def read(self, rva, n):
+        return self.read_at(self.base + rva, n)
+
+    def u32(self, rva):
+        return struct.unpack('<I', self.read(rva, 4))[0]
+
+    def state(self):
+        return self.u32(self.addr['state'])
+
+    def frames(self):
+        return struct.unpack('<I', self.read_at(self.inj + 0x400, 4))[0]
+
+    # ---- 창 ----
+    def windows(self):
+        """창을 다루는 일은 모두 여기를 거친다. 부른 스레드를 이 게임의 데스크톱으로 옮긴다"""
+        if not u32.SetThreadDesktop(self.desktop):      # 이대로 두면 게임 창을 찾지 못해 키도 넣지 못한다
+            raise C.WinError(C.get_last_error())
+        out = []
+
+        @C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
+        def cb(h, _):
+            p = W.DWORD(); u32.GetWindowThreadProcessId(h, C.byref(p))
+            if p.value == self.pi.pid and u32.IsWindowVisible(h):
+                cls = C.create_unicode_buffer(100); u32.GetClassNameW(h, cls, 100)
+                r = W.RECT(); u32.GetClientRect(h, C.byref(r)); out.append((h, cls.value, r.right * r.bottom))
+            return True
+        u32.EnumWindows(cb, 0)
+        return out
+
+    def window(self, cls=None):
+        """게임 창. cls를 주면 그 클래스의 창"""
+        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, BOX))]
+        return max(found, key=lambda w: w[2])[0] if found else None
+
+    def title(self, cls=None):
+        t = C.create_unicode_buffer(300); u32.GetWindowTextW(self.window(cls), t, 300); return t.value
+
+    def shot(self, name=None, cls=None):
+        from PIL import ImageGrab
+        im = ImageGrab.grab(window=self.window(cls)).convert('RGB')
+        if name:
+            SHOTS.mkdir(parents=True, exist_ok=True); im.save(SHOTS / f'{name}.png')
+        return im
+
+    def notice(self, timeout=10):
+        """안내 대화상자의 글. 뜨지 않으면 None"""
+        if not self.wait(lambda: self.window(BOX), timeout, 0.05):
+            return None
+        t = C.create_unicode_buffer(1000); u32.SendMessageW(u32.GetDlgItem(self.window(BOX), 0xFFFF), 0x0D, 1000, t); return t.value
+
+    def dismiss(self):
+        u32.PostMessageW(self.window(BOX), 0x10, 0, 0)
+        return self.wait(lambda: not self.window(BOX), 3)
+
+    def changed_code(self):
+        """실행 파일과 다른 코드의 위치. 시험 도구가 바꾼 곳은 뺀다"""
+        import analyze
+        exe = analyze.Exe(self.dir / 'diavo.exe'); va, size, raw, stored = exe.sections['.text']; size = min(size, stored)
+        want = bytearray(exe.b[raw:raw + size]); now = self.read(va, size); move = self.base - exe.base
+        for site in exe.relocations():
+            if va <= site < va + size - 3:
+                struct.pack_into('<I', want, site - va, struct.unpack_from('<I', want, site - va)[0] + move & 0xffffffff)
+        ours = {*range(self.addr['read_keys'] + 0x1b, self.addr['read_keys'] + 0x20), *range(self.addr['active'], self.addr['active'] + 6)}
+        return [] if now == want else [va + i for i in range(size) if now[i] != want[i] and va + i not in ours]
+
+    # ---- 조작 ----
+    def tap(self, *names, hold=0.06, gap=0.25):
+        for n in names:
+            self.write_at(self.inj + KEY[n], b'\x01'); time.sleep(hold)
+            self.write_at(self.inj + KEY[n], b'\x00'); time.sleep(gap)
+
+    def post_key(self, vk, cls=None, repeat=False):
+        h = self.window(cls)
+        u32.PostMessageW(h, 0x100, vk, 0x40000001 if repeat else 1)
+        if not repeat:
+            u32.PostMessageW(h, 0x101, vk, 0xC0000001 - (1 << 32))
+
+    def open_window(self):
+        """F9로 언어 창을 연다"""
+        self.post_key(VK['F9'])
+        return self.wait(lambda: self.window(LANG_WINDOW), 3, 0.02)
+
+    def press(self, *names):
+        """언어 창에 키를 넣는다"""
+        for n in names:
+            if self.window(LANG_WINDOW):
+                self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
+
+    def closed(self, timeout=3):
+        """언어 창이 닫히고 게임이 다시 움직이기 시작할 때까지"""
+        gone = self.wait(lambda: not self.window(LANG_WINDOW), timeout, 0.02); n = self.frames()
+        return gone and self.wait(lambda: self.frames() > n + 1, timeout, 0.02)
+
+    def log(self):
+        return (self.dir / 'diavo_lang' / 'log.txt').read_text(encoding='utf-8')
+
+    def wait(self, cond, timeout=10, step=0.05):
+        t = time.time()
+        while time.time() - t < timeout:
+            if not self.alive():
+                raise self.died()
+            if cond():
+                return True
+            time.sleep(step)
+        return False
+
+    def wait_menu(self, timeout=40):
+        """타이틀 메뉴까지 넘긴다"""
+        t = time.time()
+        while time.time() - t < timeout:
+            if not self.alive():
+                raise self.died()
+            if self.window() and self.state() == MENU:
+                time.sleep(0.5); return self
+            if self.window() and self.state() < MENU - 2:   # 로고와 타이틀. 그 뒤는 저절로 메뉴까지 간다
+                self.tap('Z', gap=0.3)
+            else:                                           # 여기서 더 누르면 메뉴의 첫 줄을 고르게 된다
+                time.sleep(0.05)
+        raise AssertionError(f'메뉴에 가지 못했다 (상태 {self.state()})')
+
+    def choose(self, row):
+        """타이틀 메뉴에서 row번째 줄을 고른다"""
+        for _ in range(12):
+            if self.u32(self.addr['cursor']) == row:
+                break
+            self.tap('DOWN', gap=0.15)
+        self.tap('Z')
+
+    def playing(self):
+        """조작할 수 있는 때인지. 그때는 오른쪽에 장비 칸이 나와 있다"""
+        im = self.shot(); s = im.width // 420; r, _, b = im.getpixel((352 * s, 90 * s))
+        return b > 120 > r
+
+    def begin(self, timeout=45):
+        """메뉴에서 모험을 시작해 조작할 수 있는 곳까지 간다. 저장 파일이 있으면 이어 하고, 없으면 도입부를 넘겨 집까지 간다"""
+        self.choose(0); time.sleep(0.8); return self.skip(timeout)
+
+    def skip(self, timeout=45):
+        """대사를 넘겨 조작할 수 있는 곳까지 간다"""
+        t = time.time()
+        while not self.playing():
+            if time.time() - t > timeout:
+                raise AssertionError('조작할 수 있는 곳까지 가지 못했다')
+            self.tap('Z', hold=0.04, gap=0.06)
+        time.sleep(0.5); return self
+
+    def offline(self):
+        """통신 모드가 켜져도 서버에 접속하지 못하게 한다. 이 프로세스 안의 connect만 바꾼다"""
+        self.write_at(self.u32(self.addr['connect']), bytes.fromhex('83c8ff c20c00'))   # or eax, -1; ret 12
+
+    def untouched(self):
+        """원본 파일이 그대로인지"""
+        return all(sha256(self.dir / n) == h for n, h in self.original.items())
+
+
+def japanese_codepage(g):
+    """로더 없이 문자 코드만 932로 고정한다. start(patch=…)에 넘긴다"""
+    site = g.base + g.addr['codepage']; room = g.inj + 0x700        # DxLib이 찾은 GetOEMCP의 주소를 적어 두는 명령
+    kind, slot = struct.unpack('<BI', g.read_at(site, 5)); assert kind == 0xA3
+    g.write_at(room, bytes.fromhex('b8a4030000c3'))                 # mov eax, 932; ret
+    g.write_at(room + 16, b'\xc7\x05' + struct.pack('<II', slot, room) + b'\xe9' + struct.pack('<i', site + 5 - (room + 31)))
+    g.write_at(site, b'\xe9' + struct.pack('<i', room + 16 - (site + 5)))
+
+
+def white(im, box):
+    """그 안에서 흰 글자가 차지한 자리"""
+    return [p > 235 for p in im.crop(box).convert('L').tobytes()]
+
+
+def parallel(fn, items):
+    """게임 여러 개를 한꺼번에 돌린다"""
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(fn, items))
+
+
+class Check:
+    """assert 대신 모두 돌려 보고 끝에 정리한다"""
+    def __init__(self):
+        self.bad = 0
+
+    def __call__(self, ok, text):
+        print(('ok   ' if ok else 'FAIL ') + text); self.bad += not ok; return ok
+
+    def done(self):
+        print('모두 통과' if not self.bad else f'{self.bad}개 실패'); sys.exit(1 if self.bad else 0)
