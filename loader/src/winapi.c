@@ -39,8 +39,12 @@ static int to_game(const wchar_t *text, char *out, int cap) {
 
 /* ---- 통신 창과 대화상자 (가져오기 표) ---- */
 
+/* 게임이 …A로 등록한 창은 제목이 이 PC의 문자 코드를 거쳐 가서, 한국어 Windows가 아니면 한글이 ?가 된다. 거치지 않게 한 번 더 적는다 */
+static void keep_title(HWND h, const wchar_t *w) {
+    if (h && !IsWindowUnicode(h)) DefWindowProcW(h, WM_SETTEXT, 0, (LPARAM)w);
+}
 static BOOL WINAPI set_window_text(HWND h, LPCSTR text) {
-    wchar_t *w = from_game(text, -1); BOOL ok = SetWindowTextW(h, w); free(w); return ok;
+    wchar_t *w = from_game(text, -1); BOOL ok = SetWindowTextW(h, w); keep_title(h, w); free(w); return ok;
 }
 static int WINAPI get_window_text(HWND h, LPSTR out, int cap) {
     wchar_t *w = cap > 0 ? calloc(cap, sizeof *w) : NULL;
@@ -54,7 +58,7 @@ static HWND WINAPI create_window(DWORD ex, LPCSTR class, LPCSTR text, DWORD styl
     wchar_t name[257], *w = from_game(text, -1); const wchar_t *c = (const wchar_t *)class;     /* 이름 대신 번호일 수 있다 */
     if (HIWORD(class)) { MultiByteToWideChar(GetACP(), 0, class, -1, name, 257); c = name; }      /* 등록할 때 Windows가 이렇게 읽었다 */
     HWND h = CreateWindowExW(ex, c, w, style, x, y, cx, cy, parent, menu, module, param);
-    free(w); return h;
+    keep_title(h, w); free(w); return h;
 }
 static BOOL WINAPI text_out(HDC dc, int x, int y, LPCSTR text, int bytes) {
     wchar_t *w = from_game(text, strnlen(text, bytes));     /* 길이는 일본어 문장의 것이라 번역문보다 길 수 있다 */

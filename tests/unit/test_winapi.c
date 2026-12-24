@@ -16,6 +16,10 @@ static const char *text_of(HWND h) {                     /* 창에 실제로 보
     w[at][0] = 0; GetWindowTextW(h, w[at], 256); WideCharToMultiByte(CP_UTF8, 0, w[at], -1, u[at], 800, NULL, NULL);
     return u[at];
 }
+static const char *title_of(HWND h) {                    /* 제목 줄에 보이는 글. 게임이 …A로 등록한 창은 위처럼 읽으면 이 PC의 글자로 한 번 바뀐다 */
+    static wchar_t w[256]; static char u[800];
+    w[0] = 0; InternalGetWindowText(h, w, 256); WideCharToMultiByte(CP_UTF8, 0, w, -1, u, sizeof u, NULL, NULL); return u;
+}
 static HWND make(const char *text) { return CreateWindowExA(0, "STATIC", text, WS_CHILD, 0, 0, 10, 10, HWND_MESSAGE, NULL, NULL, NULL); }
 
 static void which_paths_the_game_made(void) {
@@ -46,8 +50,16 @@ static void a_class_given_by_number_works(void) {
     ATOM atom = RegisterClassExA(&c);
     HWND a = CreateWindowExA(0, (LPCSTR)(size_t)atom, T(L"로그인"), WS_CHILD, 0, 0, 9, 9, HWND_MESSAGE, NULL, c.hInstance, NULL);
     HWND b = CreateWindowExA(0, c.lpszClassName, T(L"채팅"), WS_CHILD, 0, 0, 9, 9, HWND_MESSAGE, NULL, c.hInstance, NULL);
-    CHECK_STR(text_of(a), "로그인");  CHECK_STR(text_of(b), "채팅");
+    CHECK_STR(title_of(a), "로그인");  CHECK_STR(title_of(b), "채팅");
     DestroyWindow(a); DestroyWindow(b);
+}
+static void titles_do_not_depend_on_the_language_of_windows(void) {      /* 한글과 반각 가나를 함께 가진 문자 코드는 없다. 어느 Windows에서나 한쪽이 ?가 되던 것 */
+    WNDCLASSEXA c = {sizeof c, 0, DefWindowProcA, 0, 0, GetModuleHandleW(NULL), NULL, NULL, NULL, NULL, "title", NULL}; RegisterClassExA(&c);
+    HWND h = CreateWindowExA(0, "title", T(L"통신 ｱ込"), WS_CHILD, 0, 0, 9, 9, HWND_MESSAGE, NULL, c.hInstance, NULL);
+    CHECK_STR(title_of(h), "통신 ｱ込");
+    SetWindowTextA(h, T(L"접속 ｲ込"));        CHECK_STR(title_of(h), "접속 ｲ込");
+    SetWindowTextA(h, NULL);                 CHECK_STR(title_of(h), "");
+    DestroyWindow(h);
 }
 static unsigned picture(int wide, const char *text, int bytes) {   /* 그린 그림의 해시 */
     static const wchar_t W[] = L"닉네임"; static unsigned px[200 * 40];
@@ -182,7 +194,7 @@ static void cleans_up(void) {
     DeleteFileW(L"問題\\シ問題.btq"); DeleteFileW(L"問題\\한글문제.btq"); DeleteFileW(L"問題\\abc.btq"); DeleteFileW(L"問題\\뷁\x2603.btq"); DeleteFileW(long_name()); RemoveDirectoryW(L"問題"); DeleteFileW(L"보통.txt");
     SetCurrentDirectoryW(home); CHECK(RemoveDirectoryW(work));
 }
-TEST_MAIN(RUN(which_paths_the_game_made) RUN(installs) RUN(window_text_goes_both_ways) RUN(a_class_given_by_number_works)
+TEST_MAIN(RUN(which_paths_the_game_made) RUN(installs) RUN(window_text_goes_both_ways) RUN(a_class_given_by_number_works) RUN(titles_do_not_depend_on_the_language_of_windows)
           RUN(drawing_stops_at_the_end_of_the_text) RUN(message_boxes_are_readable) RUN(the_title_follows_the_language) RUN(an_unknown_title_stays)
           RUN(japanese_folder_names_are_japanese) RUN(found_names_are_in_game_letters) RUN(only_files_the_game_can_open_are_listed) RUN(opening_and_deleting_use_the_same_names)
           RUN(the_equipment_file_opens_in_notepad) RUN(cleans_up))
