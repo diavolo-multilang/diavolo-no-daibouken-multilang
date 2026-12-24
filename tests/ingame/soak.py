@@ -1,7 +1,7 @@
 """오래 돌리기: 아무 키나 누르면서 언어 전환을 되풀이해도 게임이 꺼지지 않는지
     python tests/ingame/soak.py 1 2 3      번호마다 게임 4개를 1분 안쪽으로 돌린다. 여섯 번이면 합계 20분이 넘는다
 
-'new'는 새 게임의 대사, 집, 첫 던전에서, 'dungeon'은 저장해 둔 던전에서 전환한다. 끝나면 창을 닫아 저장하고 저장 파일도 본다.
+'new'는 새 게임의 대사, 집, 첫 던전에서, 'dungeon'은 저장해 둔 던전에서 전환한다. F9 창과 게임 안의 「언어」 줄을 모두 쓴다. 끝나면 창을 닫아 저장하고 저장 파일도 본다.
 음악은 넷 중 하나만, 번호마다 돌아가며 켠다. 여럿이면 원본도 서로 음악 장치를 기다리느라 멈춘다.
 """
 import random
@@ -42,7 +42,7 @@ class Player:
 
     def reach(self):
         """타이틀에서 조작할 수 있는 곳까지. 대사 중에도 바꾼다"""
-        self.g.start().wait_menu(); self.g.offline(); self.switch('타이틀')
+        self.g.start().wait_menu(); self.g.offline(); self.switch('타이틀'); self.g.choose(3); self.switch_by_row('타이틀 메뉴', 3)
         self.g.choose(0); time.sleep(0.5)
         while not self.g.playing():
             self.tap(*['Z'] * 8)
@@ -50,6 +50,14 @@ class Player:
                 self.switch('대사')
         self.switch('집이나 던전')
         self.tap('A'); time.sleep(0.2); self.switch('메뉴를 연 상태'); self.tap('Z'); time.sleep(0.2); self.switch('메뉴를 연 상태'); self.tap('X', 'X', 'X')
+        time.sleep(0.3); self.g.open_settings(7); self.switch_by_row('설정 화면', 3); self.tap('X', 'X', 'X')
+
+    def switch_by_row(self, place, times):
+        """커서가 「언어」 줄에 있을 때 결정을 눌러 바꾼다"""
+        before = self.g.log().count('language: '); self.g.tap(*['Z'] * times, gap=0.15); self.keys += ['Z'] * times
+        if self.g.log().count('language: ') != before + times:
+            raise AssertionError(f'{place}의 「언어」 줄로 바뀌지 않는다')
+        self.places.append(place)
 
     def wander(self, end):
         while time.time() < end:

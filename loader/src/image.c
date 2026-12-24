@@ -81,3 +81,10 @@ int image_poke(void *where, const void *bytes, unsigned size) {
     FlushInstructionCache(GetCurrentProcess(), where, size);
     return 1;
 }
+
+int image_call(unsigned char *site, unsigned size, const void *to) {
+    unsigned char code[7] = {0xE8, 0, 0, 0, 0, 0x90, 0x90};
+    int distance = (int)((const unsigned char *)to - (site + 5));
+    memcpy(code + 1, &distance, 4);
+    return image_poke(site, code, size);
+}

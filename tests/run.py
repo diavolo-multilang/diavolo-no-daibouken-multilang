@@ -56,7 +56,8 @@ def main():
         lines = out.strip().splitlines()
         print(('PASS' if code == 0 else 'FAIL'), name, '|', lines[-1] if lines else '')
         if code != 0 or opt.v:
-            print('\n'.join('    ' + s for s in lines[-(200 if opt.v else 14):]))
+            shown = lines[-200:] if opt.v else [s for s in lines[:-14] if s.startswith('FAIL')] + lines[-14:]     # 앞쪽에서 실패한 줄도 빠뜨리지 않는다
+            print('\n'.join('    ' + s for s in shown))
     print(f'{len(results) - len(bad)}/{len(results)} 통과')
     return 1 if bad or not results else 0
 

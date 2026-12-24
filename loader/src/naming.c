@@ -78,7 +78,6 @@ int naming_install(const Image *im) {
     at.cursor = ADDRESS(f + 0x21); at.slots = ADDRESS(f + 0x33); at.count = ADDRESS(f + 0x39); at.width = ADDRESS(f + 0x47); at.history = ADDRESS(history);
     at.ok = ADDRESS(keys + 3); at.keys = ADDRESS(keys + 16); at.bytes = ADDRESS(bytes + 2);
     if (ADDRESS(keys + 9) != at.count) return 0;
-    unsigned char call[5] = {0xE8}; int distance = (int)((unsigned char *)frame_stub - (site + 5)); memcpy(call + 1, &distance, 4);
     if (MH_CreateHook(f, (void *)on_naming, (void **)&real_naming) != MH_OK || MH_EnableHook(f) != MH_OK) return 0;
-    return image_poke(site, call, sizeof call);
+    return image_call(site, 5, (void *)frame_stub);
 }

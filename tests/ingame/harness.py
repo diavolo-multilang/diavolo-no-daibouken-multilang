@@ -28,14 +28,15 @@ SHOTS = ROOT / 'build' / 'shots'
 SOURCES = devenv.GAMES
 # 시험 도구만 쓰는 위치 (RVA). 로더는 이런 고정 위치를 쓰지 않는다.
 ADDR = {
-    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c, draw=0x1ae020, naming=0x101cc0),
-    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210, draw=0x1ab610, naming=0xff930),
+    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c, draw=0x1ae020, naming=0x101cc0, setting=0xcb7727, place=0xc263ac, play=0x18f400, effects=0xc25f40),
+    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210, draw=0x1ab610, naming=0xff930, setting=0xcb3243, place=0xc223ac, play=0x18ca00, effects=0xc21f40),
 }
 ADDR['kr'] = ADDR['10']
 KEY = dict(F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
 VK = dict(F9=0x78, UP=0x26, DOWN=0x28, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
 LANG_WINDOW, NAME_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', '#32770'
+EFFECTS = {0: '이동', 0xfc: '오류', 0x1c0: '결정'}      # effects에서의 거리 → 메뉴에서 나는 효과음
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
 
 k32 = C.WinDLL('kernel32', use_last_error=True)
@@ -128,7 +129,7 @@ class Game:
     # ---- 실행 ----
     def start(self, patch=None):
         si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name
-        self.pi = PROCESS_INFORMATION(); self.ring = 0
+        self.pi = PROCESS_INFORMATION(); self.ring = self.played = 0
         if not k32.CreateProcessW(str(self.dir / 'diavo.exe'), None, None, None, False, 0x4, None, str(self.dir), C.byref(si), C.byref(self.pi)):
             raise C.WinError(C.get_last_error())
         peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
@@ -345,6 +346,25 @@ class Game:
         self.write_at(room, code + b'\xe9' + struct.pack('<i', site + 5 - (room + len(code) + 5)))
         self.write_at(site, b'\xe9' + struct.pack('<i', room - (site + 5)))
 
+    # ---- 효과음 ----
+    def effects(self, meanwhile, seconds=0.2):
+        """그동안 게임이 낸 효과음의 이름을 차례로. 소리의 크기를 재는 것과 달리 PC가 바빠도 틀리지 않는다"""
+        if not self.played:
+            self._record_effects()
+        self.write_at(self.played, bytes(4)); meanwhile(); time.sleep(seconds)
+        count = struct.unpack('<I', self.read_at(self.played, 4))[0]; names = {self.u32(self.addr['effects'] + k): v for k, v in EFFECTS.items()}
+        return [names.get(n, '다른 소리') for n in struct.unpack(f'<{count}I', self.read_at(self.played + 4, 4 * count))]
+
+    def _record_effects(self):
+        """DxLib의 PlaySoundMem이 맨 처음 부르는 함수 앞에 끼어들어 넘어온 소리 번호를 적는다"""
+        room = k32.VirtualAllocEx(self.pi.process, None, 0x2000, 0x3000, 0x40); self.played = room + 0x1000
+        site = self.base + self.addr['play'] + 3; kind, distance = struct.unpack('<Bi', self.read_at(site, 5)); assert kind == 0xe8
+        p = lambda v: struct.pack('<I', v)
+        code = (b'\x50\x51\xa1' + p(self.played) + b'\xff\x05' + p(self.played) + bytes.fromhex('25ff000000 8b4d08 890c85') + p(self.played + 4)
+                + b'\x59\x58\xe9')
+        self.write_at(room, code + struct.pack('<i', site + 5 + distance - (room + len(code) + 4)))
+        self.write_at(site + 1, struct.pack('<i', room - (site + 5)))
+
     # ---- 조작 ----
     def tap(self, *names, hold=0.06, gap=0.25):
         for n in names:
@@ -425,6 +445,15 @@ class Game:
                 raise AssertionError('조작할 수 있는 곳까지 가지 못했다')
             self.tap('Z', hold=0.04, gap=0.06)
         time.sleep(0.5); return self
+
+    def open_settings(self, row=None):
+        """게임 메뉴 → 설정 → 시스템. row를 주면 커서를 그 줄로 옮긴다"""
+        self.tap('A', gap=0.4); self.tap('RIGHT', 'DOWN', 'Z', 'UP', 'UP', 'Z')
+        for _ in range(8):
+            if row in (None, self.read(self.addr['setting'], 1)[0]):
+                break
+            self.tap('DOWN', gap=0.12)
+        time.sleep(0.2)
 
     def offline(self):
         """통신 모드가 켜져도 서버에 접속하지 못하게 한다. 이 프로세스 안의 connect만 바꾼다"""

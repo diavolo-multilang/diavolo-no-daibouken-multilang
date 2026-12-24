@@ -35,7 +35,7 @@ static int number(const wchar_t *s, int low, int high, int otherwise) {
     return n >= low && n <= high ? n : otherwise;
 }
 
-static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown"};
+static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown", L"menu"};
 
 static void header(TextFile *f, wchar_t *line) {
     wchar_t *value = wcschr(line, L':');

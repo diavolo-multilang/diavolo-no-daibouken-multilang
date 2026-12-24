@@ -13,4 +13,5 @@ void  *image_find(const Image *im, const char *pattern, int *count);       /* �
 void **image_import(const Image *im, const char *dll, const char *name);   /* 가져오기 표에서 그 함수의 칸 */
 void   image_each_reloc(const Image *im, void (*fn)(unsigned *site, void *arg), void *arg);  /* 주소가 적힌 곳 전부 */
 int    image_poke(void *where, const void *bytes, unsigned size);          /* 보호된 메모리에 쓴다 */
+int    image_call(unsigned char *site, unsigned size, const void *to);     /* size바이트짜리 명령(5~7)을 to를 부르는 명령으로 바꾼다 */
 #endif

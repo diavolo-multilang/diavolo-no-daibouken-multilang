@@ -1,4 +1,4 @@
-"""일본어로 고른 화면이 원본과 같은지. 원본은 로더 없이 문자 코드만 932로 고정해서 켠다
+"""일본어로 고른 화면이 원본과 같은지. 원본은 로더 없이 문자 코드만 932로 고정해서 켠다. 「언어」 줄이 들어간 자리만 뺀다
 
 타이틀 메뉴와 설정 화면은 움직이지 않는 점끼리 비교하고, 도입부의 대사는 글이 다 나온 모습을 차례로 비교한다.
 """
@@ -10,6 +10,7 @@ from harness import Check, Game, available, japanese_codepage, parallel
 check = Check()
 LINES = 14                           # 비교할 대사의 수
 TALK = (12, 252, 330, 292)           # 대사 칸의 글자 자리. 아래쪽의 깜박이는 ▼는 뺀다
+OURS = {'타이틀 메뉴': (45, 98, 164, 118), '시스템 설정': (107, 229, 308, 263)}      # 로더가 「언어」 줄을 넣은 자리
 
 
 def dots(im):
@@ -24,9 +25,11 @@ def still(g, seconds):
     return out
 
 
-def different(a, b):
-    """둘 다 움직이지 않는데 서로 다른 점의 수와, 비교한 점의 비율(%)"""
-    both = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
+def different(a, b, ours=(0, 0, 0, 0)):
+    """둘 다 움직이지 않는데 서로 다른 점의 수와, 비교한 점의 비율(%). ours 안은 보지 않는다"""
+    left, top, right, bottom = ours; width = 420 * round((len(a) / (420 * 340)) ** 0.5); s = width // 420
+    both = [(x, y) for i, (x, y) in enumerate(zip(a, b)) if x is not None and y is not None
+            and not (left <= i % width // s < right and top <= i // width // s < bottom)]
     return sum(x != y for x, y in both), len(both) * 100 // len(a)
 
 
@@ -71,7 +74,7 @@ seen = dict(zip(jobs, parallel(tour, jobs)))
 for b in builds:
     ours, original = seen[b, 'ja'], seen[b, 'original']
     for name in ('타이틀 메뉴', '게임 메뉴', '설정', '시스템 설정'):
-        bad, compared = different(ours[name], original[name])
+        bad, compared = different(ours[name], original[name], OURS.get(name, (0, 0, 0, 0)))
         check(bad == 0 and compared > 90, f'-{b} {name}: 움직이지 않는 점({compared}%) 가운데 원본과 다른 점 {bad}개')
     a, o = ours['대사'], original['대사']
     check(len(o) == LINES and a == o, f'-{b} 대사: {sum(x == y for x, y in zip(a, o))}/{len(o)}개가 똑같다')

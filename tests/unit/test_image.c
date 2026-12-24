@@ -40,4 +40,9 @@ static void rejects_other_files(void) {
     CHECK(!image_open(&im, NULL));
     CHECK(!image_open(&im, (void *)"not an executable, just some text that is long enough to be read safely ......"));
 }
-TEST_MAIN(RUN(finds_byte_patterns) RUN(opens_the_original_builds) RUN(walks_relocations) RUN(rejects_other_files))
+static void puts_a_call_in_place_of_an_instruction(void) {
+    static unsigned char code[8]; memset(code, 0xCC, sizeof code);
+    CHECK(image_call(code, 7, code + 100));
+    CHECK_INT(code[0], 0xE8); CHECK_INT(*(int *)(code + 1), 95); CHECK_INT(code[5], 0x90); CHECK_INT(code[6], 0x90); CHECK_INT(code[7], 0xCC);   /* 남는 자리는 nop */
+}
+TEST_MAIN(RUN(finds_byte_patterns) RUN(puts_a_call_in_place_of_an_instruction) RUN(opens_the_original_builds) RUN(walks_relocations) RUN(rejects_other_files))

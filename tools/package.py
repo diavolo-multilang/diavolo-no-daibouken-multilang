@@ -31,13 +31,13 @@ def scan_with_defender(path):
     print('Windows Defender: 탐지 없음')
 
 
-def make(rows=None, scan=True):
+def make(rows=None, scan=True, folder=BUILD):
     """이미 만들어 둔 build/dist를 묶는다. 번역 표에 오류가 있으면 만들지 않는다"""
     header = (ROOT / 'translations' / 'ko.header.txt').read_text(encoding='utf-8')
     export.build(rows or tsv.load(), 'ko', header)
     version = build.version(header)
     year, month, _ = map(int, version.split('.'))
-    out = BUILD / f'diavolo-multilang-{version}.zip'
+    out = folder / f'diavolo-multilang-{version}.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in FILES:                                                     # 날짜를 고정해, 같은 소스에서 언제나 같은 파일이 나오게 한다
             info = zipfile.ZipInfo(name, (year, month, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED

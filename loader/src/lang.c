@@ -86,6 +86,8 @@ void lang_set(int i) {
         log_line("settings.ini cannot be written: the choice lasts until the game closes");
 }
 
+void lang_next(void) { lang_set((current + 1) % count); }
+
 int lang_count(void) { return count; }
 int lang_current(void) { return current; }
 const wchar_t *lang_name(int i) { return i ? langs[i].file->name : L"日本語"; }
@@ -93,9 +95,11 @@ const wchar_t *lang_version(int i) {
     if (i) return langs[i].file->version;
     return current ? lang_label(current, LABEL_ORIGINAL) : L"オリジナル";
 }
-const wchar_t *lang_help(int i) { return i ? lang_label(i, LABEL_HELP) : L"↑↓ 選ぶ   Enter 決定   Esc 閉じる"; }
+const wchar_t *lang_help(int i) { return lang_label(i, LABEL_HELP); }
 const char *lang_code(int i) { return i ? langs[i].file->code : "ja"; }
 const wchar_t *lang_label(int i, int label) {
-    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: "};
-    return i && *langs[i].file->labels[label] ? langs[i].file->labels[label] : ENGLISH[label];
+    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language"};
+    static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語"};
+    const wchar_t *own = i ? langs[i].file->labels[label] : JAPANESE[label];
+    return own && *own ? own : ENGLISH[label];
 }

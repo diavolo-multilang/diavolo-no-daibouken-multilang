@@ -10,7 +10,7 @@
 
 1. [Releases](../../releases)에서 압축 파일을 받습니다.
 2. 안에 든 `winmm.dll`과 `diavo_lang` 폴더를 일본어 원본 게임의 `diavo.exe` 옆에 넣습니다.
-3. 게임을 켜고 F9를 눌러 언어를 고릅니다.
+3. 게임을 켜고 타이틀 메뉴의 「언어」에서 고릅니다. 게임 중에는 A → 설정 → 시스템의 「언어」에서 바꾸거나 F9를 누릅니다.
 
 기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 저장 파일 옮기기, 한글로 이름 짓기, 지우기는 [설명서](docs/README-player.txt)에 있습니다.
 
@@ -22,9 +22,9 @@
 
 ## 어떻게 동작하나
 
-`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, F9 언어 창과 이름 입력창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
+`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, F9 언어 창과 이름 입력창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
 
-자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md)와 [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
+자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
 
 ## 폴더
 

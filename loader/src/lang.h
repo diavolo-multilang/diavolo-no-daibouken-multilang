@@ -8,6 +8,7 @@ int  lang_load_all(const wchar_t *folder);         /* folder의 *.txt 중 번역
 int  lang_first(unsigned short windows_language);  /* 처음 쓸 언어: settings.ini에 적힌 것, 없으면 Windows 언어에 맞는 것 */
 void lang_use(int i);                              /* 바꾼다. 게임의 주 스레드에서만 부른다 */
 void lang_set(int i);                              /* 바꾸고, 다음에도 쓰도록 settings.ini에 적는다 */
+void lang_next(void);                              /* 다음 번호로 lang_set. 마지막 다음은 처음이다 */
 int  lang_count(void);
 int  lang_current(void);
 const wchar_t *lang_name(int i);                   /* 한국어 */

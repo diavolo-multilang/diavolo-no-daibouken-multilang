@@ -6,6 +6,7 @@
 #include "lang.h"
 #include "naming.h"
 #include "log.h"
+#include "menu.h"
 #include "notice.h"
 #include "patcher.h"
 #include "ui.h"
@@ -55,6 +56,7 @@ static void loader_init(void) {
     hooks_start();
     winapi_install(&game);
     if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");
+    if (!menu_install(&game)) log_line("language rows not found: use F9");
     lang_use(lang_first(windows));
     ui_start();
 }

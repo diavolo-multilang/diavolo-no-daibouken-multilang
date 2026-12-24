@@ -1,6 +1,8 @@
 import hashlib
+import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 
 import common
 import package
@@ -12,7 +14,8 @@ FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/hangul.otf', 'diavo_lang/
 class Package(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.zip = package.make(scan=False)          # 백신 검사는 배포할 때 하고, 시험은 test_scan이 따로 본다
+        folder = tempfile.TemporaryDirectory(); cls.addClassCleanup(folder.cleanup); cls.folder = Path(folder.name)       # build에 만들면 내보낸 묶음을 덮어쓴다
+        cls.zip = package.make(scan=False, folder=cls.folder)          # 백신 검사는 배포할 때 하고, 시험은 test_scan이 따로 본다
 
     def test_has_exactly_the_files_a_player_needs(self):
         with zipfile.ZipFile(self.zip) as z:
@@ -33,11 +36,11 @@ class Package(unittest.TestCase):
 
     def test_same_sources_give_the_same_file(self):
         first = hashlib.sha256(self.zip.read_bytes()).hexdigest()
-        self.assertEqual(hashlib.sha256(package.make(scan=False).read_bytes()).hexdigest(), first)
+        self.assertEqual(hashlib.sha256(package.make(scan=False, folder=self.folder).read_bytes()).hexdigest(), first)
 
     def test_stops_when_the_table_has_errors(self):
         with self.assertRaises(SystemExit) as stop:
-            package.make([row('持ち物', '가지고 있는 물건 전부', limit=5)], scan=False)
+            package.make([row('持ち物', '가지고 있는 물건 전부', limit=5)], scan=False, folder=self.folder)
         self.assertIn('too-long', str(stop.exception))
 
 
