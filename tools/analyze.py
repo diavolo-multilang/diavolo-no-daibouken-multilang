@@ -17,6 +17,8 @@ NOT_TEXT = {'UUUUUUﾅｿ', 'ﾍ喃3', 'ﾕｫ\x80U+', '陞\n', '`矧'}       # 
 GAP = 0xA000            # 게임 문장은 한곳에 모여 있다. 이보다 멀리 떨어진 것은 DxLib 같은 라이브러리의 문장이다
 PUSH = 0x68             # push imm32
 SLOT = 30               # .data에 바로 들어 있는 던전 이름 한 칸
+LOCKED = 40             # 사망 원인, 칭호, 모험 결과는 40바이트씩 암호화되어 있다. 이 열쇠와 XOR하면 풀린다
+KEY = struct.pack('<10I', *(0xaa526c95, 0xbd1206f5, 0xad566c13, 0xfd4b1a33) * 2, 0x0132015f, 0x0132015f)
 PATTERNS = devenv.ROOT / 'loader' / 'src' / 'patterns.h'
 
 
@@ -162,22 +164,37 @@ def scan(path, names=()):
     return sorted(out.values(), key=lambda f: f.order)
 
 
+def locked(path):
+    """코드가 네 조각의 상수로 갖고 있는 암호화된 문장. movaps 두 쌍과 mov 둘로 칸에 옮긴 뒤 푼다"""
+    exe = Exe(path); out = []
+    for m in re.finditer(rb'\x0f\x28\x05(....)\x0f\x29\x05....' * 2 + rb'\xc7\x05....(....)' * 2, exe.b, re.S):
+        a, b = (exe.offset(struct.unpack('<I', x)[0] - exe.base) for x in m.groups()[:2])
+        text = bytes(x ^ y for x, y in zip(exe.b[a:a + 16] + exe.b[b:b + 16] + m[3] + m[4], KEY)).split(b'\0')[0]
+        if not text.isascii():                                    # 영문은 함수 이름이다
+            out.append(text.decode('cp932'))
+    return list(dict.fromkeys(out))
+
+
 def main():
     rows = {r.ja: r for r in tsv.load()}
     found = {f.ja: f for f in scan(sys.argv[1], rows)}
-    new, gone = [f for f in found.values() if f.ja not in rows], [r for r in rows.values() if r.ja not in found]
+    new, gone = [f for f in found.values() if f.ja not in rows], [r for r in rows.values() if r.ja not in found and r.kind != 'data']
     changed = [f for f in found.values() if f.ja in rows and rows[f.ja].limit != f.limit]
-    print(f'실행 파일 {len(found)}문장, 표 {len(rows)}문장: 표에 없는 문장 {len(new)}, 실행 파일에 없는 문장 {len(gone)}, 칸 크기가 다른 문장 {len(changed)}')
+    hidden = [ja for ja in locked(sys.argv[1]) if ja not in rows]
+    print(f'실행 파일 {len(found)}문장, 표 {len(rows)}문장: 표에 없는 문장 {len(new)}, 표에 없는 암호화된 문장 {len(hidden)}, '
+          f'실행 파일에 없는 문장 {len(gone)}, 칸 크기가 다른 문장 {len(changed)}')
     if '--update' in sys.argv:
         for f in new:
             rows[f.ja] = tsv.Row(tsv.make_id(f.ja), f.ja)
         for f in found.values():
             rows[f.ja] = rows[f.ja]._replace(limit=f.limit)
+        for ja in hidden:
+            rows[ja] = tsv.Row(tsv.make_id(ja), ja, limit=LOCKED, kind='data')
         tsv.save(tsv.STRINGS, sorted(rows.values(), key=lambda r: found[r.ja].order if r.ja in found else 1 << 32))
         print('고침:', tsv.STRINGS.name)
     else:
-        for f in new[:50]:
-            print('표에 없음:', tsv.escape(f.ja))
+        for ja in [f.ja for f in new][:50] + hidden:
+            print('표에 없음:', tsv.escape(ja))
         for r in gone[:50]:
             print('실행 파일에 없음:', tsv.escape(r.ja))
 

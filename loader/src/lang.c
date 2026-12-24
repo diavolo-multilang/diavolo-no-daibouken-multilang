@@ -74,7 +74,7 @@ void lang_use(int i) {
     }
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
-    winapi_update_title(i);
+    winapi_switch(i);
     current = i;
     log_line("language: %ls (names: %d cells, %d filled, %d changed)", langs[i].id, cells, filled, changed);
 }
@@ -91,7 +91,11 @@ int lang_current(void) { return current; }
 const wchar_t *lang_name(int i) { return i ? langs[i].file->name : L"日本語"; }
 const wchar_t *lang_version(int i) {
     if (i) return langs[i].file->version;
-    if (!current) return L"オリジナル";
-    return *langs[current].file->ui_original ? langs[current].file->ui_original : L"original";
+    return current ? lang_label(current, LABEL_ORIGINAL) : L"オリジナル";
 }
-const wchar_t *lang_help(int i) { return !i ? L"↑↓ 選ぶ   Enter 決定   Esc 閉じる" : *langs[i].file->ui_help ? langs[i].file->ui_help : L"↑↓   Enter   Esc"; }
+const wchar_t *lang_help(int i) { return i ? lang_label(i, LABEL_HELP) : L"↑↓ 選ぶ   Enter 決定   Esc 閉じる"; }
+const char *lang_code(int i) { return i ? langs[i].file->code : "ja"; }
+const wchar_t *lang_label(int i, int label) {
+    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: "};
+    return i && *langs[i].file->labels[label] ? langs[i].file->labels[label] : ENGLISH[label];
+}

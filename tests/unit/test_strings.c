@@ -23,6 +23,13 @@ static void knows_what_must_not_be_translated(void) {
     int lang = strings_add(parse("# language: xx\n白\t하양\n話文\t말\n赤\t빨강\n"));
     CHECK_INT(strings_find(T(L"白")), -1); CHECK_INT(strings_find(T(L"話文")), -1); CHECK_STR(strings_text(lang, strings_find(T(L"赤"))), T(L"빨강"));
 }
+static void shows_names_from_the_data_files(void) {
+    CHECK_INT(strings_kind(T(L"薄灰色")), KIND_DATA); CHECK_INT(strings_kind(T(L"ほぞん")), KIND_DATA);
+    int lang = strings_add(parse("# language: yy\n薄灰色\t옅은 회색\n冒険に出る\t모험\n銀色\t\n")); const char *grey = T(L"薄灰色"), *other = T(L"冒険に出る"), *none = T(L"銀灰色");
+    CHECK_STR(strings_shown(lang, grey), T(L"옅은 회색")); CHECK(strings_shown(0, grey) == grey);
+    CHECK(strings_shown(lang, other) == other);                                                              /* 실행 파일의 문장은 이미 바뀌어 있다 */
+    CHECK(strings_shown(lang, none) == none); CHECK(strings_shown(lang, "") != NULL && !*strings_shown(lang, "")); CHECK(strings_shown(ko, grey) == grey || !strcmp(strings_shown(ko, grey), grey));
+}
 static void recognises_its_own_pointers(void) {
     static const char original[] = "\x96\x60\x8C\xAF\x82\xC9\x8F\x6F\x82\xE9", twin[] = "\x96\x60\x8C\xAF\x82\xC9\x8F\x6F\x82\xE9";
     int k = strings_find(original);
@@ -41,4 +48,5 @@ static void holds_many_strings(void) {
     }
     CHECK_INT(wrong, 0); CHECK(GetTickCount() - t < 1000); CHECK_INT(strings_key_of(strings_text(ko, 0)), 0);
 }
-TEST_MAIN(RUN(starts_with_japanese_only) RUN(looks_up_translations) RUN(knows_what_must_not_be_translated) RUN(recognises_its_own_pointers) RUN(holds_many_strings))
+TEST_MAIN(RUN(starts_with_japanese_only) RUN(looks_up_translations) RUN(knows_what_must_not_be_translated) RUN(shows_names_from_the_data_files)
+          RUN(recognises_its_own_pointers) RUN(holds_many_strings))

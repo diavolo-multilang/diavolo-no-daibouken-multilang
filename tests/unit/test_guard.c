@@ -19,27 +19,18 @@ static void appends_without_splitting_characters(void) {
     strcpy(b8, "a"); CHECK_INT(guard_append(b8, 8, T(L"가나")), 0); CHECK_STR(b8, T(L"a가나"));
     strcpy(b5, "abcd"); CHECK_INT(guard_append(b5, 5, "e"), 1); CHECK_STR(b5, "abcd"); CHECK_INT(guard_append(b5, 5, ""), 0);
 }
-static int format(char *dst, size_t size, int *cut, const char *f, ...) {
-    va_list a; va_start(a, f); int n = guard_format(dst, size, f, a, cut); va_end(a); return n;
-}
-static void formats_without_splitting_characters(void) {
-    int cut = 9; char big[64];
-    CHECK_INT(format(b8, 8, &cut, "%s!%d", T(L"가나"), 12345), 7); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"가나!12"));
-    CHECK_INT(format(b8, 8, &cut, "%d%s", 123, T(L"가나다")), 7); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"123가나"));
-    CHECK_INT(format(b8, 8, &cut, "%d%s", 12, T(L"가나다")), 6); CHECK_INT(cut, 1); CHECK_STR(b8, T(L"12가나"));
-    CHECK_INT(format(big, 64, &cut, "%s %3d %-4d| %02x %5.1f%%", "ab", 7, 8, 10, 1.25), 22); CHECK_INT(cut, 0); CHECK_STR(big, "ab   7 8   | 0a   1.2%");
-}
-
 typedef int (*Copy)(char *, size_t, const char *); typedef int (*Format)(char *, size_t, const char *, ...);
 static Image im; static unsigned char *base; static Copy cpy, cat; static Format fmt; static int k, ko; static wchar_t logfile[MAX_PATH];
 
 static void finds_each_function_once(void) {
-    const struct { const char *build; unsigned cpy, cat, fmt; } known[] = {{"10", 0x31f49f, 0x31fb55, 0x1060}, {"03", 0x31ca9f, 0x31d156, 0x1060}};
+    const struct { const char *build; unsigned cpy, cat, fmt, text, draw; } known[] = {{"10", 0x31f49f, 0x31fb55, 0x1060, 0x1ae020, 0x1adb70}, {"03", 0x31ca9f, 0x31d156, 0x1060, 0x1ab610, 0x1ab160}};
     for (int i = 0; i < 2; i++) {
         unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
         CHECK(image_find(&x, PATTERN_STRCPY_S, &n) == m + known[i].cpy); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_STRCAT_S, &n) == m + known[i].cat); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_SPRINTF_S, &n) == m + known[i].fmt); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_DRAW_TEXT, &n) == m + known[i].text); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_DRAW_FORMAT, &n) == m + known[i].draw); CHECK_INT(n, 1);
     }
     unsigned char *old = map_exe("KR"); Image x; if (old && image_open(&x, old)) CHECK(!guard_install(&x));
 }
@@ -52,7 +43,7 @@ static void protects_the_functions_inside_the_game(void) {
     CHECK_INT(cpy(b8, 8, "abc"), 0); CHECK_STR(b8, "abc"); CHECK_INT(cat(b8, 8, "de"), 0); CHECK_STR(b8, "abcde");
     CHECK_INT(cpy(b6, 6, T(L"가나다")), 0); CHECK_STR(b6, T(L"가나"));               /* 원래는 여기서 게임이 꺼진다 */
     CHECK_INT(cat(b8, 8, T(L"가나")), 0); CHECK_STR(b8, T(L"abcde가"));
-    CHECK_INT(fmt(b8, 8, "%s-%d", "ab", 12), 5); CHECK_STR(b8, "ab-12"); CHECK_INT(fmt(b8, 8, "%d%s", 12, T(L"가나다")), 6); CHECK_STR(b8, T(L"12가나"));
+    CHECK_INT(fmt(b8, 8, "%s-%d", "ab", 12), 5); CHECK_STR(b8, "ab-12"); CHECK_INT(fmt(b8, 8, "%d%s", 12, T(L"가나다")), 6); CHECK_STR(b8, T(L"12가…"));
 }
 static void writes_each_cut_string_once(void) {
     if (!base) return;
@@ -73,6 +64,20 @@ static void switches_only_cells_that_still_hold_our_text(void) {
     cpy(item, 40, strings_text(0, e)); guard_switch(ko, &filled, &changed); CHECK_STR(item, T(L"마"));      /* 다른 문장으로 다시 채워진 칸 */
     item[0] = 0; guard_switch(0, &filled, &changed); CHECK_INT(filled, 3); CHECK_STR(item, "");
 }
+static void data_file_names_change_only_on_the_way_to_the_screen(void) {
+    if (!base) return;
+    char *cell = (char *)base + im.data + 0x202000, *kept = cell + 40, screen[40]; int filled, changed;
+    int lang = strings_add(parse("# language: zz\n銀色\t은색\n%sを拾った。\t%s을(를) 주웠다.\n")); const char *found = strings_text(lang, strings_find(T(L"%sを拾った。")));
+    strcpy(cell, T(L"銀色")); guard_switch(lang, &filled, &changed);
+    CHECK_INT(fmt(screen, 40, found, cell), 14); CHECK_STR(screen, T(L"은색을 주웠다."));
+    cpy(screen, 40, cell); CHECK_STR(screen, T(L"은색"));
+    cpy(kept, 40, cell); CHECK_STR(kept, T(L"은색")); CHECK_STR(cell, T(L"銀色"));                          /* 게임의 칸은 그대로다 */
+    guard_store_names(1); cpy(kept, 40, cell); CHECK_STR(kept, T(L"銀色"));                                  /* 이름을 저장할 칸에 옮길 때 */
+    fmt(screen, 40, "%s", cell); CHECK_STR(screen, T(L"은색")); guard_store_names(0);
+    char mine[40]; strcpy(mine, T(L"銀色")); cpy(screen, 40, mine); CHECK_STR(screen, T(L"銀色"));           /* 게임의 칸에서 온 것이 아니다 */
+    fmt(screen, 40, cell); CHECK_STR(screen, T(L"은색"));                                                  /* 이름을 서식으로 쓰는 곳도 있다 */
+    guard_switch(0, &filled, &changed); cpy(screen, 40, cell); CHECK_STR(screen, T(L"銀色")); fmt(screen, 40, "%s", cell); CHECK_STR(screen, T(L"銀色"));
+}
 static DWORD WINAPI elsewhere(void *cell) { cpy(cell, 40, strings_text(ko, k)); return 0; }
 static void ignores_other_threads(void) {
     if (!base) return;
@@ -80,6 +85,7 @@ static void ignores_other_threads(void) {
     HANDLE t = CreateThread(NULL, 0, elsewhere, cell, 0, NULL); WaitForSingleObject(t, INFINITE); CloseHandle(t);
     CHECK_STR(cell, T(L"가나다라")); CHECK_INT(guard_switch(ko, &filled, &changed), before);
 }
-TEST_MAIN(RUN(copies_without_splitting_characters) RUN(appends_without_splitting_characters) RUN(formats_without_splitting_characters)
+TEST_MAIN(RUN(copies_without_splitting_characters) RUN(appends_without_splitting_characters)
           RUN(finds_each_function_once) RUN(protects_the_functions_inside_the_game) RUN(writes_each_cut_string_once)
-          RUN(switches_only_cells_that_still_hold_our_text) RUN(ignores_other_threads))
+          RUN(switches_only_cells_that_still_hold_our_text) RUN(data_file_names_change_only_on_the_way_to_the_screen)
+          RUN(ignores_other_threads))

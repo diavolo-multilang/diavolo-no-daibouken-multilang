@@ -23,17 +23,20 @@ static void loads_only_translation_files(void) {
     GetTempPathW(MAX_PATH, folder); wcscat(folder, L"diavo-lang-시험\\"); CreateDirectoryW(folder, NULL);
     wchar_t ini[MAX_PATH]; swprintf(ini, MAX_PATH, L"%lssettings.ini", folder);
     SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL); DeleteFileW(ini);
-    write_file(L"ko.txt", "# language: ko\n# name: 한국어\n# version: 2026.12.1\n# help: 도움말\n# original: 원본\nあ\t가\n나쁜 줄\nい\t뷁\n");
+    write_file(L"ko.txt", "# language: ko\n# name: 한국어\n# version: 2026.12.1\n# help: 도움말\n# original: 원본\n# name_title: 이름 짓기\nあ\t가\n나쁜 줄\nい\t뷁\n");
     write_file(L"en.txt", "# language: en\n# name: English\nあ\ta\n"); write_file(L"README.txt", "번역 안내\n일본어\t한국어\n");
     write_file(L"ko - 복사본.txt", "# language: ko\n# name: 한국어\n# version: 옛것\nあ\t나\n"); write_file(L"empty.txt", "");
     wchar_t log[MAX_PATH]; swprintf(log, MAX_PATH, L"%lslog.txt", folder); log_open(log);
     CHECK_INT(lang_load_all(folder), ALL); CHECK_INT(lang_count(), ALL); CHECK_INT(lang_current(), 0);
     CHECK(!wcscmp(lang_name(JA), L"日本語")); CHECK(!wcscmp(lang_name(EN), L"English")); CHECK(!wcscmp(lang_name(KO), L"한국어"));
-    CHECK(!wcscmp(lang_version(KO), L"2026.12.1")); CHECK(!wcscmp(lang_help(KO), L"도움말")); CHECK(lang_version(JA)[0] && lang_help(JA)[0] && lang_help(EN)[0]);
+    CHECK(!wcscmp(lang_version(KO), L"2026.12.1")); CHECK(!wcscmp(lang_help(KO), L"도움말")); CHECK(!wcscmp(lang_label(KO, LABEL_NAME_TITLE), L"이름 짓기"));
+    for (int i = 0; i < LABELS; i++) CHECK(*lang_label(EN, i) && *lang_label(JA, i));                      /* 파일에 없는 말은 영어로 */
+    CHECK_STR(lang_code(KO), "ko"); CHECK_STR(lang_code(JA), "ja");
+    CHECK(lang_version(JA)[0] && lang_help(JA)[0] && lang_help(EN)[0]);
 }
 static void reports_bad_lines_with_their_numbers(void) {
     const char *log = read_file(L"log.txt");
-    CHECK(strstr(log, "ko.txt") && strstr(log, "line 7") && strstr(log, "line 8")); CHECK(!strstr(log, "README")); CHECK(!strstr(log, "diavo-lang"));
+    CHECK(strstr(log, "ko.txt") && strstr(log, "line 8") && strstr(log, "line 9")); CHECK(!strstr(log, "README")); CHECK(!strstr(log, "diavo-lang"));
 }
 static void starts_with_the_windows_language_and_remembers_the_choice(void) {
     CHECK_INT(lang_first(0x0412), KO); CHECK_INT(lang_first(0x0411), JA); CHECK_INT(lang_first(0x0407), EN);

@@ -27,7 +27,7 @@ static void which_paths_the_game_made(void) {
 static void installs(void) {
     CHECK(SetThreadDesktop(CreateDesktopW(L"diavo-winapi-test", NULL, NULL, 0, GENERIC_ALL, NULL)));
     CHECK(image_open(&self, GetModuleHandleW(NULL)) && hooks_install(&self));
-    CHECK_INT(winapi_install(&self), 10);
+    CHECK_INT(winapi_install(&self), 13);
     lookup_proc = (void *)*image_import(&self, "KERNEL32.dll", "GetProcAddress");
 }
 static void window_text_goes_both_ways(void) {
@@ -89,19 +89,19 @@ static void the_title_follows_the_language(void) {
     strings_add(parse("# language: en\n大冒険 ver1\tAdventure ver1\n"));
     HWND h = open_game_window(T(L"대모험 ver1"));
     CHECK_STR(text_of(h), "대모험 ver1" HINT);
-    winapi_update_title(0);  CHECK_STR(text_of(h), "大冒険 ver1" HINT);
-    winapi_update_title(2);  CHECK_STR(text_of(h), "Adventure ver1" HINT);
-    winapi_update_title(1);  CHECK_STR(text_of(h), "대모험 ver1" HINT);
+    winapi_switch(0);  CHECK_STR(text_of(h), "大冒険 ver1" HINT);
+    winapi_switch(2);  CHECK_STR(text_of(h), "Adventure ver1" HINT);
+    winapi_switch(1);  CHECK_STR(text_of(h), "대모험 ver1" HINT);
     BOOL (WINAPI *set)(HWND, LPCWSTR) = dxlib("SetWindowTextW");
     set(h, as_dxlib(T(L"딴것")));   CHECK_STR(text_of(h), "딴것" HINT);
-    winapi_update_title(0);         CHECK_STR(text_of(h), "他" HINT);
+    winapi_switch(0);         CHECK_STR(text_of(h), "他" HINT);
     HWND other = make("");          set(other, as_dxlib(T(L"딴것")));  CHECK_STR(text_of(other), "딴것");    /* 게임 창에만 안내를 붙인다 */
     DestroyWindow(other); DestroyWindow(h);
-    winapi_update_title(1);         CHECK(1);                          /* 창이 없어도 괜찮다 */
+    winapi_switch(1);         CHECK(1);                          /* 창이 없어도 괜찮다 */
 }
 static void an_unknown_title_stays(void) {
     HWND h = open_game_window(T(L"모르는 題"));
-    CHECK_STR(text_of(h), "모르는 題" HINT);  winapi_update_title(0);  CHECK_STR(text_of(h), "모르는 題" HINT);
+    CHECK_STR(text_of(h), "모르는 題" HINT);  winapi_switch(0);  CHECK_STR(text_of(h), "모르는 題" HINT);
     DestroyWindow(h);
 }
 
@@ -154,10 +154,29 @@ static void opening_and_deleting_use_the_same_names(void) {
     CHECK_INT(MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED | MB_ERR_INVALID_CHARS, name, -1, w, 64), 12);  CHECK(!wcscmp(w, L"問題\\한글문제.btq"));
     CHECK_INT(MultiByteToWideChar(CP_ACP, 0, name, -1, w, 5), 0);  CHECK_INT(GetLastError(), ERROR_INSUFFICIENT_BUFFER);
     CHECK_INT(MultiByteToWideChar(949, 0, "\xb0\xa1", -1, w, 64), 2);  CHECK(!wcscmp(w, L"가"));              /* 경로가 아닌 변환은 그대로 */
-    CHECK_INT(MultiByteToWideChar(CP_ACP, 0, pc(L"가"), 2, w, 64), 1);  CHECK(w[0] == L"가"[0]);
+    const char *here = pc(L"가"); wchar_t same[64]; int bytes = (int)strlen(here), n = MultiByteToWideChar(GetACP(), 0, here, bytes, same, 64);
+    CHECK_INT(MultiByteToWideChar(CP_ACP, 0, here, bytes, w, 64), n);  CHECK(n > 0 && !memcmp(w, same, n * sizeof *w));      /* 길이를 적어 부르는 것도 그대로 */
     CHECK(DeleteFileA(name));  CHECK(GetFileAttributesW(L"問題\\한글문제.btq") == INVALID_FILE_ATTRIBUTES);
     CHECK(!DeleteFileA(name)); CHECK(GetFileAttributesW(L"問題\\シ問題.btq") != INVALID_FILE_ATTRIBUTES);
     CHECK(DeleteFileW(L"보통.txt"));
+}
+static const char *slurp(const wchar_t *name) {
+    static char b[4][400]; static int at; at = (at + 1) & 3; DWORD n = 0; HANDLE h = CreateFileW(name, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+    ReadFile(h, b[at], 399, &n, NULL); CloseHandle(h); b[at][n] = 0; return b[at];
+}
+/* 게임처럼 조금씩 나누어 쓴다. 2바이트 글자가 두 번에 걸쳐 나뉘기도 한다 */
+static const char *write_in_pieces(const wchar_t *name, const char *text, DWORD piece) {
+    HANDLE h = CreateFileW(name, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL); size_t n = strlen(text);
+    for (size_t i = 0; i < n; i += piece) { DWORD done = 0, part = min(piece, n - i); CHECK(WriteFile(h, text + i, part, &done, NULL)); CHECK_INT(done, part); }
+    CHECK(CloseHandle(h)); return slurp(name);
+}
+static void the_equipment_file_opens_in_notepad(void) {
+    static const char utf8[] = "\xEF\xBB\xBF" "■공격■\r\n데스 서틴 DISC+1 힝\r\n日本 ｱ\r\n"; char text[200]; strcpy(text, T(L"■공격■\r\n데스 서틴 DISC+1 힝\r\n日本 ｱ\r\n"));
+    winapi_switch(1);
+    for (DWORD piece = 1; piece <= 5; piece++) CHECK_STR(write_in_pieces(L"disc.txt", text, piece), utf8);
+    CHECK_STR(write_in_pieces(L"other.txt", text, 3), text);                                      /* 다른 파일은 그대로 */
+    winapi_switch(0); CHECK_STR(write_in_pieces(L"disc.txt", text, 3), text);                     /* 일본어일 때는 원본과 같다 */
+    winapi_switch(1); CHECK(DeleteFileW(L"disc.txt")); CHECK(DeleteFileW(L"other.txt"));
 }
 static void cleans_up(void) {
     DeleteFileW(L"問題\\シ問題.btq"); DeleteFileW(L"問題\\한글문제.btq"); DeleteFileW(L"問題\\abc.btq"); DeleteFileW(L"問題\\뷁\x2603.btq"); DeleteFileW(long_name()); RemoveDirectoryW(L"問題"); DeleteFileW(L"보통.txt");
@@ -165,4 +184,5 @@ static void cleans_up(void) {
 }
 TEST_MAIN(RUN(which_paths_the_game_made) RUN(installs) RUN(window_text_goes_both_ways) RUN(a_class_given_by_number_works)
           RUN(drawing_stops_at_the_end_of_the_text) RUN(message_boxes_are_readable) RUN(the_title_follows_the_language) RUN(an_unknown_title_stays)
-          RUN(japanese_folder_names_are_japanese) RUN(found_names_are_in_game_letters) RUN(only_files_the_game_can_open_are_listed) RUN(opening_and_deleting_use_the_same_names) RUN(cleans_up))
+          RUN(japanese_folder_names_are_japanese) RUN(found_names_are_in_game_letters) RUN(only_files_the_game_can_open_are_listed) RUN(opening_and_deleting_use_the_same_names)
+          RUN(the_equipment_file_opens_in_notepad) RUN(cleans_up))

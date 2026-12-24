@@ -25,6 +25,14 @@ class RepositoryTable(unittest.TestCase):
         self.assertEqual({ja for ja in '赤紫青緑黄' if kind.get(ja) != 'push'}, set())
         self.assertEqual([r.ja for r in self.rows if r.ja.startswith(('話文', '行橙')) and r.kind != 'never'], [])
 
+    def test_has_every_name_from_the_data_files(self):
+        data = [r for r in self.rows if r.kind == 'data']; causes = [r for r in data if r.note.startswith('사망 원인')]
+        self.assertEqual((len(data) - len(causes), len(causes)), (236, 297)); self.assertEqual([r.ja for r in data if not r.ko or not r.limit], [])
+
+    def test_the_game_finds_the_part_it_shortens(self):
+        ko = {r.ja: r.ko for r in self.rows}                    # 자리가 좁으면 게임이 이 부분을 이름에서 찾아 S, BB로 바꾼다
+        self.assertIn(ko['ｻｲﾚﾝﾄ'], ko['ｲﾝ･ｱ･ｻｲﾚﾝﾄ･ｳｪｲのDISC']); self.assertIn(ko['ﾎﾞｰﾙﾌﾞﾚｲｶｰ'], ko['ﾎﾞｰﾙﾌﾞﾚｲｶｰ&ｽｷｬﾝのDISC'])
+
     def test_borrowed_kanji_never_appear_in_the_game(self):
         borrowed = {v.decode('cp932') for v in codes.TABLE.values() if v[0] < 0xF0}
         self.assertEqual({c for r in self.rows for c in r.ja} & borrowed, set())

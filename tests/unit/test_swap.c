@@ -25,7 +25,7 @@ static void loads_the_real_translation(void) {
 static void rejects_the_old_korean_build(void) {
     ScanStats st; if (!open_build("KR")) return;
     unsigned before = checksum();
-    CHECK(!patcher_scan(&im, &st)); CHECK_INT(st.refs, 0); CHECK_INT(checksum(), before);
+    CHECK(!patcher_scan(&im, &st)); CHECK(st.keys_found * 10 < st.keys_total); CHECK_INT(checksum(), before);      /* 그 번역이 빠뜨린 문장만 걸린다 */
     CHECK(st.already_translated);                              /* 일본어 원문은 파일에 남아 있는데 코드가 다른 글을 가리킨다 */
 }
 static void rejects_a_program_that_is_not_the_game(void) {

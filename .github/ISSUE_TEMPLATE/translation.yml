@@ -1,0 +1,27 @@
+name: 번역 의견
+description: 어색하거나 틀린 번역, 일본어로 남은 글, 잘리거나 칸을 넘는 글
+title: "[번역] "
+body:
+  - type: textarea
+    id: now
+    attributes:
+      label: 지금 나오는 글
+      description: 화면 그림을 여기에 끌어다 놓아도 됩니다.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: 어떻게 바꾸면 좋을까요?
+      description: 고친 문장이나, 어색하다고 느낀 까닭을 적어 주세요. 근거가 되는 작품이나 게임이 있으면 이름도 적어 주세요.
+  - type: input
+    id: where
+    attributes:
+      label: 어디에서 나왔나요?
+      placeholder: 예) 아이템 설명, 토니오에게 말을 걸었을 때
+  - type: input
+    id: version
+    attributes:
+      label: 번역 버전
+      description: 게임에서 F9를 누르면 「한국어」 옆에 나옵니다.
+      placeholder: 예) 2026.12.2

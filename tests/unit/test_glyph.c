@@ -33,7 +33,7 @@ static void other_characters_are_untouched(void) {
 }
 static void missing_font_file_falls_back_to_malgun_gothic(void) {
     CHECK(!glyph_load_font(L"C:\\no such folder\\hangul.otf"));
-    HFONT malgun = font(L"맑은 고딕", -20);
+    HFONT malgun = font(L"Malgun Gothic", -20);
     Glyph a = real(malgun, L'가'), b = ours(from_dxlib(L'가'));
     CHECK(b.size > 0 && b.size != GDI_ERROR);
     CHECK(a.size == b.size && !memcmp(a.bits, b.bits, sizeof a.bits));
@@ -56,7 +56,7 @@ static void takes_any_font_file_but_not_a_broken_one(void) {
     wchar_t bad[MAX_PATH]; GetTempPathW(MAX_PATH, bad); wcscat(bad, L"diavo-bad.otf"); Glyph before = ours(from_dxlib(L'한'));
     FILE *f = _wfopen(bad, L"wb"); fputs("OTTO and then nothing useful at all", f); fclose(f);
     CHECK(!glyph_load_font(bad)); DeleteFileW(bad); Glyph after = ours(from_dxlib(L'한')); CHECK(!memcmp(&before, &after, sizeof before));
-    CHECK(glyph_load_font(L"C:\\Windows\\Fonts\\malgun.ttf")); HFONT m = font(L"맑은 고딕", -20);
+    CHECK(glyph_load_font(L"C:\\Windows\\Fonts\\malgun.ttf")); HFONT m = font(L"Malgun Gothic", -20);
     Glyph a = real(m, L'한'), b = ours(from_dxlib(L'한')); CHECK(a.size == b.size && !memcmp(a.bits, b.bits, sizeof a.bits));
     wchar_t path[MAX_PATH]; GetFullPathNameW(L"assets\\hangul.otf", MAX_PATH, path, NULL); CHECK(glyph_load_font(path));
 }

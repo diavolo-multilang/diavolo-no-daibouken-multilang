@@ -33,6 +33,13 @@ class Analyze(unittest.TestCase):
         self.assertEqual(len(slots), 29); self.assertTrue(all(f.limit <= 30 for f in slots))
         self.assertEqual(len([f for f in self.found['03'].values() if f.in_place]), 27)
 
+    def test_reads_the_sentences_the_game_keeps_encrypted(self):
+        locked = analyze.locked(EXE['10'])
+        self.assertEqual(len(locked), 85); self.assertEqual(sorted(locked), sorted(analyze.locked(EXE['03'])))
+        self.assertLess({'空腹のため', '鉄獄から帰還', 'KING＆QUEEN', '「同じタイプのスタンド！」'}, set(locked))
+        self.assertNotIn('ChangeWindowModeA', locked)                       # 함수 이름이다
+        self.assertEqual(set(locked) - {r.ja for r in tsv.load(STRINGS) if r.kind == 'data'}, set())
+
 
 if __name__ == '__main__':
     unittest.main()

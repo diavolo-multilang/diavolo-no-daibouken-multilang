@@ -26,7 +26,7 @@ def _strings(name, items):
 def generate(out):
     rows = tsv.load()
     write(out / 'rules.inc', '/* tools/gen_tables.py가 만든 파일 */\n'
-          + ''.join(_strings(kind.upper(), [r.ja for r in rows if r.kind == kind]) for kind in ('never', 'push')))
+          + ''.join(_strings(kind.upper(), [r.ja for r in rows if r.kind == kind]) for kind in ('never', 'push', 'data')))
     table = {ord(k): int.from_bytes(v, 'big') for k, v in codes.TABLE.items()}
     by_code = {v: k for k, v in table.items()}
     wide = {_user_area(c) if c >= 0xF040 else ord(c.to_bytes(2, 'big').decode('cp932')): h for c, h in by_code.items()}

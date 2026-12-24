@@ -1,0 +1,26 @@
+name: 검사
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest        # 로더가 Windows 프로그램이다. 게임이 없는 곳이라 게임을 켜는 시험은 하지 않는다
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: 번역 검사
+        run: python -X utf8 tools/check.py
+      - name: 개발 도구 준비
+        shell: pwsh
+        run: |
+          pip install capstone==5.0.7 fonttools==4.69.1 pillow==13.0.0
+          Invoke-WebRequest https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-x86_64.zip -OutFile "$env:RUNNER_TEMP\mingw.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\mingw.zip").Hash -ne '3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797') { throw 'llvm-mingw의 SHA-256이 다르다' }
+          Expand-Archive "$env:RUNNER_TEMP\mingw.zip" "$env:LOCALAPPDATA\diavolo-dev\toolchain"
+      - name: 단위 시험과 도구 시험
+        run: python -X utf8 tests/run.py

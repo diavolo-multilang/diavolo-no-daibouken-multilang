@@ -2,6 +2,7 @@
 #ifndef LANG_H
 #define LANG_H
 #include <wchar.h>
+#include "textfile.h"
 
 int  lang_load_all(const wchar_t *folder);         /* folder의 *.txt 중 번역 파일을 모두 읽는다. 일본어를 포함한 언어 수 */
 int  lang_first(unsigned short windows_language);  /* 처음 쓸 언어: settings.ini에 적힌 것, 없으면 Windows 언어에 맞는 것 */
@@ -12,6 +13,8 @@ int  lang_current(void);
 const wchar_t *lang_name(int i);                   /* 한국어 */
 const wchar_t *lang_version(int i);                /* 2026.12.1. 일본어는 「원본」을 지금 언어로 */
 const wchar_t *lang_help(int i);                   /* 언어 창 아래에 보일 조작 설명 */
+const char *lang_code(int i);                      /* ko */
+const wchar_t *lang_label(int i, int label);       /* 우리 창에 쓰는 말(LABEL_…). 번역 파일에 없으면 영어 */
 
 int  lang_pick_default(unsigned short windows_language, const char *const *codes, int n);
 #endif

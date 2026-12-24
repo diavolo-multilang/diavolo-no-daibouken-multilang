@@ -2,39 +2,39 @@
 
 무료 게임 「ディアボロの大冒険」 0.16의 **일본어 원본을 그대로 두고**, 게임을 켠 채로 언어를 바꾸게 해 주는 번역 프로젝트입니다. 지금은 한국어와 일본어를 고를 수 있습니다. 번역 파일을 더하면 다른 언어도 나옵니다.
 
-0.16-03과 0.16-10에서 시험했습니다. 원본 `diavo.exe`와 `data.dat`는 바꾸지 않으며, 이 저장소와 배포 파일에도 들어 있지 않습니다. 이용자용 설명은 [docs/README-player.txt](docs/README-player.txt)에 있습니다.
+0.16-03과 0.16-10에서 시험했습니다. 원본 `diavo.exe`와 `data.dat`는 바꾸지 않으며, 이 저장소와 배포 파일에도 들어 있지 않습니다.
 
-지금 한국어 번역의 대부분은 AI로 만든 기존 한글판에서 옮겨 왔습니다. 만든 분이 더는 이어 가기 어려워 다른 사람이 계속 개발하기를 바란다고 하셔서, 여기서 이어받아 다듬고 있습니다. 어색하거나 틀린 문장이 아직 많습니다.
+한국어 번역은 AI로 만든 기존 한글판에서 출발했습니다. 만든 분이 더는 이어 가기 어려워 다른 사람이 계속 개발하기를 바란다고 하셔서, 여기서 이어받았습니다. 그 뒤 AI로 모든 문장을 일본어 원문과 대조해 883문장을 고치고, 일본어로 남아 있던 686문장을 채우고, 이름과 용어를 하나로 맞췄습니다. 사람이 모두 확인한 번역은 아닙니다. 어색한 문장을 보면 알려 주세요.
 
-아직 배포 파일을 올리지 않았습니다. 번역을 한 차례 다듬은 뒤 첫 배포판을 올릴 예정입니다. 그 전에 써 보려면 아래 [만들기](#만들기와-시험)대로 직접 만들 수 있습니다.
+## 쓰는 방법
+
+1. [Releases](../../releases)에서 압축 파일을 받습니다.
+2. 안에 든 `winmm.dll`과 `diavo_lang` 폴더를 일본어 원본 게임의 `diavo.exe` 옆에 넣습니다.
+3. 게임을 켜고 F9를 눌러 언어를 고릅니다.
+
+기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 저장 파일 옮기기, 한글로 이름 짓기, 지우기는 [설명서](docs/README-player.txt)에 있습니다.
 
 ## 의견 보내기
 
-어색한 번역이나 오류는 [Issues](../../issues)에 남겨 주세요. 화면 그림과 `diavo_lang\log.txt`가 있으면 찾기 쉽습니다. `log.txt`에는 폴더 경로나 사용자 이름이 들어 있지 않습니다.
+어색한 번역이나 오류는 [Issues](../../issues/new/choose)에 남겨 주세요. 화면 그림과 `diavo_lang\log.txt`가 있으면 찾기 쉽습니다. `log.txt`에는 폴더 경로나 사용자 이름이 들어 있지 않습니다.
+
+번역을 직접 고쳐 보내는 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)에, 말투와 표기 규칙은 [번역 안내서](docs/translation-guide.md)에, 이름과 용어는 [용어표](translations/glossary.tsv)에 있습니다.
 
 ## 어떻게 동작하나
 
-`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, F9 언어 창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
+`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, F9 언어 창과 이름 입력창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
 
-자세한 설계와 확인한 결과는 [설계 문서](docs/superpowers/specs/2026-12-23-multilang-loader-design.md)에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
+자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md)와 [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
-| `translations/` | `strings.tsv` 번역 표(일본어·한국어·영어), `codes.tsv` 한글 코드표, `ko.header.txt` 번역 버전과 글꼴 설정 |
+| `translations/` | `strings.tsv` 번역 표(일본어·한국어·영어), `glossary.tsv` 용어표, `codes.tsv` 한글 코드표, `ko.header.txt` 번역 버전과 글꼴 설정 |
 | `loader/` | DLL 소스 (C) |
 | `tools/` | 빌드, 번역 검사, 묶음 만들기 (Python) |
 | `tests/` | 단위 시험, 도구 시험, 게임을 실제로 켜는 시험 |
 | `assets/` | 배포에 넣는 글꼴과 라이선스 |
-
-## 번역 고치기
-
-1. `translations/strings.tsv`에서 문장을 찾아 `ko` 열을 고칩니다. `ja`와 `id`는 고치지 않습니다. 줄바꿈은 `\n`으로 적습니다.
-2. `python tools/check.py`로 검사합니다. 칸보다 길거나 `%s`가 달라진 문장은 오류로 나오고, 고치기 전에는 배포 파일이 만들어지지 않습니다.
-3. 배포할 때는 `translations/ko.header.txt`의 `version`을 올립니다. 형식은 `연도.월.번호`입니다.
-
-`codes.tsv`의 순서는 바꾸지 않습니다. 뒤에 더하기만 합니다. 이 코드로 저장된 이름이 다른 글자가 되기 때문입니다.
 
 ## 만들기와 시험
 
@@ -56,7 +56,7 @@ python tools/package.py            배포 묶음        → build/diavolo-multil
 
 ## 라이선스
 
+- 이 저장소에서 만든 코드: [Unlicense](LICENSE). 저작권자를 두지 않습니다. 누구나 조건 없이 쓰고, 고치고, 배포할 수 있습니다.
 - 글꼴 `assets/hangul.otf`: 본고딕(Noto Sans CJK KR)의 일부, SIL Open Font License 1.1 (`assets/OFL.txt`)
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
 - 게임과 일본어 원문의 권리는 원작자에게 있습니다.
-- 이 저장소에서 만든 코드의 라이선스는 정하는 중입니다.

@@ -6,6 +6,7 @@ from typing import NamedTuple
 from devenv import ROOT
 
 STRINGS = ROOT / 'translations' / 'strings.tsv'
+GLOSSARY = ROOT / 'translations' / 'glossary.tsv'
 LANGS = ('ko', 'en')
 
 
@@ -15,8 +16,8 @@ class Row(NamedTuple):
     ko: str = ''
     en: str = ''
     limit: int | None = None   # 들어갈 칸의 바이트 수(끝 표시 포함). 모르면 None
-    kind: str = 'text'         # text, push(함수에 넘기는 자리에서만 번역), never(번역 금지)
-    status: str = ''           # imported(옮겨 온 그대로), reviewed(사람이 확인함)
+    kind: str = 'text'         # text, push(함수에 넘기는 자리에서만 번역), never(번역 금지), data(데이터 파일에서 읽거나 암호화되어 있는 글)
+    status: str = ''           # imported(옮겨 온 그대로), edited(AI가 원문과 대조해 고침), reviewed(사람이 확인함)
     note: str = ''
 
 
@@ -44,6 +45,12 @@ def load(path=STRINGS):
         r = Row(*map(unescape, cells))
         rows.append(r._replace(limit=int(r.limit) if r.limit else None))
     return rows
+
+
+def glossary():
+    """이름과 용어 → 한국어. 원문은 전각이고 가운뎃점이 없다"""
+    lines = GLOSSARY.read_text(encoding='utf-8-sig').splitlines()
+    return dict(line.split('\t')[:2] for line in lines[1:] if line)
 
 
 def save(path, rows):

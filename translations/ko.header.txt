@@ -1,12 +1,16 @@
 # language: ko
 # name: 한국어
-# version: 2026.12.1
+# version: 2026.12.2
 # font: hangul.otf
 # size: 100
 # width: 100
 # shift: 0
 # help: ↑↓ 고르기   Enter 적용   Esc 닫기
 # original: 원본
+# name_title: 이름 짓기
+# name_limit: 한글 10자, 영문 20자까지
+# name_help: Enter 정하기   Esc 글자판 쓰기
+# name_unknown: 게임에서 쓸 수 없는 글자: 
 #
 # 메모장으로 고칠 수 있습니다. 한 줄에 "일본어<탭>한국어"를 적습니다.
 # 일본어 쪽은 고치지 마세요. 게임 안의 문장과 똑같아야 바뀝니다.

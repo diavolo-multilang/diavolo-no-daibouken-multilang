@@ -61,10 +61,46 @@ static BOOL WINAPI text_out(HDC dc, int x, int y, LPCSTR text, int bytes) {
     BOOL ok = w && TextOutW(dc, x, y, w, wcslen(w)); free(w); return ok;
 }
 
+/* ---- 게임이 F6을 누르거나 죽었을 때 장비를 적는 disc.txt. 일본어가 아니면 메모장이 읽는 UTF-8로 적는다 ---- */
+
+static HANDLE (WINAPI *real_create_file)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+static BOOL (WINAPI *real_write_file)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
+static BOOL (WINAPI *real_close_handle)(HANDLE);
+static int language;
+static HANDLE disc_file;                    /* 열려 있는 disc.txt */
+static char half;                           /* 두 번에 나뉘어 온 글자의 앞 바이트 */
+
+static HANDLE WINAPI create_file(LPCWSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD how, DWORD flags, HANDLE like) {
+    HANDLE h = real_create_file(path, access, share, security, how, flags, like); DWORD n;
+    if (language && h != INVALID_HANDLE_VALUE && access & GENERIC_WRITE && !_wcsicmp(path, L"disc.txt")) {
+        disc_file = h; half = 0;
+        real_write_file(h, "\xEF\xBB\xBF", 3, &n, NULL);
+    }
+    return h;
+}
+static BOOL WINAPI write_file(HANDLE h, LPCVOID from, DWORD n, LPDWORD written, LPOVERLAPPED at) {
+    if (!disc_file || h != disc_file) return real_write_file(h, from, n, written, at);
+    char *text = malloc(n + 2), *utf8 = malloc(3 * (n + 1)); wchar_t *w = NULL; int len = 0; BOOL ok = FALSE; DWORD done;
+    if (text && utf8) {
+        if (half) text[len++] = half;
+        memcpy(text + len, from, n); len += n; text[len] = 0;
+        half = len - codes_fit(text, len) == 1 ? text[--len] : 0;
+        w = from_game(text, len);
+    }
+    if (w) ok = real_write_file(h, utf8, WideCharToMultiByte(CP_UTF8, 0, w, wcslen(w), utf8, 3 * (n + 1), NULL, NULL), &done, NULL);
+    if (ok && written) *written = n;        /* 게임은 자기가 넘긴 바이트 수만큼 적혔는지 본다 */
+    free(text); free(utf8); free(w); return ok;
+}
+static BOOL WINAPI close_handle(HANDLE h) {
+    if (h == disc_file) disc_file = NULL;
+    return real_close_handle(h);
+}
+
 /* ---- 게임 창의 제목 (DxLib이 찾아 쓰는 함수) ---- */
 
 static const wchar_t HINT[] = L"  [F9: 언어 / Language]";
 static HWND game_window;
+HWND winapi_game_window(void) { return game_window; }
 static int title_key = -1;                  /* 번역표에 있는 제목이면 그 열쇠 */
 
 static wchar_t *with_hint(const wchar_t *title) {
@@ -84,7 +120,8 @@ static wchar_t *game_title(const wchar_t *from) {
     wchar_t *titled = with_hint(w);
     free(w); return titled;
 }
-void winapi_update_title(int lang) {
+void winapi_switch(int lang) {
+    language = lang;
     if (!game_window || title_key < 0) return;
     wchar_t *w = from_game(strings_text(lang, title_key), -1), *titled = w ? with_hint(w) : NULL;
     if (titled) SetWindowTextW(game_window, titled);
@@ -177,6 +214,9 @@ int winapi_install(const Image *im) {
         {"KERNEL32.dll", "FindNextFileA", (void *)find_next, (void **)&real_find_next},
         {"KERNEL32.dll", "DeleteFileA", (void *)delete_file, (void **)&real_delete},
         {"KERNEL32.dll", "MultiByteToWideChar", (void *)to_wide, (void **)&real_to_wide},
+        {"KERNEL32.dll", "WriteFile", (void *)write_file, (void **)&real_write_file},
+        {"KERNEL32.dll", "CreateFileW", (void *)create_file, (void **)&real_create_file},
+        {"KERNEL32.dll", "CloseHandle", (void *)close_handle, (void **)&real_close_handle},
     };
     int n = 0;
     for (unsigned i = 0; i < sizeof table / sizeof *table; i++) {

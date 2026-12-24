@@ -4,6 +4,7 @@
 #include "guard.h"
 #include "hooks.h"
 #include "lang.h"
+#include "naming.h"
 #include "log.h"
 #include "notice.h"
 #include "patcher.h"
@@ -53,6 +54,7 @@ static void loader_init(void) {
     if (status != LOADER_OK) { MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND); return; }
     hooks_start();
     winapi_install(&game);
+    if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");
     lang_use(lang_first(windows));
     ui_start();
 }

@@ -6,10 +6,12 @@
 
 typedef struct { char *ja, *text; } TextRow;                  /* 게임에서 쓰는 바이트 */
 typedef struct { int line; const char *reason; } TextError;   /* "no tab", "unknown character" 등 */
+/* 우리 창에 쓰는 말. 머리말의 help, original(「원본」이라는 말), name_title, name_limit, name_help, name_unknown. 적지 않은 것은 빈 글이다 */
+enum { LABEL_HELP, LABEL_ORIGINAL, LABEL_NAME_TITLE, LABEL_NAME_LIMIT, LABEL_NAME_HELP, LABEL_NAME_UNKNOWN, LABELS };
 typedef struct {
     char code[16];
     wchar_t name[64], version[32], font[64];                  /* 머리말의 name, version, font */
-    wchar_t ui_help[128], ui_original[32];                    /* help, original: 언어 창의 조작 설명과 「원본」이라는 말 */
+    wchar_t labels[LABELS][96];
     int size_percent, width_percent, shift;                   /* size, width, shift: 한글의 크기, 폭, 위로 올릴 픽셀 */
     TextRow *rows; int count;
     TextError errors[100]; int error_count;                   /* 100개까지만 적고 수는 모두 센다 */

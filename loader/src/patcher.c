@@ -45,17 +45,19 @@ static void find_slots(void) {
     }
 }
 
-/* 원문의 90%가 파일에 남아 있는지. 기존 한글판은 원문을 그대로 두고 코드만 다른 글을 가리키게 고쳤다 */
+/* 원문의 90%가 파일에 남아 있는지. 기존 한글판은 원문을 그대로 두고 코드만 다른 글을 가리키게 고쳤다. DATA는 원래 여기에 없다 */
 static int originals_remain(char *seen) {
-    const char *at = (const char *)game.base + game.rdata, *end = at + game.rdata_size; int found = 0;
+    const char *at = (const char *)game.base + game.rdata, *end = at + game.rdata_size; int found = 0, total = 0;
     memset(seen, 0, strings_count());
     while (at < end) {
         size_t n = strnlen(at, end - at);
         int key = n && at + n < end ? strings_find(at) : -1;
-        if (key >= 0 && !seen[key]) { seen[key] = 1; found++; }
+        if (key >= 0) seen[key] = 1;
         at += n + 1;
     }
-    return found && found * 10LL >= strings_count() * 9LL;
+    for (int key = 0; key < strings_count(); key++)
+        if (strings_kind(strings_text(0, key)) != KIND_DATA) { total++; found += seen[key]; }
+    return found && found * 10LL >= total * 9LL;
 }
 
 int patcher_scan(const Image *im, ScanStats *st) {
@@ -70,7 +72,7 @@ int patcher_scan(const Image *im, ScanStats *st) {
     for (int lang = 1; lang < strings_languages(); lang++) {
         int found = 0, total = 0;
         for (int key = 0; key < count; key++)
-            if (strings_text(lang, key) != strings_text(0, key)) { total++; found += seen[key]; }
+            if (strings_text(lang, key) != strings_text(0, key) && strings_kind(strings_text(0, key)) != KIND_DATA) { total++; found += seen[key]; }
         if (total && (!st->keys_total || (long long)found * st->keys_total > (long long)st->keys_found * total)) { st->keys_found = found; st->keys_total = total; }
     }
     st->refs = ref_count; st->slots = slot_count;

@@ -8,6 +8,7 @@ import ctypes as C
 import ctypes.wintypes as W
 import hashlib
 import os
+import re
 import shutil
 import stat
 import struct
@@ -27,14 +28,14 @@ SHOTS = ROOT / 'build' / 'shots'
 SOURCES = devenv.GAMES
 # 시험 도구만 쓰는 위치 (RVA). 로더는 이런 고정 위치를 쓰지 않는다.
 ADDR = {
-    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c),
-    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210),
+    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c, draw=0x1ae020, naming=0x101cc0),
+    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210, draw=0x1ab610, naming=0xff930),
 }
 ADDR['kr'] = ADDR['10']
-KEY = dict(Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
+KEY = dict(F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
 VK = dict(F9=0x78, UP=0x26, DOWN=0x28, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
-LANG_WINDOW, BOX = 'DiavoLangWindow', '#32770'
+LANG_WINDOW, NAME_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', '#32770'
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
 
 k32 = C.WinDLL('kernel32', use_last_error=True)
@@ -53,6 +54,7 @@ for lib, name, res, args in (
     (u32, 'GetWindowTextW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),
     (u32, 'GetClassNameW', C.c_int, [W.HWND, W.LPWSTR, C.c_int]),
     (u32, 'GetDlgItem', W.HWND, [W.HWND, C.c_int]),
+    (u32, 'FindWindowExW', W.HWND, [W.HWND, W.HWND, W.LPCWSTR, W.LPCWSTR]),
     (u32, 'SendMessageW', C.c_ssize_t, [W.HWND, W.UINT, W.WPARAM, C.c_void_p]),
 ):
     f = getattr(lib, name); f.restype = res; f.argtypes = args
@@ -126,7 +128,7 @@ class Game:
     # ---- 실행 ----
     def start(self, patch=None):
         si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name
-        self.pi = PROCESS_INFORMATION()
+        self.pi = PROCESS_INFORMATION(); self.ring = 0
         if not k32.CreateProcessW(str(self.dir / 'diavo.exe'), None, None, None, False, 0x4, None, str(self.dir), C.byref(si), C.byref(self.pi)):
             raise C.WinError(C.get_last_error())
         peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
@@ -269,7 +271,7 @@ class Game:
 
     def window(self, cls=None):
         """게임 창. cls를 주면 그 클래스의 창"""
-        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, BOX))]
+        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, NAME_WINDOW, BOX))]
         return max(found, key=lambda w: w[2])[0] if found else None
 
     def title(self, cls=None):
@@ -302,6 +304,46 @@ class Game:
                 struct.pack_into('<I', want, site - va, struct.unpack_from('<I', want, site - va)[0] + move & 0xffffffff)
         ours = {*range(self.addr['read_keys'] + 0x1b, self.addr['read_keys'] + 0x20), *range(self.addr['active'], self.addr['active'] + 6)}
         return [] if now == want else [va + i for i in range(size) if now[i] != want[i] and va + i not in ours]
+
+    # ---- 게임 함수 부르기 ----
+    def call(self, rva):
+        """주 스레드가 다음에 키를 읽을 때 인자 없는 게임 함수 하나를 한 번 부르게 한다"""
+        room, flag, stub = self.inj + 0x600, self.inj + 0x6f0, self.inj + 0x200; first = self.read_at(stub, 5)
+        if first[0] != 0xe9:
+            rel = lambda to, at: struct.pack('<i', to - (at + 4))
+            code = b'\x83\x3d' + struct.pack('<I', flag) + b'\x00\x74\x11\xc7\x05' + struct.pack('<II', flag, 0) + b'\x60\xe8'     # cmp [flag], 0; je; mov [flag], 0; pushad; call
+            code += rel(self.base + rva, room + len(code)) + b'\x61' + first + b'\xe9'
+            self.write_at(room, code + rel(stub + 5, room + len(code))); self.write_at(stub, b'\xe9' + rel(room, stub + 1))
+        self.write_at(flag, b'\1\0\0\0')
+
+    # ---- 화면에 그리는 글 ----
+    def texts(self, seconds=0.3, meanwhile=None):
+        """그동안 화면에 그린 글을 차례대로. (x, y, 색, 글꼴 번호, 글) 하나에 한 번씩. 로더가 준비를 마친 뒤에만 부른다"""
+        import codes
+        if not self.ring:
+            self._install_recorder()
+        self.write_at(self.ring - 4, bytes(4))
+        if meanwhile:
+            meanwhile()
+        time.sleep(seconds)
+        count = min(struct.unpack('<I', self.read_at(self.ring - 4, 4))[0], 4096); data = self.read_at(self.ring, count * 128); out = {}
+        for i in range(0, len(data), 128):
+            x, y, colour, font = struct.unpack_from('<iiIi', data, i); raw = data[i + 16:i + 128].split(b'\0')[0]
+            try:
+                out[x, y, colour, font, codes.decode(raw)] = 1
+            except (UnicodeDecodeError, IndexError):
+                out[x, y, colour, font, raw.decode('cp932', 'replace')] = 1
+        return list(out)
+
+    def _install_recorder(self):
+        """DxLib의 DrawStringToHandle이 첫 세 명령을 마친 자리에 끼어들어 넘어온 값을 적는다. 로더가 바꾼 뒤의 글이 온다"""
+        room = k32.VirtualAllocEx(self.pi.process, None, 0x81000, 0x3000, 0x40); index, self.ring = room + 0xffc, room + 0x1000
+        site = self.base + self.addr['draw'] + 9; first = self.read_at(site, 5); assert first[0] == 0xa1
+        p = lambda v: struct.pack('<I', v)
+        code = (b'\x60\xa1' + p(index) + b'\xff\x05' + p(index) + bytes.fromhex('25ff0f0000 c1e007 05') + p(self.ring)
+                + bytes.fromhex('8bf8 8b4508ab 8b450cab 8b4514ab 8b4518ab 8b7510 b96f000000 85f6 7408 ac aa 84c0 7402 e2f8 c60700 61') + first)
+        self.write_at(room, code + b'\xe9' + struct.pack('<i', site + 5 - (room + len(code) + 5)))
+        self.write_at(site, b'\xe9' + struct.pack('<i', room - (site + 5)))
 
     # ---- 조작 ----
     def tap(self, *names, hold=0.06, gap=0.25):
@@ -405,6 +447,11 @@ def japanese_codepage(g):
 def white(im, box):
     """그 안에서 흰 글자가 차지한 자리"""
     return [p > 235 for p in im.crop(box).convert('L').tobytes()]
+
+
+def japanese(texts):
+    """그 가운데 일본어 글자가 든 글"""
+    return [t for t in texts if re.search('[\u3041-\u30fa\u4e00-\u9fff\uff66-\uff9d]', t)]
 
 
 def parallel(fn, items):

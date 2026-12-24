@@ -3,11 +3,12 @@
 #define HEAD "# language: ko\n# name: 한국어\n"
 
 static void reads_the_header_and_the_rows(void) {
-    TextFile *f = parse("# language: ko\n# name: 한국어\n# version: 2026.12.1\n# font: hangul.otf\n# help: ↑↓ 고르기: Enter\n"
+    TextFile *f = parse("# language: ko\n# name: 한국어\n# version: 2026.12.1\n# font: hangul.otf\n# help: ↑↓ 고르기: Enter\n# name_title: 이름 짓기\n"
                         "# size: 95\n# width: 90\n# shift: -1\n# 설명은 이렇게 적는다\n\n冒険に出る\t모험 떠나기\n");
     CHECK(f != NULL); if (!f) return;
     CHECK_STR(f->code, "ko"); CHECK(!wcscmp(f->name, L"한국어")); CHECK(!wcscmp(f->version, L"2026.12.1"));
-    CHECK(!wcscmp(f->font, L"hangul.otf")); CHECK(!wcscmp(f->ui_help, L"↑↓ 고르기: Enter"));
+    CHECK(!wcscmp(f->font, L"hangul.otf")); CHECK(!wcscmp(f->labels[LABEL_HELP], L"↑↓ 고르기: Enter"));
+    CHECK(!wcscmp(f->labels[LABEL_NAME_TITLE], L"이름 짓기")); CHECK(!*f->labels[LABEL_NAME_HELP]);
     CHECK_INT(f->size_percent, 95); CHECK_INT(f->width_percent, 90); CHECK_INT(f->shift, -1);
     CHECK_INT(f->count, 1); CHECK_INT(f->error_count, 0); CHECK_STR(lookup(f, L"冒険に出る"), T(L"모험 떠나기"));
 }

@@ -51,7 +51,8 @@ static int in(const char *const *list, int count, const char *ja) {
 int strings_kind(const char *ja) {
     if (!strncmp(ja, "\x98\x62\x95\xB6", 4) || !strncmp(ja, "\x8D\x73\x9E\xF2", 4)) return KIND_NEVER;   /* 話文…, 行橙…: 통신 명령 */
     if (in(NEVER, sizeof NEVER / sizeof *NEVER, ja)) return KIND_NEVER;
-    return in(PUSH, sizeof PUSH / sizeof *PUSH, ja) ? KIND_PUSH : KIND_TEXT;
+    if (in(PUSH, sizeof PUSH / sizeof *PUSH, ja)) return KIND_PUSH;
+    return in(DATA, sizeof DATA / sizeof *DATA, ja) ? KIND_DATA : KIND_TEXT;
 }
 
 int strings_find(const char *ja) { return map_find(&by_text, hash(ja), ja); }
@@ -95,4 +96,9 @@ int strings_add(const TextFile *file) {
 const char *strings_text(int lang, int key) {
     const char *t = lang > 0 && lang < lang_count && key < langs[lang].count ? langs[lang].text[key] : NULL;
     return t ? t : japanese[key];
+}
+
+const char *strings_shown(int lang, const char *text) {
+    int key = lang ? strings_find(text) : -1;
+    return key >= 0 && strings_kind(text) == KIND_DATA ? strings_text(lang, key) : text;
 }

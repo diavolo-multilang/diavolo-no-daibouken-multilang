@@ -35,6 +35,8 @@ static int number(const wchar_t *s, int low, int high, int otherwise) {
     return n >= low && n <= high ? n : otherwise;
 }
 
+static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown"};
+
 static void header(TextFile *f, wchar_t *line) {
     wchar_t *value = wcschr(line, L':');
     if (!value) return;
@@ -46,11 +48,10 @@ static void header(TextFile *f, wchar_t *line) {
     else if (!wcscmp(line, L"name")) copy(f->name, value, 64);
     else if (!wcscmp(line, L"version")) copy(f->version, value, 32);
     else if (!wcscmp(line, L"font")) copy(f->font, value, 64);
-    else if (!wcscmp(line, L"help")) copy(f->ui_help, value, 128);
-    else if (!wcscmp(line, L"original")) copy(f->ui_original, value, 32);
     else if (!wcscmp(line, L"size")) f->size_percent = number(value, 50, 200, 100);
     else if (!wcscmp(line, L"width")) f->width_percent = number(value, 50, 200, 100);
     else if (!wcscmp(line, L"shift")) f->shift = number(value, -20, 20, 0);
+    else for (int i = 0; i < LABELS; i++) if (!wcscmp(line, LABEL_KEYS[i])) copy(f->labels[i], value, 96);
 }
 
 static void error(TextFile *f, int line, const char *reason) {
