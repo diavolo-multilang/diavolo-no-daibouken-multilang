@@ -95,7 +95,7 @@ def first_start(build):
         if not say(appears(g), '설정이 없으면 언어 창이 뜬다'):
             return
         time.sleep(1)
-        say(not g.window() and g.frames() == 0, '게임 창보다 먼저다. 게임은 아직 첫 장면도 시작하지 않았다')
+        say(not g.window() and g.frames() == 0, f'게임 창보다 먼저다. 게임은 아직 첫 장면도 시작하지 않았다 (창 {[w[1] for w in g.windows()]}, 장면 {g.frames()})')
         say(not u32.GetWindow(g.window(LANG_WINDOW), 4) and g.title(LANG_WINDOW) == '언어 / 言語 / Language', '주인 창이 없는 언어 창이다')
         say(size(g, LANG_WINDOW)[1] == height(3, 1), f'언어 셋 아래에는 업데이트 확인 한 줄뿐이다 (높이 {size(g, LANG_WINDOW)[1]})')
         say(not ini.exists(), '고르기 전에는 아무것도 적지 않는다')
