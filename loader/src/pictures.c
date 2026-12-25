@@ -16,7 +16,7 @@ int pictures_load(int lang, const wchar_t *path) {
     if (lang < 0 || lang >= LANGS || !bytes) return 0;
     files[lang] = picfile_parse(bytes, size); free(bytes);
     const wchar_t *name = wcsrchr(path, L'\\');
-    if (files[lang]) log_line("%ls: %d texts in pictures", name ? name + 1 : path, files[lang]->count);
+    if (files[lang]) log_line("%ls: %d texts in pictures, %d of them sound effects", name ? name + 1 : path, files[lang]->count, pictures_effects(lang));
     else log_line("%ls cannot be used: pictures stay as they are", name ? name + 1 : path);
     return files[lang] != NULL;
 }

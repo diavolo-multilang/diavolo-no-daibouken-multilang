@@ -53,7 +53,7 @@ __attribute__((naked)) static void row_stub(void) {                     /* cmp b
 __attribute__((naked)) static void arrow_stub(void) {                   /* mov al, [cursor] 자리. 화살표의 y가 edi로 정해진다 */
     __asm__("movl %0, %%eax\n movb (%%eax), %%al\n cmpb $7, %%al\n jne 1f\n movl $0xE3, %%edi\n 1: ret\n" :: "m"(at.cursor));
 }
-__attribute__((used)) static void on_ok(void) { if (*at.cursor == OURS) lang_next(); }
+__attribute__((used)) static void on_ok(void) { if (*at.cursor == OURS) lang_next(PICK_LANGUAGE); }
 __attribute__((naked)) static void ok_stub(void) {                      /* mov cl, [cursor] 자리. 게임이 결정 소리를 낸 뒤다 */
     __asm__("pushal\n call _on_ok\n popal\n movl %0, %%ecx\n movb (%%ecx), %%cl\n ret\n" :: "m"(at.cursor));
 }
@@ -80,7 +80,7 @@ static int __cdecl on_title_row(int x, int y, const char *text, unsigned color, 
     return at.draw(x, y, w.title, *at.white, font, edge, vertical);
 }
 static int __cdecl on_title_ok(int sound, int type, int from_start) {   /* 결정 소리는 게임이 이미 냈다 */
-    (void)sound; (void)type; (void)from_start; lang_next(); return 0;
+    (void)sound; (void)type; (void)from_start; lang_next(PICK_LANGUAGE); return 0;
 }
 
 /* ---- 자리 찾기 ---- */

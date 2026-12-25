@@ -12,15 +12,31 @@
 #include <stdlib.h>
 #include <string.h>
 
-static struct { const TextFile *file; wchar_t id[64]; } langs[64] = {{NULL, L"ja"}};      /* id: 확장자를 뺀 파일 이름 */
+static struct Language {
+    const TextFile *file; wchar_t id[64];                                  /* id: 확장자를 뺀 파일 이름 */
+    struct { const TextFont *text; GlyphFont use; } fonts[FONTS];          /* 번역 파일에 적힌 것 중 열리는 글꼴 */
+    int font_count, font, effects;                                         /* 고른 글꼴. effects가 0이면 효과음은 원래 그림으로 */
+} langs[64] = {{.id = L"ja"}};
 static int count = 1, current;
 static wchar_t folder[1024];
-static const TextFile *font_owner;                     /* 지금 글꼴을 연 언어 */
 
 static const wchar_t *in_folder(const wchar_t *name) {
     static wchar_t path[1100];
     wcscpy(path, folder); wcsncat(path, name, 1099 - wcslen(path));
     return path;
+}
+
+static void read_choice(const wchar_t *section, const wchar_t *key, wchar_t out[64]) {
+    GetPrivateProfileStringW(section, key, L"", out, 64, in_folder(L"settings.ini"));
+}
+static void open_fonts(struct Language *l) {
+    wchar_t saved[64]; read_choice(L"font", l->id, saved);
+    for (int i = 0; i < l->file->font_count; i++) {
+        const TextFont *t = l->file->fonts + i; GlyphFont font = {.size = t->size, .width = t->width, .shift = t->shift};
+        if (!glyph_open(in_folder(t->file), font.family)) { log_line("font %ls cannot be used", t->file); continue; }
+        if (!_wcsicmp(saved, t->file)) l->font = l->font_count;
+        l->fonts[l->font_count].text = t; l->fonts[l->font_count++].use = font;
+    }
 }
 
 static void load(const wchar_t *name) {
@@ -33,7 +49,10 @@ static void load(const wchar_t *name) {
     log_line("%ls: %s %ls, %d lines, %d bad", name, f->code, f->version, f->count, f->error_count);
     for (int i = 0; i < f->error_count && i < 100; i++) log_line("%ls line %d: %s", name, f->errors[i].line, f->errors[i].reason);
     wchar_t pictures[24] = L""; swprintf(pictures, 24, L"%hs.pic", f->code);
-    pictures_load(count++, in_folder(pictures));
+    pictures_load(count, in_folder(pictures));
+    open_fonts(&langs[count]);
+    wchar_t saved[64]; read_choice(L"effects", langs[count].id, saved);
+    langs[count++].effects = _wcsicmp(saved, langs[0].id) != 0;
 }
 
 int lang_load_all(const wchar_t *where) {
@@ -57,7 +76,7 @@ int lang_pick_default(unsigned short windows_language, const char *const *codes,
 
 int lang_first(unsigned short windows_language) {
     wchar_t saved[64]; const char *codes[64];
-    GetPrivateProfileStringW(L"loader", L"language", L"", saved, 64, in_folder(L"settings.ini"));
+    read_choice(L"loader", L"language", saved);
     for (int i = 0; i < count; i++) if (!_wcsicmp(saved, langs[i].id)) return i;
     for (int i = 0; i < count; i++) codes[i] = i ? langs[i].file->code : "ja";
     int picked = lang_pick_default(windows_language, codes, count); wchar_t own[24];
@@ -66,31 +85,55 @@ int lang_first(unsigned short windows_language) {
     return picked;
 }
 
+/* 한글 글꼴이 없는 언어에서도 한글로 지은 이름은 나온다. 그때는 글꼴이 있는 첫 언어의 것을 쓴다 */
+static void use_font(void) {
+    int i = current;
+    for (int k = 0; k < count && !langs[i].font_count; k++) i = k;
+    if (langs[i].font_count) glyph_use(&langs[i].fonts[langs[i].font].use, &langs[i].fonts[0].use);
+}
+
 void lang_use(int i) {
     if (i < 0 || i >= count) return;
-    const TextFile *f = langs[i].file; int filled, changed;
-    if (f && f->font_count) {
-        static GlyphFont font;
-        if (font_owner != f && !glyph_open(in_folder(f->fonts->file), font.family)) log_line("font %ls cannot be used: keeping the current one", f->fonts->file);
-        font_owner = f; font.size = f->fonts->size; font.width = f->fonts->width; font.shift = f->fonts->shift;
-        if (*font.family) glyph_use(&font, &font);
-    }
+    int filled, changed;
+    current = i;
+    use_font();
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
     winapi_switch(i);
-    pictures_use(i, 1);
-    current = i;
+    pictures_use(i, langs[i].effects);
     log_line("language: %ls (names: %d cells, %d filled, %d changed)", langs[i].id, cells, filled, changed);
 }
 
-void lang_set(int i) {
-    if (i < 0 || i >= count) return;
-    lang_use(i);
-    if (!WritePrivateProfileStringW(L"loader", L"language", langs[i].id, in_folder(L"settings.ini")))
+int lang_choices(Pick what) {
+    int n = what == PICK_LANGUAGE ? count : what == PICK_FONT ? langs[current].font_count : pictures_effects(current) ? 2 : 1;
+    return n > 1 ? n : 1;
+}
+int lang_chosen(Pick what) {
+    return what == PICK_LANGUAGE ? current : lang_choices(what) == 1 ? 0 : what == PICK_FONT ? langs[current].font : langs[current].effects;
+}
+const wchar_t *lang_choice(Pick what, int i) {
+    if (what == PICK_FONT) return i < langs[current].font_count ? langs[current].fonts[i].text->name : L"";
+    return lang_name(what == PICK_LANGUAGE ? i : i ? current : 0);
+}
+const wchar_t *lang_pick_label(Pick what) {
+    static const int LABEL[PICKS] = {LABEL_MENU, LABEL_MENU_FONT, LABEL_MENU_EFFECTS};
+    return lang_label(current, LABEL[what]);
+}
+const wchar_t *lang_font_family(int i) { return i < langs[current].font_count ? langs[current].fonts[i].use.family : L""; }
+
+static void save(const wchar_t *section, const wchar_t *key, const wchar_t *value) {
+    log_line("chosen: [%ls] %ls=%ls", section, key, value);
+    if (!WritePrivateProfileStringW(section, key, value, in_folder(L"settings.ini")))
         log_line("settings.ini cannot be written: the choice lasts until the game closes");
 }
-
-void lang_next(void) { lang_set((current + 1) % count); }
+void lang_choose(Pick what, int i) {
+    struct Language *l = &langs[current];
+    if (i < 0 || i >= lang_choices(what) || lang_choices(what) == 1) return;
+    if (what == PICK_LANGUAGE) { lang_use(i); save(L"loader", L"language", langs[i].id); }
+    else if (what == PICK_FONT) { l->font = i; use_font(); save(L"font", l->id, l->fonts[i].text->file); }
+    else { l->effects = i; pictures_use(current, i); save(L"effects", l->id, i ? l->id : langs[0].id); }
+}
+void lang_next(Pick what) { lang_choose(what, (lang_chosen(what) + 1) % lang_choices(what)); }
 
 int lang_count(void) { return count; }
 int lang_current(void) { return current; }

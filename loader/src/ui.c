@@ -68,7 +68,7 @@ static void run(HWND owner) {
     HWND w = panel_create(owner, L"DiavoLangWindow", TITLE, on_message, cx + 2 * SIDE, TOP + ROW * rows + BOTTOM);
     if (!w) return;
     panel_run(w, w, &is_open, NULL);
-    if (chosen >= 0 && order[chosen] != lang_current()) lang_set(order[chosen]);
+    if (chosen >= 0 && order[chosen] != lang_current()) lang_choose(PICK_LANGUAGE, order[chosen]);
     panel_wait_for_release();
 }
 
