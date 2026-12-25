@@ -3366,7 +3366,7 @@ d2e712f2	・水に入るとダメージを受けるぞ。	・물에 들어가면
 0f5770df	・付かず離れず距離をとってくるぞ。	・일정 거리를 유지한다.	- Keeps a steady distance from you.	50	text	imported	
 b9558e13	・ガラスの破片をバラ撒くこともあるぞ。	・유리 파편을 흩뿌릴 때도 있다.	- May also scatter shards of glass.	50	text	imported	
 6ddf5fbc	億泰	오쿠야스	Okuyasu	20	text	imported	
-1d6f96d4	・ガオンと近くに引き寄せてくるぞ。	・가옹 하고 가까이 끌어당긴다.	- GAOON! Pulls you right up close.	50	text	edited	
+1d6f96d4	・ガオンと近くに引き寄せてくるぞ。	・가온 하고 가까이 끌어당긴다.	- GAOON! Pulls you right up close.	50	text	edited	
 10c4b331	ｴｱﾛｽﾐｽ	에어로스미스	Aerosmith	20	text	edited	
 93bebe95	・どこからでも位置を察して飛んでくるぞ。	・어디서든 위치를 알아채고 날아온다.	- Senses you from anywhere and flies in.	50	text	imported	
 b71ab42c	ｺﾋﾟｰ人形	복제 인형	Copy Doll	20	text	imported	
@@ -3552,7 +3552,7 @@ eca870f7	ﾁｮｺﾗｰﾀの上半身	초콜라타의 상반신	Cioccolata's T
 81323661	ｸﾘｰﾑ	크림	Cream	20	text	edited	
 5be22411	・盲目状態で直線的に進むぞ。	・실명 상태로 직진한다.	- Advances blindly in a straight line.	50	text	imported	
 3dd40480	・壁を飲み込みながら進むぞ。	・벽을 삼키며 전진한다.	- Swallows walls as it advances.	50	text	imported	
-c95daae3	・遠くにいてもガオンと近くに来るぞ。	・멀리 있어도 가옹 하고 가까이 온다.	- GAOON! Comes close even from afar.	50	text	edited	
+c95daae3	・遠くにいてもガオンと近くに来るぞ。	・멀리 있어도 가온 하고 가까이 온다.	- GAOON! Comes close even from afar.	50	text	edited	
 c298d9d0	・時々ｳﾞｧﾆﾗｱｲｽが顔を出して位置を確認するぞ。	・가끔 바닐라 아이스가 얼굴을 내밀고 위치를 본다.	- Vanilla Ice peeks out to check around.	50	text	edited	
 16b539e2	ｼﾞｮｾﾌ	죠셉	Joseph	20	text	edited	
 9818e11f	・スタンドで縛り付けて動けなくさせるぞ。	・스탠드로 묶어 움직이지 못하게 한다.	- Binds you with his Stand.	50	text	imported	
@@ -3843,7 +3843,7 @@ aad4b856	鈍	둔	Slow	5	text	imported
 cfce811e	ｻﾞ･ﾊﾝﾄﾞのDISC	더 핸드 DISC	The Hand DISC	30	text	imported	
 efdcca13	攻撃:7　防御:1	공격:7　방어:1	Attack:7  Defense:1	40	text	imported	
 f339d323	[発動]遠くの敵やアイテムを引き寄せるぞ	[발동] 멀리 있는 적과 아이템을 끌어당긴다.	[Invoke] Pulls in distant enemies or items	50	text	imported	
-a7e98f1c	壁や罠をガオンと消せるぞ	벽과 함정을 가옹 하고 지울 수 있다.	GAOON! Erases walls and traps	50	text	edited	
+a7e98f1c	壁や罠をガオンと消せるぞ	벽과 함정을 가온 하고 지울 수 있다.	GAOON! Erases walls and traps	50	text	edited	
 c08a5699	手	손	Hand	5	text	imported	
 60638cc7	空間を削り取る！	공간을 뜯어낸다!	Scrape Away Space!	30	text	edited	
 e63b4b98	ﾁﾘﾍﾟｯﾊﾟｰのDISC	레드 핫 칠리 페퍼 DISC	Chili Pepper DISC	30	text	imported	

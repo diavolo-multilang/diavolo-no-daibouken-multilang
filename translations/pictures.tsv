@@ -49,7 +49,7 @@ fx-dogushaa	effect	1280x2800	960,120 960,2120	40x40	0,0 39x40	defcee59	empty	ド
 fx-dogushaa-dark	effect	1280x2800	960,120	40x40	0,0 39x40	985ff907	empty	ドグシャァ	콰지직!		공격 효과음. 테두리의 빨강만 다르다
 fx-zuba	effect	1280x2800	960,160 960,600 960,880 960,960 960,1120 960,1920 960,1960 960,2680	40x40	1,2 37x37	c2b3c74f	empty	ズバッ	촤악!		공격 효과음. 정식판의 スパッ
 fx-ora	effect	1280x2800	960,200 960,1040 960,1600	40x40	0,0 40x40	be817e4a	empty	オラァッ	오라아!		공격 효과음. ASBR의 말
-fx-gaon	effect	1280x2800	960,240 960,1280	40x40	2,1 35x37	71a0a0f9	empty	ガオン	가옹!		공격 효과음. 더 핸드가 공간을 깎는 소리
+fx-gaon	effect	1280x2800	960,240 960,1280	40x40	2,1 35x37	71a0a0f9	empty	ガオン	가온!		공격 효과음. 더 핸드가 공간을 깎는 소리. 한국에서도 가온으로 통한다
 fx-rariho	effect	1280x2800	960,280	40x40	1,1 39x37	5e4fb914	empty	ラリホー	랄리호~		공격 효과음. 데스 서틴
 fx-dora	effect	1280x2800	960,320	40x40	0,0 38x40	dca968ff	empty	ドラァッ	도라아!		공격 효과음. ASBR의 말
 fx-biri-yellow	effect	1280x2800	960,360	40x40	3,1 35x36	47ad9ff6	empty	ビリッ	파직!		공격 효과음. 전기
