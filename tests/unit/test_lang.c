@@ -6,6 +6,7 @@
 #include "pic_bytes.h"
 #include "picfile.h"
 #include "pictures.h"
+#include "settings.h"
 
 static wchar_t folder[MAX_PATH];
 enum { JA, EN, OLD_KO, KO, ALL };         /* 폴더에서 찾은 차례 */
@@ -50,7 +51,7 @@ static void follows_the_windows_language(void) {
 static void loads_only_translation_files(void) {
     GetTempPathW(MAX_PATH, folder); wcscat(folder, L"diavo-lang-시험\\"); CreateDirectoryW(folder, NULL);
     wchar_t ini[MAX_PATH]; swprintf(ini, MAX_PATH, L"%lssettings.ini", folder);
-    SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL); DeleteFileW(ini);
+    SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL); DeleteFileW(ini); settings_open(ini);
     write_file(L"ko.txt", "# language: ko\n# name: 한국어\n# version: 2026.12.1\n# help: 도움말\n# original: 원본\n# name_title: 이름 짓기\n# menu: 언어\n"
                "# font: hangul.otf | 본고딕\n# font: gone.ttf | 없는 것\n# font: NanumSquareB.ttf | 나눔스퀘어\n# menu_font: 글꼴\n# menu_effects: 효과음 글자\nあ\t가\n나쁜 줄\nい\t뷁\n");
     write_file(L"en.txt", "# language: en\n# name: English\nあ\ta\n"); write_file(L"README.txt", "번역 안내\n일본어\t한국어\n");
@@ -123,7 +124,27 @@ static void goes_to_the_next_language_and_round_to_the_first(void) {
     lang_choose(PICK_LANGUAGE, EN); lang_next(PICK_LANGUAGE); CHECK_INT(lang_current(), OLD_KO); lang_next(PICK_LANGUAGE); CHECK_INT(lang_current(), KO); CHECK_INT(lang_first(0x0411), KO);
     lang_next(PICK_LANGUAGE); CHECK_INT(lang_current(), JA); CHECK_INT(lang_first(0x0412), JA); lang_next(PICK_LANGUAGE); CHECK_INT(lang_current(), EN);
 }
+static void knows_whether_a_language_was_chosen(void) {
+    write_file(L"settings.ini", ""); CHECK(!lang_is_chosen());
+    write_file(L"settings.ini", "[loader]\r\nlanguage=gone\r\n"); CHECK(!lang_is_chosen());           /* 지워진 언어는 고른 것이 아니다 */
+    write_file(L"settings.ini", "[update]\r\ncheck=off\r\n"); CHECK(!lang_is_chosen());
+    write_file(L"settings.ini", "[loader]\r\nlanguage=KO\r\n"); CHECK(lang_is_chosen());
+    write_file(L"settings.ini", "[loader]\r\nlanguage=ja\r\n"); CHECK(lang_is_chosen());
+}
+static void decides_without_changing_the_screen(void) {
+    lang_use(JA); write_file(L"settings.ini", "");
+    lang_decide(EN); CHECK_INT(lang_current(), JA); CHECK(lang_is_chosen()); CHECK_INT(lang_first(0x0412), EN); CHECK(strstr(read_file(L"settings.ini"), "language=en"));
+    lang_decide(-1); lang_decide(99); CHECK_INT(lang_first(0x0412), EN); CHECK_INT(lang_current(), JA);
+}
+static void keeps_the_decision_when_it_cannot_be_saved(void) {
+    wchar_t ini[MAX_PATH]; swprintf(ini, MAX_PATH, L"%lssettings.ini", folder);
+    write_file(L"settings.ini", "[loader]\r\nlanguage=gone\r\n"); SetFileAttributesW(ini, FILE_ATTRIBUTE_READONLY);
+    lang_decide(KO); CHECK(lang_is_chosen()); CHECK_INT(lang_first(0x0409), KO);
+    lang_choose(PICK_LANGUAGE, EN); CHECK_INT(lang_first(0x0409), EN);                                     /* 그 뒤에 고른 것이 이긴다 */
+    SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL);
+}
 TEST_MAIN(RUN(follows_the_windows_language) RUN(loads_only_translation_files) RUN(reports_bad_lines_with_their_numbers)
           RUN(starts_with_the_windows_language_and_remembers_the_choice) RUN(changes_the_texts_in_pictures_too)
           RUN(offers_only_what_can_be_chosen) RUN(changes_the_font_at_once) RUN(changes_only_the_sound_effects)
-          RUN(works_when_the_choice_cannot_be_saved) RUN(goes_to_the_next_language_and_round_to_the_first) RUN(remembers_the_font_and_the_sound_effects))
+          RUN(works_when_the_choice_cannot_be_saved) RUN(goes_to_the_next_language_and_round_to_the_first) RUN(remembers_the_font_and_the_sound_effects)
+          RUN(knows_whether_a_language_was_chosen) RUN(decides_without_changing_the_screen) RUN(keeps_the_decision_when_it_cannot_be_saved))

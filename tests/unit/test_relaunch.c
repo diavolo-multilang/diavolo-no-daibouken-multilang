@@ -54,6 +54,13 @@ static void does_nothing_with_what_is_not_a_process_id(void) {
     CHECK(waited() < 1000);                                                         /* 변수가 없다 */
     relaunch_limit = 30000; finish(other);
 }
+static void does_not_wait_for_what_has_ended(void) {
+    PROCESS_INFORMATION other = start(L"sleep0", NULL); DWORD id = other.dwProcessId;
+    CHECK(WaitForSingleObject(other.hProcess, 10000) == WAIT_OBJECT_0);
+    set_after(L"%lu", id); CHECK(waited() < 1000);                  /* 손잡이가 남아 번호가 살아 있을 때 */
+    CloseHandle(other.hProcess);
+    set_after(L"%lu", id); CHECK(waited() < 1000); CHECK(!has(L"DIAVO_AFTER"));
+}
 static void does_not_start_what_is_not_there(void) {
     SetEnvironmentVariableW(L"DIAVO_AFTER", L"keep"); wchar_t now[32];
     CHECK(!relaunch(L"C:\\no such folder\\diavo.exe"));
@@ -113,7 +120,7 @@ int main(void) {
     }
     if (has(L"DIAVO_AFTER")) return 0;                /* 맡은 일 없이 켜졌다. 시험을 되풀이하면 끝없이 늘어난다 */
     GetTempPathW(MAX_PATH, result); wcscat(result, L"diavo-relaunch-result.txt");
-    RUN(waits_for_the_process_named_in_the_environment) RUN(gives_up_after_the_limit) RUN(does_nothing_with_what_is_not_a_process_id)
+    RUN(waits_for_the_process_named_in_the_environment) RUN(gives_up_after_the_limit) RUN(does_nothing_with_what_is_not_a_process_id) RUN(does_not_wait_for_what_has_ended)
     RUN(does_not_start_what_is_not_there) RUN(puts_its_own_environment_back) RUN(starts_the_program_to_wait_for_us)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;
 }

@@ -1,6 +1,7 @@
 /* DLL이 올라오는 곳. 게임의 첫 명령이 실행되기 직전에 loader_init을 부른다.
    DllMain 안에서는 글꼴을 열거나 창을 만들 수 없으므로, 진입점을 잠깐 바꿔 그때로 미룬다. */
 #include <windows.h>
+#include "folder.h"
 #include "glyph.h"
 #include "guard.h"
 #include "hooks.h"
@@ -11,6 +12,8 @@
 #include "notice.h"
 #include "patcher.h"
 #include "pictures.h"
+#include "relaunch.h"
+#include "settings.h"
 #include "ui.h"
 #include "version.h"
 #include "winapi.h"
@@ -26,19 +29,10 @@ __attribute__((naked)) static void entry_stub(void) {
     __asm__("pushal\n pushfl\n cld\n call _loader_enter\n popfl\n popal\n jmp *_loader_entry\n");
 }
 
-/* DLL이 있는 폴더 아래 diavo_lang의 파일 */
-static const wchar_t *lang_path(const wchar_t *name) {
-    static wchar_t path[1024];
-    DWORD n = GetModuleFileNameW(self, path, 900);
-    while (n && path[n - 1] != L'\\') n--;
-    wcscpy(path + n, L"diavo_lang\\"); wcscat(path, name);
-    return path;
-}
-
 /* 바꿀 수 있는지 먼저 모두 확인한다. LOADER_OK가 아니면 아직 아무것도 바꾸지 않은 상태다 */
 static LoaderStatus check(const Image *game) {
     ScanStats st;
-    if (lang_load_all(lang_path(L"")) < 2) return LOADER_NO_TRANSLATION;
+    if (lang_load_all(folder_lang(L"")) < 2) return LOADER_NO_TRANSLATION;
     int known = patcher_scan(game, &st);
     log_line("strings: %d of %d found, %d references, %d name slots", st.keys_found, st.keys_total, st.refs, st.slots);
     if (!st.keys_total) return LOADER_NO_TRANSLATION;
@@ -48,13 +42,22 @@ static LoaderStatus check(const Image *game) {
 static void loader_init(void) {
     static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed"};
     Image game; LANGID windows = GetUserDefaultUILanguage();
-    log_open(lang_path(L"log.txt"));
+    relaunch_wait();                  /* 게임은 한 화면에 하나만 뜬다. 다시 켜졌으면 앞의 것이 끝나야 한다. 기록 파일도 그때 열린다 */
+    folder_find(self);
+    log_open(folder_lang(L"log.txt"));
     log_line("Diavolo language loader " VERSION);
+    settings_open(folder_lang(L"settings.ini"));
     if (!image_open(&game, GetModuleHandleW(NULL)) || !hooks_install(&game)) { log_line("not the game: nothing changed"); return; }
     log_line("game: built %08x, code %u bytes; windows: language %04x, code page %u", game.built, game.text_size, windows, GetACP());
     LoaderStatus status = check(&game);
     log_line("%s", RESULT[status]);
-    if (status != LOADER_OK) { MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND); return; }
+    if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
+    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 안내창보다 앞이어야 한다 ---- */
+    if (status != LOADER_OK) {
+        if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
+            MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);
+        return;
+    }
     hooks_start();
     winapi_install(&game);
     if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");

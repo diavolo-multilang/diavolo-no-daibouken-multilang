@@ -5,8 +5,10 @@
 #include <wchar.h>
 #include "textfile.h"
 
-int  lang_load_all(const wchar_t *folder);         /* folder의 *.txt 중 번역 파일을 모두 읽는다. 일본어를 포함한 언어 수 */
-int  lang_first(unsigned short windows_language);  /* 처음 쓸 언어: settings.ini에 적힌 것, 없으면 Windows 언어에 맞는 것 */
+int  lang_load_all(const wchar_t *folder);         /* folder의 *.txt 중 번역 파일을 모두 읽는다. 일본어를 포함한 언어 수. settings_open을 먼저 부른다 */
+int  lang_first(unsigned short windows_language);  /* 처음 쓸 언어: 정해 둔 것이나 settings.ini에 적힌 것, 없으면 Windows 언어에 맞는 것 */
+int  lang_is_chosen(void);                         /* 정해 두었거나 settings.ini가 읽어 들인 언어를 가리키면 1 */
+void lang_decide(int i);                           /* 바꾸지는 않고 적어 둔다. 적지 못해도 이번에는 이것이다 */
 void lang_use(int i);                              /* 바꾼다. 게임의 주 스레드에서만 부른다 */
 int  lang_count(void);
 int  lang_current(void);

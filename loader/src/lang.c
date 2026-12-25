@@ -5,6 +5,7 @@
 #include "log.h"
 #include "patcher.h"
 #include "pictures.h"
+#include "settings.h"
 #include "strings.h"
 #include "winapi.h"
 #include <windows.h>
@@ -17,7 +18,7 @@ static struct Language {
     struct { const TextFont *text; GlyphFont use; } fonts[FONTS];          /* 번역 파일에 적힌 것 중 열리는 글꼴 */
     int font_count, font, effects;                                         /* 고른 글꼴. effects가 0이면 효과음은 원래 그림으로 */
 } langs[64] = {{.id = L"ja"}};
-static int count = 1, current;
+static int count = 1, current, decided = -1;          /* decided: 첫 창에서 정한 언어. settings.ini에 적지 못해도 이번에는 이것이다 */
 static wchar_t folder[1024];
 
 static const wchar_t *in_folder(const wchar_t *name) {
@@ -26,11 +27,8 @@ static const wchar_t *in_folder(const wchar_t *name) {
     return path;
 }
 
-static void read_choice(const wchar_t *section, const wchar_t *key, wchar_t out[64]) {
-    GetPrivateProfileStringW(section, key, L"", out, 64, in_folder(L"settings.ini"));
-}
 static void open_fonts(struct Language *l) {
-    wchar_t saved[64]; read_choice(L"font", l->id, saved);
+    wchar_t saved[64]; settings_read(L"font", l->id, saved);
     for (int i = 0; i < l->file->font_count; i++) {
         const TextFont *t = l->file->fonts + i; GlyphFont font = {.size = t->size, .width = t->width, .shift = t->shift};
         if (!glyph_open(in_folder(t->file), font.family)) { log_line("font %ls cannot be used", t->file); continue; }
@@ -51,7 +49,7 @@ static void load(const wchar_t *name) {
     wchar_t pictures[24] = L""; swprintf(pictures, 24, L"%hs.pic", f->code);
     pictures_load(count, in_folder(pictures));
     open_fonts(&langs[count]);
-    wchar_t saved[64]; read_choice(L"effects", langs[count].id, saved);
+    wchar_t saved[64]; settings_read(L"effects", langs[count].id, saved);
     langs[count++].effects = _wcsicmp(saved, langs[0].id) != 0;
 }
 
@@ -74,10 +72,20 @@ int lang_pick_default(unsigned short windows_language, const char *const *codes,
     return 0;
 }
 
-int lang_first(unsigned short windows_language) {
-    wchar_t saved[64]; const char *codes[64];
-    read_choice(L"loader", L"language", saved);
+static int saved_language(void) {                     /* settings.ini에 적힌 언어. 없거나 읽어 들이지 않은 언어면 -1 */
+    wchar_t saved[64]; settings_read(L"loader", L"language", saved);
     for (int i = 0; i < count; i++) if (!_wcsicmp(saved, langs[i].id)) return i;
+    return -1;
+}
+int lang_is_chosen(void) { return decided >= 0 || saved_language() >= 0; }
+void lang_decide(int i) {
+    if (i < 0 || i >= count) return;
+    decided = i; settings_write(L"loader", L"language", langs[i].id);
+}
+
+int lang_first(unsigned short windows_language) {
+    const char *codes[64]; int chosen = decided >= 0 ? decided : saved_language();
+    if (chosen >= 0) return chosen;
     for (int i = 0; i < count; i++) codes[i] = i ? langs[i].file->code : "ja";
     int picked = lang_pick_default(windows_language, codes, count); wchar_t own[24];
     swprintf(own, 24, L"%hs", codes[picked]);
@@ -121,17 +129,12 @@ const wchar_t *lang_pick_label(Pick what) {
 }
 const wchar_t *lang_font_family(int i) { return i < langs[current].font_count ? langs[current].fonts[i].use.family : L""; }
 
-static void save(const wchar_t *section, const wchar_t *key, const wchar_t *value) {
-    log_line("chosen: [%ls] %ls=%ls", section, key, value);
-    if (!WritePrivateProfileStringW(section, key, value, in_folder(L"settings.ini")))
-        log_line("settings.ini cannot be written: the choice lasts until the game closes");
-}
 void lang_choose(Pick what, int i) {
     struct Language *l = &langs[current];
     if (i < 0 || i >= lang_choices(what) || lang_choices(what) == 1) return;
-    if (what == PICK_LANGUAGE) { lang_use(i); save(L"loader", L"language", langs[i].id); }
-    else if (what == PICK_FONT) { l->font = i; use_font(); save(L"font", l->id, l->fonts[i].text->file); }
-    else { l->effects = i; pictures_use(current, i); save(L"effects", l->id, i ? l->id : langs[0].id); }
+    if (what == PICK_LANGUAGE) { lang_use(i); if (decided >= 0) decided = i; settings_write(L"loader", L"language", langs[i].id); }
+    else if (what == PICK_FONT) { l->font = i; use_font(); settings_write(L"font", l->id, l->fonts[i].text->file); }
+    else { l->effects = i; pictures_use(current, i); settings_write(L"effects", l->id, i ? l->id : langs[0].id); }
 }
 void lang_next(Pick what) { lang_choose(what, (lang_chosen(what) + 1) % lang_choices(what)); }
 
