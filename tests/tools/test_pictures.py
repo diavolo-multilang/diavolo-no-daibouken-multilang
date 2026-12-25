@@ -8,6 +8,7 @@ from PIL import Image
 
 from common import row
 import erase
+import lettering
 import pictures
 
 HEAD = 'id\tkind\tsheet\tat\tsize\tsum\tbase\tja\tko\ten\tnote\n'
@@ -167,6 +168,14 @@ class Pic(Folder):
         dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
         self.assertEqual([d[1] for d in dots], [BLACK, RED, RED] + [BLACK] * 9)
 
+    def test_background_can_have_dots_of_its_own_colour(self):
+        """말풍선에 두른 선처럼 원래 그림에 없던 점. 글자는 그 위에 온다"""
+        self.base('sign', {(1, 0): (9, 9, 9), (3, 0): (1, 1), (4, 0): (9, 9, 9)}); self.assertEqual(self.problems(), [])
+        dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
+        self.assertEqual(dots[:6], [('keep',), ('paint', RED), ('paint', RED), ('copy', 1, 1), ('paint', (9, 9, 9)), ('keep',)])
+        shown = pictures.compose(Image.new('RGB', (6, 2), (5, 5, 5)), self.regions()[0], 'ko', self.dir)
+        self.assertEqual([shown.getpixel((x, 0)) for x in range(6)], [(5, 5, 5), RED, RED, (5, 5, 5), (9, 9, 9), (5, 5, 5)])
+
     def test_long_stretches_are_split(self):
         self.write('sign\ttext\t600x400\t0,0\t300x200\t0000beef\tmap\t大\t큰\tBIG\t\n')
         self.layer('ko', 'sign', '큰', {(299, 199): RED}, (300, 200)); self.base('sign', {}, (300, 200))
@@ -186,17 +195,42 @@ class Pic(Folder):
 
 
 
-class Erase(unittest.TestCase):
-    """원래 글자를 지울 점"""
+class Balloon(unittest.TestCase):
+    """말풍선: 원래 글자를 지울 점, 두르는 선"""
+    INK, PAPER = (1, 0, 1), (255, 255, 255)
+
+    def square(self, *rows):
+        """'.'은 투명, '#'은 글자와 선, 'o'는 말풍선"""
+        im = Image.new('RGB', (len(rows[0]), len(rows)))
+        for y, row in enumerate(rows):
+            for x, dot in enumerate(row):
+                im.putpixel((x, y), {'.': BLACK, '#': self.INK, 'o': self.PAPER}[dot])
+        return im
+
+    def rows(self, size, dots):
+        names = {BLACK: '.', self.INK: '#', self.PAPER: 'o'}; return [''.join(names[dots.get((x, y), BLACK)] for x in range(size[0])) for y in range(size[1])]
 
     def test_the_line_around_a_balloon_stays(self):
         """말풍선의 테두리는 글자와 색이 같다"""
-        rows = ['..#####.', '.#ooooo#', '#oo#ooo#', '#ooo##o#', '.#ooooo#', '..#o###.', '...#....']
-        im = Image.new('RGB', (8, 7)); ink = (1, 0, 1)
-        for y, row in enumerate(rows):
-            for x, dot in enumerate(row):
-                im.putpixel((x, y), {'.': (0, 0, 0), '#': ink, 'o': (255, 255, 255)}[dot])
-        self.assertEqual(erase.written(im, {ink}), {(3, 2), (4, 3), (5, 3)})
+        im = self.square('..#####.', '.#ooooo#', '#oo#ooo#', '#ooo##o#', '.#ooooo#', '..#o###.', '...#....')
+        self.assertEqual(erase.written(im, {self.INK}), {(3, 2), (4, 3), (5, 3)})
+
+    def test_a_balloon_without_a_line_gets_one(self):
+        """바로 바깥의 점에 두른다. 네모의 가장자리에 닿은 곳에서는 그 점이 선이 된다"""
+        im = self.square('....o...', '...ooo..', '.oo##oo.', '..ooooo.', '...oo...', '........')
+        recipe = erase.lined(erase.Recipe(lambda im: erase.painted(im, {self.INK}, (0, 0, 8, 6)), erase.nearest), self.INK); sources = recipe.fill(im, recipe.holes(im))
+        self.assertEqual({at: im.getpixel(what) for at, what in sources.items() if len(what) == 2}, {(3, 2): self.PAPER, (4, 2): self.PAPER})
+        self.assertEqual(self.rows(im.size, {at: what for at, what in sources.items() if len(what) == 3}), ['...###..', '.##...#.', '#......#', '.#.....#', '..#..##.', '...##...'])
+
+    def test_the_line_makes_room_for_the_letters(self):
+        """글자와 선 사이에는 흰 점이 하나는 있다. 글자가 선에 닿거나 걸치면 선이 밖으로 물러난다"""
+        line = {(x, y) for y, row in enumerate(['..........', '..######..', '.#......#.', '.#......#.', '..######..']) for x, dot in enumerate(row) if dot == '#'}
+        letters = Image.new('RGBA', (10, 7))
+        for at in ((6, 2), (3, 3), (3, 4)):
+            letters.putpixel(at, (*self.INK, 255))
+        self.assertEqual(self.rows((10, 7), dict.fromkeys(line, self.INK) | pictures.dots(lettering.roomy(letters, line, self.INK, self.PAPER))),
+                         ['.....###..', '..###ooo#.', '.#....#.#.', '.#.#....#.', '.#o#o###..', '.#ooo#....', '..###.....'])
+        self.assertEqual(lettering.roomy(letters, {(0, 0)}, self.INK, self.PAPER).tobytes(), letters.tobytes())
 
 
 class Shipped(unittest.TestCase):

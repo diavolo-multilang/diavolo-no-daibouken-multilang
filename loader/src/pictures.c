@@ -27,12 +27,13 @@ int pictures_effects(int lang) {
 }
 void pictures_use(int lang, int effects) { now = lang; with_effects = effects; }
 
-/* 색표와 투명색 등은 원래 그림의 것을 그대로 쓴다 */
+/* 투명색 등은 원래 그림의 것을 그대로 쓴다. 색표에는 없는 색만 더한다 */
 static int copy(const Pic *p, const BaseImage *im, const unsigned char *from, int (*make)(const BaseImage *)) {
     BaseImage own = *im;
     own.w = own.pitch = p->w; own.h = p->h; own.pixels = malloc((size_t)p->w * p->h);
     if (!own.pixels) return -1;
-    picfile_draw(p, from, im->pitch, im->palette, own.pixels);
+    picfile_colours(p, from, im->pitch, own.palette);
+    picfile_draw(p, from, im->pitch, own.palette, own.pixels);
     int graph = make(&own);
     free(own.pixels);
     return graph;

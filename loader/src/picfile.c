@@ -77,6 +77,23 @@ static unsigned char closest(const unsigned char *rgb, const unsigned char *pale
     return (unsigned char)found;
 }
 
+static int exact(const unsigned char *rgb, const unsigned char *palette) {
+    for (int i = 0; i < 256; i++) if (palette[4 * i] == rgb[2] && palette[4 * i + 1] == rgb[1] && palette[4 * i + 2] == rgb[0]) return i;
+    return -1;
+}
+void picfile_colours(const Pic *p, const unsigned char *from, int pitch, unsigned char *palette) {
+    char used[256] = {0}; int at[256], free = 255;
+    for (int y = 0; y < p->h; y++) for (int x = 0; x < p->w; x++) used[from[y * pitch + x]] = 1;
+    for (int i = 0; i < p->colours; i++) if ((at[i] = exact(p->colour + 4 * i, palette)) >= 0) used[at[i]] = 1;
+    for (int i = 0; i < p->colours; i++) {
+        const unsigned char *c = p->colour + 4 * i;
+        if (at[i] >= 0) continue;
+        while (free >= 0 && used[free]) free--;
+        if (free < 0) return;
+        palette[4 * free] = c[2]; palette[4 * free + 1] = c[1]; palette[4 * free + 2] = c[0]; used[free] = 1;
+    }
+}
+
 void picfile_draw(const Pic *p, const unsigned char *from, int pitch, const unsigned char *palette, unsigned char *to) {
     unsigned char colours[256]; unsigned done = 0, n, kind, a, b; Reader r = {p->runs, p->runs + p->size};
     for (int i = 0; i < p->colours; i++) colours[i] = closest(p->colour + 4 * i, palette);

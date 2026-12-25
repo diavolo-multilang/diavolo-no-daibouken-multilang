@@ -45,6 +45,22 @@ static void only_black_becomes_transparent(void) {
     picfile_draw(f->pics, from, 3, palette, to);
     CHECK_INT(to[0], 3); CHECK_INT(to[1], 0); CHECK_INT(to[2], 1);                       /* (1, 1, 1)은 (0, 0, 0)이 더 가까워도 보이는 색으로 */
 }
+static void puts_missing_colours_where_the_square_uses_none(void) {
+    static const unsigned char from[] = {1, 2, 1}; unsigned char own[1024], to[3];                  /* 색표의 0은 쓰지 않는 칸이지만 투명한 색이다 */
+    start(1); s(10); s(10); s(3); s(1); b(0); b(0); b(3); b(0);
+    b(1); b(1); b(1); b(0);   b(0); b(0); b(0); b(0);   b(200); b(200); b(200); b(0);
+    l(8); run(PAINT, 1, 0, 0); run(PAINT, 1, 1, 0); run(KEEP, 1, 0, 0);
+    PicFile *f = picfile_parse(file, size); CHECK(f != NULL); if (!f) return;
+    memcpy(own, palette, sizeof own); picfile_colours(f->pics, from, 3, own); picfile_draw(f->pics, from, 3, own, to);
+    const unsigned char *black = own + 4 * to[0], *clear = own + 4 * to[1];
+    CHECK(black[0] == 1 && black[1] == 1 && black[2] == 1); CHECK(!clear[0] && !clear[1] && !clear[2]); CHECK_INT(to[2], 1);
+    CHECK(!memcmp(own, palette, 3 * 4));                                                 /* 쓰는 색과 투명한 색은 그대로다 */
+
+    unsigned char full[1024], all[256]; for (int i = 0; i < 256; i++) { all[i] = (unsigned char)i; full[4 * i] = full[4 * i + 1] = full[4 * i + 2] = (unsigned char)(i | 1); full[4 * i + 3] = 0; }
+    start(1); s(256); s(1); s(256); s(1); b(0); b(0); b(1); b(0);   b(10); b(20); b(30); b(0);   l(2); run(KEEP, 256, 0, 0);
+    f = picfile_parse(file, size); CHECK(f != NULL); if (!f) return;
+    memcpy(own, full, sizeof own); picfile_colours(f->pics, all, 256, own); CHECK(!memcmp(own, full, sizeof own));      /* 남는 칸이 없으면 그대로 둔다 */
+}
 static void tells_sound_effects_from_texts(void) {
     start(2); other(1); int second = size; other(1); file[8 + 11] = 1;                      /* 네모의 넷째 바이트가 종류다 */
     PicFile *f = picfile_parse(file, size); CHECK(f != NULL); if (!f) return;
@@ -85,5 +101,5 @@ static void sums_the_colours_not_the_numbers(void) {
     CHECK_INT(picfile_sum(other_numbers, 2, 2, 1, colours), 0x81F67724);
     CHECK_INT(picfile_sum(rows, 3, 1, 2, colours), 0x81F67724);                            /* 줄 사이의 남는 바이트는 보지 않는다 */
 }
-TEST_MAIN(RUN(reads_the_squares) RUN(keeps_paints_and_copies) RUN(only_black_becomes_transparent) RUN(tells_sound_effects_from_texts) RUN(refuses_a_file_cut_anywhere)
+TEST_MAIN(RUN(reads_the_squares) RUN(keeps_paints_and_copies) RUN(only_black_becomes_transparent) RUN(puts_missing_colours_where_the_square_uses_none) RUN(tells_sound_effects_from_texts) RUN(refuses_a_file_cut_anywhere)
           RUN(refuses_numbers_out_of_range) RUN(sums_the_colours_not_the_numbers))

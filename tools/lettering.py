@@ -12,7 +12,7 @@ import devenv
 
 BOLD, MEDIUM, NARROW, SMALL = 'GmarketSansTTFBold.ttf', 'GmarketSansTTFMedium.ttf', 'BebasNeue-Regular.ttf', 'NanumSquareB.ttf'
 Z = 8                                  # 여덟 배로 그린 뒤 줄인다
-WHITE, PALE, INK, GREY_INK, DARK = (255, 255, 255), (223, 223, 223), (1, 1, 1), (9, 9, 9), (35, 35, 35)       # 모두 게임 그림의 색표에 있는 색이다. (0, 0, 0)은 투명해진다
+WHITE, PALE, INK, GREY_INK, DARK = (255, 255, 255), (223, 223, 223), (1, 1, 1), (9, 9, 9), (35, 35, 35)       # (0, 0, 0)은 투명해진다
 
 
 def font_file(name):
@@ -321,8 +321,23 @@ SHOUTS = {
            'balloon-rest': ([('Zz', 33, 3)], 1), 'balloon-giggle': ([('HEH', 14, 8), ('HEH', 20, 16), ('HEH', 26, 24)], 1)}}
 
 
-def shout(size, text, lang, name):
-    ink = (1, 0, 1) if name.startswith('balloon') else (0, 0, 0) if name.endswith('small') else INK
+def roomy(im, line, ink, paper):
+    """글자와 말풍선의 선 사이에 흰 점을 하나 둔다. 글자에 닿거나 걸친 선은 그만큼 밖으로 물린다"""
+    im, (w, h) = im.copy(), im.size; p = im.load(); letters = {(x, y) for y in range(h) for x in range(w) if p[x, y][3]}
+    beside = lambda dots, far: {(x + a, y + b) for x, y in dots for a in (-1, 0, 1) for b in (-1, 0, 1) if abs(a) + abs(b) <= far and 0 <= x + a < w and 0 <= y + b < h}
+    inside = new = letters - line
+    while new:
+        new = beside(new, 1) - inside - line; inside = inside | new
+    white = beside(letters, 2) - inside - letters
+    for dots, colour in ((white, paper), (beside(white, 1) - white - inside - letters - line, ink)):
+        for q in dots:
+            p[q] = (*colour, 255)
+    return im
+
+
+def shout(size, text, lang, name, line=()):
+    """line: 바탕 그림에 두른 선의 점들"""
+    ink, paper = ((1, 0, 1), (255, 251, 240)) if name.startswith('balloon') else (INK, WHITE)
     plan = SHOUTS.get(lang, {}).get(name.replace('-small', ''))
     if lang == 'ko' and '-ora-' in name:                       # 원래처럼 세로로 세 줄
         mask = pixels(size, [(ch, 18 + 8 * i, (2, 10, 17, 25)[j]) for i, col in enumerate(text.split('/')) for j, ch in enumerate(col)], letters=TINY)
@@ -330,7 +345,7 @@ def shout(size, text, lang, name):
         box = BOXES.get(name, BOXES['shout-ora' if '-ora-' in name else 'shout']); mask = fitted(size, [t.upper() for t in text.split('/')], box, NARROW, .8, 1.0).mask()
     else:
         mask = small(size, plan) if isinstance(plan, list) else pixels(size, *plan)
-    return coloured(size, (mask, ink))
+    return roomy(coloured(size, (mask, ink)), set(line), ink, paper)
 
 
 def draw(r, lang):
@@ -341,7 +356,8 @@ def draw(r, lang):
     if r.id.startswith('name-'):
         return name(r.size, text, lang)
     if r.id.startswith(('shout-', 'balloon-')):
-        return shout(r.size, text, lang, r.id)
+        import pictures
+        return shout(r.size, text, lang, r.id, [at for at, what in pictures.base(r).items() if len(what) == 3])
     if r.id.startswith('stamp-'):
         return stamp(r.size, text, lang, {'1': (6, 12, 7), '2': (79, 0, 0), '3': (165, 0, 0)}[r.id[-1]])
     return {'floor-word': floor_word, 'floor-unit': floor_unit, 'logo': logo, 'scrawl': scrawl, 'panel-scream': scream, 'panel-growth': growth, 'panel-retreat': retreat}[r.id](r.size, text, lang)

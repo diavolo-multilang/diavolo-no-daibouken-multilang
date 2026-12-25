@@ -1,4 +1,5 @@
-"""그림에서 원래 글자를 지우고, 그 자리를 같은 네모의 어느 점으로 메울지 정한다.   python tools/erase.py <그림 폴더> [id…]
+"""그림에서 원래 글자를 지우고, 그 자리를 같은 네모의 어느 점으로 메울지 정한다. 테두리가 없는 말풍선에는 검은 선을 두른다.
+    python tools/erase.py <그림 폴더> [id…]
 translations/pictures/base/<id>.png를 만든다. 자리만 적으므로 게임의 그림은 들어가지 않는다.
 게임에서 꺼낸 그림(PNG)이 있어야 하고, 폴더 안에서 표의 크기와 내용이 맞는 것을 스스로 찾는다. 한 번 만들어 두었으니 게임이 바뀌지 않는 한 다시 돌릴 일이 없다."""
 import sys
@@ -137,7 +138,7 @@ class Recipe(NamedTuple):
     fill: object                       # (그림, 지울 점) → 메울 자리
 
 
-WHITE, INK, PALE, OUT = (255, 255, 255), (1, 1, 1), (223, 223, 223), (0, 0, 0)
+WHITE, INK, SOFT_INK, PALE, OUT = (255, 255, 255), (1, 1, 1), (1, 0, 1), (223, 223, 223), (0, 0, 0)
 LOGO = {(255, 159, 0), (249, 143, 0), (213, 120, 0), (172, 99, 11), (158, 87, 5), (139, 75, 6), (118, 61, 1)}     # 글자와 그림자
 BURNT, SINGED = {(6, 12, 7), (27, 25, 16), (54, 37, 21), (114, 60, 3)}, {(123, 76, 35), (124, 71, 23)}            # 나무에 찍은 도장과 그 가장자리
 ALL = (0, 0, 40, 40)
@@ -149,9 +150,18 @@ def growth(im, holes):
     return nearest(im, holes) | patches(im, over, (225, 40, 340, 190), 60, {(x, y) for x, y in holes if (x, y) not in over})
 
 
+def lined(recipe, ink):
+    """테두리가 없는 말풍선에 선을 두른다. 말풍선의 바로 바깥 점이고, 말풍선이 네모의 가장자리에 닿은 곳에서는 그 점이다"""
+    def fill(im, holes):
+        p, (w, h) = im.load(), im.size; inside = holes | {(x, y) for x in range(w) for y in range(h) if p[x, y] != OUT}
+        line = {(x + a, y + b) for x, y in inside for a, b in AROUND if 0 <= x + a < w and 0 <= y + b < h} - inside | {(x, y) for x, y in inside if x in (0, w - 1) or y in (0, h - 1)}
+        return recipe.fill(im, holes) | dict.fromkeys(line, ink)
+    return recipe._replace(fill=fill)
+
+
 glowing = Recipe(lambda im: around_stamp(im, {(x, y) for x in range(90) for y in range(32) if im.getpixel((x, y)) != OUT}), nearest)
 shout = Recipe(lambda im: painted(im, {INK}, ALL), nearest)          # 말풍선의 글자는 색이 따로 정해져 있다
-balloon = Recipe(lambda im: painted(im, {(1, 0, 1)}, ALL), nearest)
+balloon = Recipe(lambda im: painted(im, {SOFT_INK}, ALL), nearest)
 RECIPES = {
     'logo': Recipe(lambda im: wider(im, painted(im, LOGO, (120, 86, 302, 197))), lambda im, h: patches(im, h, (40, 88, 300, 195), 90)),
     'stamp-1': Recipe(lambda im: around_stamp(im, wider(im, painted(im, BURNT, (0, 0, 90, 32)))), lambda im, h: patches(im, h, (0, 0, 90, 83), 90, painted(im, BURNT, (0, 0, 90, 83)))),
@@ -159,10 +169,10 @@ RECIPES = {
     'panel-scream': Recipe(lambda im: outlined(im, [(270, 70, 305, 192), (250, 80, 282, 212), (243, 155, 262, 310)], {INK}, {PALE}), lambda im, h: patches(im, h, (205, 0, 330, 340), 50)),
     'panel-growth': Recipe(lambda im: enclosed(im, [(160, 112, 267, 306)], WHITE), growth),
     'panel-retreat': Recipe(lambda im: outlined(im, [(142, 17, 340, 36), (76, 186, 334, 211)], {(9, 9, 9)}, {WHITE}), lambda im, h: patches(im, h, (60, 0, 340, 340), 60)),
-    **{f'shout-{n}': shout for n in ('arrivederci', 'muda', 'shibah', 'ubasha', 'gloria', 'ushaa')},
+    **{f'shout-{n}': lined(shout, INK) for n in ('arrivederci', 'muda', 'shibah', 'ubasha', 'gloria', 'ushaa')},
     **{f'shout-ora-{n}': Recipe(lambda im: written(im, {INK}), nearest) for n in (1, 2)},                # 이 둘은 말풍선에 테두리가 있다
-    'shout-muda-small': Recipe(lambda im: enclosed(im, [ALL], WHITE) - painted(im, {WHITE}, ALL), nearest),
-    'balloon-rest': Recipe(lambda im: written(im, {(1, 0, 1)}), nearest), 'balloon-giggle': balloon,
+    'shout-muda-small': lined(Recipe(lambda im: enclosed(im, [ALL], WHITE) - painted(im, {WHITE}, ALL), nearest), INK),      # 원래 글자는 뒤가 비쳐 보인다
+    'balloon-rest': Recipe(lambda im: written(im, {SOFT_INK}), nearest), 'balloon-giggle': lined(balloon, SOFT_INK),
 }
 
 

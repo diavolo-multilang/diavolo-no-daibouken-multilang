@@ -17,6 +17,8 @@ PicFile *picfile_parse(const void *bytes, size_t size);     /* 조금이라도 �
 /* 네모의 내용을 나타내는 값: 빨강, 초록, 파랑의 CRC32. palette는 DxLib의 색표(파랑, 초록, 빨강, 0) 256개 */
 unsigned picfile_sum(const unsigned char *pixels, int pitch, int w, int h, const unsigned char *palette);
 int  picfile_knows(const Pic *p, unsigned sum);
+/* 색표에 없는 색을 네모가 쓰지 않는 칸에 넣는다. 남는 칸이 없으면 그대로 두고, 그릴 때 가장 가까운 색을 쓴다 */
+void picfile_colours(const Pic *p, const unsigned char *from, int pitch, unsigned char *palette);
 /* 원래 네모 from으로 w * h 바이트의 새 네모를 만든다 */
 void picfile_draw(const Pic *p, const unsigned char *from, int pitch, const unsigned char *palette, unsigned char *to);
 #endif

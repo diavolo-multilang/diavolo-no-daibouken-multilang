@@ -1,7 +1,7 @@
 """그림 속의 글자와 효과음.
 translations/pictures.tsv              글자가 있는 네모: 어느 그림의 어디에 있고, 언어마다 무엇이라고 쓰는지
 translations/pictures/<언어>/<id>.png  투명한 바탕에 우리 글자만 있는 그림. tools/lettering.py가 그린다
-translations/pictures/base/<id>.png    원래 글자를 지운 점을 같은 네모의 어느 점으로 메우는지. tools/erase.py가 만든다
+translations/pictures/base/<id>.png    원래 글자를 지운 점을 같은 네모의 어느 점으로 메우는지, 말풍선에 두른 선이 어디인지. tools/erase.py가 만든다
 build.py가 이것으로 로더가 읽는 diavo_lang/<언어>.pic을 만든다. 게임의 그림은 어디에도 넣지 않는다."""
 import re
 import struct
@@ -17,6 +17,7 @@ from devenv import ROOT
 TABLE, FOLDER = ROOT / 'translations' / 'pictures.tsv', ROOT / 'translations' / 'pictures'
 COLUMNS = ('id', 'kind', 'sheet', 'at', 'size', 'sum', 'base', 'ja', *tsv.LANGS, 'note')
 CLEAR = (0, 0, 0)                      # 게임은 이 색을 그리지 않는다
+PAINTED = 200                          # 바탕 그림에서 자리가 아니라 색을 적은 점의 불투명도
 
 
 class Region(NamedTuple):
@@ -60,18 +61,19 @@ def save_layer(im, text, lang, name, folder=FOLDER):
 
 
 def save_base(size, sources, name, folder=FOLDER):
-    """{지울 점: 가져올 점}. 빨강과 초록이 가져올 자리의 x와 y이고, 256부터는 파랑의 아래 네 자리와 위 네 자리에 넘친다"""
+    """{점: 가져올 자리 (x, y)나 칠할 색 (빨강, 초록, 파랑)}. 자리는 불투명한 점의 빨강과 초록이 x와 y이고, 256부터는 파랑의 아래 네 자리와 위 네 자리에 넘친다.
+    색은 조금 투명한 점으로 적는다"""
     im = Image.new('RGBA', size)
-    for at, (x, y) in sources.items():
-        im.putpixel(at, (x & 255, y & 255, x >> 8 | y >> 8 << 4, 255))
+    for at, what in sources.items():
+        im.putpixel(at, (*what, PAINTED) if len(what) == 3 else (what[0] & 255, what[1] & 255, what[0] >> 8 | what[1] >> 8 << 4, 255))
     (folder / 'base').mkdir(parents=True, exist_ok=True)
     im.save(folder / 'base' / f'{name}.png', optimize=True)
 
 
-def dots(im):
-    """((x, y), 색) 중 투명하지 않은 점만"""
+def dots(im, alphas=range(128, 256)):
+    """{(x, y): 색}. 투명하지 않은 점만"""
     data, w = im.convert('RGBA').tobytes(), im.width
-    return {(i % w, i // w): tuple(data[4 * i:4 * i + 3]) for i, alpha in enumerate(data[3::4]) if alpha >= 128}
+    return {(i % w, i // w): tuple(data[4 * i:4 * i + 3]) for i, alpha in enumerate(data[3::4]) if alpha in alphas}
 
 
 def layer(r, lang, folder=FOLDER):
@@ -79,9 +81,11 @@ def layer(r, lang, folder=FOLDER):
 
 
 def base(r, folder=FOLDER):
+    """{점: 가져올 자리 (x, y)나 칠할 색 (빨강, 초록, 파랑)}"""
     if r.base != 'map':
         return {}
-    return {at: (a | (c & 15) << 8, b | (c >> 4) << 8) for at, (a, b, c) in dots(Image.open(folder / 'base' / f'{r.id}.png')).items()}
+    im = Image.open(folder / 'base' / f'{r.id}.png')
+    return {at: (a | (c & 15) << 8, b | (c >> 4) << 8) for at, (a, b, c) in dots(im, (255,)).items()} | dots(im, (PAINTED,))
 
 
 def ground(r):
@@ -93,8 +97,8 @@ def steps(r, lang, folder=FOLDER):
     """왼쪽 위부터 점마다 할 일: None(원래대로), 색, ('from', x, y)"""
     w, h = r.size
     out = [ground(r)] * (w * h)
-    for (x, y), source in base(r, folder).items():
-        out[y * w + x] = ('from', *source)
+    for (x, y), what in base(r, folder).items():
+        out[y * w + x] = what if len(what) == 3 else ('from', *what)
     for (x, y), colour in layer(r, lang, folder).items():
         out[y * w + x] = colour
     return out
@@ -162,7 +166,7 @@ def problems(regions, folder=FOLDER):
         if r.base == 'map' and not (folder / 'base' / f'{r.id}.png').exists():
             out.append(f'{r.id}: 바탕 그림이 없다')
         else:
-            sources = base(r, folder)
+            sources = {at: what for at, what in base(r, folder).items() if len(what) == 2}
             out += [f'{r.id}: 바탕 {at}이 네모 밖에서 가져온다' for at, (x, y) in sources.items() if x >= w or y >= h]
             out += [f'{r.id}: 바탕 {at}이 지워지는 점에서 가져온다' for at, s in sources.items() if s in sources]
         for lang in tsv.LANGS:
