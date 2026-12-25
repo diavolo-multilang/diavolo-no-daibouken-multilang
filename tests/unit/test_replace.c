@@ -10,27 +10,39 @@
 #include <stdlib.h>
 
 /* ---- 가로채기: armed일 때 디스크를 바꾸는 부름을 센다 ---- */
-static int armed, calls, fail_at, fail_rest, crash_at, no_links, held_list;
+static int armed, calls, fail_at, fail_rest, no_links;
+static int lax;                                               /* 디스크까지 내려보내라고 하지 않은 옮기기 */
+static const char *watched; static int gaps;                  /* 한 순간도 비면 안 되는 파일과, 빈 것이 보인 횟수 */
+static int vanish, blind, hurry; static ULONGLONG skipped;    /* 잠그기 직전에 폴더가 사라진다, new를 읽지 못한다, 기다리는 시계를 빨리 돌린다 */
+static int busy;                                              /* 덮어 옮기기가 이만큼 거절된다(백신이 잠깐 잡은 것) */
+static int there(const char *name);
+static wchar_t *at(const char *name);
+static void watch(void) { if (watched && !there(watched)) { gaps++; DWORD a = GetFileAttributesW(at(watched)); printf("    gap: error %lu again %lx %ls\n", GetLastError(), a, at(watched)); } }
+static int recording; static void record(void);               /* recording이면 디스크가 바뀔 때마다 그 모습을 베껴 둔다 */
+/* 파일 함수가 한 일을 살핀 뒤에도 실패한 까닭은 그대로 남긴다 */
+static BOOL after(BOOL done) { DWORD why = GetLastError(); watch(); if (done) record(); SetLastError(why); return done; }
 static int stop(void) {                                       /* 이번 부름을 실패시켜야 하면 1 */
     if (!armed) return 0;
     calls++;
-    if (crash_at == calls) TerminateProcess(GetCurrentProcess(), 77);
     if (!fail_at || (calls != fail_at && !(fail_rest && calls > fail_at))) return 0;
     SetLastError(ERROR_DISK_FULL);
     return 1;
 }
-#define HOOK(ret, name, params, args, failed) static ret (WINAPI *real_##name) params; \
-    static ret WINAPI my_##name params { if (stop()) return failed; return real_##name args; }
+#define HOOK(name, params, args) static BOOL (WINAPI *real_##name) params; \
+    static BOOL WINAPI my_##name params { if (stop()) return FALSE; return after(real_##name args); }
 static int flushes, last_flush, first_swap;                   /* 새 파일이 디스크에 닿기 전에 바꾸기 시작하지 않는지 */
 /* 정말로 전원을 끄지는 않으므로 디스크까지 내려보내기를 기다리지 않는다. 시험이 30초 안에 끝나야 한다 */
 static BOOL (WINAPI *real_MoveFileExW)(LPCWSTR, LPCWSTR, DWORD);
 static const wchar_t *stuck; static HANDLE grabbed;          /* 이 이름의 파일이 놓이자마자 누가 잡는다(백신 같은 것) */
 static BOOL WINAPI my_MoveFileExW(LPCWSTR a, LPCWSTR b, DWORD f) {
+    if (!(f & MOVEFILE_WRITE_THROUGH)) lax++;
     if (stop()) return FALSE;
     if (!first_swap) first_swap = calls;
-    BOOL moved = real_MoveFileExW(a, b, f & ~MOVEFILE_WRITE_THROUGH);
+    if (busy && f & MOVEFILE_REPLACE_EXISTING) { busy--; SetLastError(ERROR_ACCESS_DENIED); return FALSE; }
+    BOOL moved = real_MoveFileExW(a, b, f & ~MOVEFILE_WRITE_THROUGH); DWORD why = GetLastError();
     if (moved && stuck && !grabbed && wcsstr(b, stuck) && !wcsstr(b, L"\\update\\")) grabbed = CreateFileW(b, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    return moved;
+    SetLastError(why);
+    return after(moved);
 }
 static BOOL (WINAPI *real_FlushFileBuffers)(HANDLE);
 static BOOL WINAPI my_FlushFileBuffers(HANDLE f) {
@@ -38,26 +50,41 @@ static BOOL WINAPI my_FlushFileBuffers(HANDLE f) {
     if (armed) { flushes++; last_flush = calls; }
     return TRUE;
 }
-HOOK(BOOL, DeleteFileW, (LPCWSTR a), (a), FALSE)
-HOOK(BOOL, RemoveDirectoryW, (LPCWSTR a), (a), FALSE)
-HOOK(BOOL, CreateDirectoryW, (LPCWSTR a, LPSECURITY_ATTRIBUTES s), (a, s), FALSE)
-HOOK(BOOL, WriteFile, (HANDLE f, LPCVOID d, DWORD n, LPDWORD w, LPOVERLAPPED o), (f, d, n, w, o), FALSE)
+HOOK(DeleteFileW, (LPCWSTR a), (a))
+HOOK(RemoveDirectoryW, (LPCWSTR a), (a))
+HOOK(CreateDirectoryW, (LPCWSTR a, LPSECURITY_ATTRIBUTES s), (a, s))
+static BOOL (WINAPI *real_WriteFile)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
+static BOOL WINAPI my_WriteFile(HANDLE f, LPCVOID d, DWORD n, LPDWORD w, LPOVERLAPPED o) { if (stop()) return FALSE; return real_WriteFile(f, d, n, w, o); }
 static BOOL (WINAPI *real_CreateHardLinkW)(LPCWSTR, LPCWSTR, LPSECURITY_ATTRIBUTES);
 static BOOL WINAPI my_CreateHardLinkW(LPCWSTR a, LPCWSTR b, LPSECURITY_ATTRIBUTES s) {
     if (no_links) { SetLastError(ERROR_INVALID_FUNCTION); return FALSE; }       /* FAT처럼 하드 링크가 없는 디스크 */
     if (stop()) return FALSE;
     if (!first_swap) first_swap = calls;
-    return real_CreateHardLinkW(a, b, s);
+    return after(real_CreateHardLinkW(a, b, s));
 }
 static HANDLE (WINAPI *real_CreateFileW)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 static HANDLE WINAPI my_CreateFileW(LPCWSTR a, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES s, DWORD how, DWORD flags, HANDLE like) {
     if (access & GENERIC_WRITE && stop()) return INVALID_HANDLE_VALUE;
+    if (access & GENERIC_WRITE) record();                     /* 앞의 파일을 다 쓴 모습 */
+    if (vanish && access & GENERIC_WRITE && wcsstr(a, L"\\update\\lock")) {     /* 치우는 쪽이 그 사이에 폴더를 지웠다 */
+        wchar_t dir[600]; wcscpy(dir, a); *wcsrchr(dir, L'\\') = 0; vanish = !real_RemoveDirectoryW(dir);
+    }
     return real_CreateFileW(a, access, share, s, how, flags, like);
 }
+static HANDLE (WINAPI *real_FindFirstFileW)(LPCWSTR, LPWIN32_FIND_DATAW);
+static HANDLE WINAPI my_FindFirstFileW(LPCWSTR a, LPWIN32_FIND_DATAW f) {
+    if (blind && (blind == 1 ? wcsstr(a, L"\\new\\") : wcsstr(a, L"\\update\\*"))) { SetLastError(ERROR_ACCESS_DENIED); return INVALID_HANDLE_VALUE; }
+    return real_FindFirstFileW(a, f);
+}
+static ULONGLONG (WINAPI *real_GetTickCount64)(void);
+static ULONGLONG WINAPI my_GetTickCount64(void) { return real_GetTickCount64() + skipped; }
+static void (WINAPI *real_Sleep)(DWORD);
+static void WINAPI my_Sleep(DWORD ms) { if (hurry) skipped += ms; else real_Sleep(ms); }
 #define ON(name) (MH_CreateHookApi(L"kernel32", #name, (void *)my_##name, (void **)&real_##name) == MH_OK)
 static int hook(void) {
     return MH_Initialize() == MH_OK && ON(MoveFileExW) && ON(DeleteFileW) && ON(RemoveDirectoryW) && ON(CreateDirectoryW)
-        && ON(WriteFile) && ON(FlushFileBuffers) && ON(CreateHardLinkW) && ON(CreateFileW) && MH_EnableHook(MH_ALL_HOOKS) == MH_OK;
+        && ON(WriteFile) && ON(FlushFileBuffers) && ON(CreateHardLinkW) && ON(CreateFileW)
+        && ON(FindFirstFileW) && ON(GetTickCount64) && ON(Sleep) && MH_EnableHook(MH_ALL_HOOKS) == MH_OK;
 }
 static void arm(int at, int rest) { calls = flushes = last_flush = first_swap = 0; fail_at = at; fail_rest = rest; armed = 1; }
 static int disarm(void) { armed = 0; int reached = fail_at && calls >= fail_at; fail_at = fail_rest = 0; return reached; }
@@ -85,11 +112,12 @@ static const char *body(const char *name) {                   /* 파일의 내�
 }
 static int there(const char *name) { return GetFileAttributesW(at(name)) != INVALID_FILE_ATTRIBUTES; }
 static void folder(const char *name) { CreateDirectoryW(at(name), NULL); }
-static void fresh_folder(void) {
+static void new_folder(wchar_t out[MAX_PATH]) {
     static int made; wchar_t temp[MAX_PATH]; GetTempPathW(MAX_PATH, temp);
-    swprintf(home, MAX_PATH, L"%lsdiavo-install-%lu-%d\\", temp, GetCurrentProcessId(), ++made);
-    CreateDirectoryW(home, NULL);
+    do swprintf(out, MAX_PATH, L"%lsdiavo-install-%lu-%d\\", temp, GetCurrentProcessId(), ++made);          /* 지난번에 남은 것은 건너뛴다 */
+    while (!CreateDirectoryW(out, NULL) && GetLastError() == ERROR_ALREADY_EXISTS);
 }
+static void fresh_folder(void) { new_folder(home); }
 static void wipe(const wchar_t *dir) {
     wchar_t path[600]; WIN32_FIND_DATAW f; swprintf(path, 600, L"%ls*", dir);
     HANDLE h = FindFirstFileW(path, &f);
@@ -128,7 +156,7 @@ static void copy_tree(const wchar_t *from, const wchar_t *to) {
     HANDLE h = FindFirstFileW(a, &f);
     if (h == INVALID_HANDLE_VALUE) return;
     do {
-        if (!wcscmp(f.cFileName, L".") || !wcscmp(f.cFileName, L"..")) continue;
+        if (!wcscmp(f.cFileName, L".") || !wcscmp(f.cFileName, L"..") || !wcscmp(f.cFileName, L"lock")) continue;    /* 잠금 파일은 프로세스가 죽으면 사라진다 */
         int deeper = f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY;
         swprintf(a, 600, L"%ls%ls%ls", from, f.cFileName, deeper ? L"\\" : L""); swprintf(b, 600, L"%ls%ls%ls", to, f.cFileName, deeper ? L"\\" : L"");
         if (deeper) { CreateDirectoryW(b, NULL); copy_tree(a, b); } else CHECK(CopyFileW(a, b, TRUE));
@@ -184,12 +212,13 @@ static char old_list[1024], new_list[1024];
 #define EDITED "ko old, edited by the player"
 #define COPY "diavo_lang/mine/ko (2026.12.4).txt"
 
-static void fresh_home(void) {
-    fresh_folder(); folder("diavo_lang");
+static void lay_out(void) {                                  /* home에 옛 판과 플레이어의 것을 놓는다 */
+    folder("diavo_lang");
     for (int i = 0; i < 4; i++) put_text(OLD[i].name, OLD[i].body);
     for (int i = 0; i < 6; i++) put_text(PLAYER[i].name, PLAYER[i].body);
     put_text("diavo_lang/version.txt", old_list);
 }
+static void fresh_home(void) { fresh_folder(); lay_out(); }
 static void done(void) { wipe(home); }
 static void pack_new(void) {
     Item items[5]; memcpy(items, NEW, sizeof NEW); items[4] = (Item){"diavo_lang/version.txt", new_list};
@@ -207,6 +236,14 @@ static void want_new(char *out, int edited) {
 
 static void check_sound(int step);
 static void check_finishes(int step);
+static HANDLE grab(const char *name);
+static int kept_somewhere(const char *text);
+static void leftover(const char *run, int cut, const char *name, const char *old);
+static void make_dlls(void);
+static void dll_home(int with_old);
+static int copy_dll(void);
+static int holds(const char *name, const char *want, size_t size);
+static char dll[2][200]; static size_t dll_size;             /* 옛 로더와 새 로더 */
 
 static void names_it_accepts(void) {
     static const char *const good[] = {"winmm.dll", "diavo_lang/ko.txt", "diavo_lang/version.txt", "diavo_lang/GmarketSansTTFMedium.ttf",
@@ -247,7 +284,7 @@ static void flushes_every_new_file_before_it_swaps(void) {
     int mine;
     fresh_home(); put_text("diavo_lang/ko.txt", EDITED); pack_new();
     arm(0, 0); CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_OK); disarm();
-    CHECK_INT(flushes, 5);                                               /* 고친 파일의 사본과 새 파일 넷 */
+    CHECK_INT(flushes, 6);                                               /* 고친 파일의 사본, 새 파일 넷, 새로 놓는 것의 목록 */
     CHECK(first_swap && last_flush < first_swap);
     done();
 }
@@ -256,6 +293,10 @@ static void installs_into_an_empty_folder(void) {
     int mine; fresh_folder();
     CHECK_INT(update(&mine), INSTALL_OK); CHECK_INT(mine, 0);
     CHECK_STR(body("winmm.dll"), "new dll"); CHECK_STR(body("diavo_lang/ko.txt"), "ko new"); CHECK(!there("diavo_lang/update"));
+    done();
+    wchar_t slashed[MAX_PATH]; fresh_folder(); wcscpy(slashed, home);    /* 경로를 '/'로 적어 켠 게임에도 깔린다 */
+    for (wchar_t *c = slashed; *c; c++) if (*c == L'\\') *c = L'/';
+    pack_new(); CHECK_INT(install_zip(slashed, zip, zip_size, &mine), INSTALL_OK); CHECK_STR(body("winmm.dll"), "new dll");
     done();
 }
 
@@ -332,6 +373,7 @@ static void a_bad_package_changes_nothing(void) {
 static HANDLE grab(const char *name) { return CreateFileW(at(name), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); }
 
 static void a_locked_file_undoes_everything(void) {
+    hurry = 1;
     static const char *const held[] = {"winmm.dll", "diavo_lang/ko.txt", "diavo_lang/old.ttf", "diavo_lang/version.txt"};
     static char before[8192];
     for (int links = 0; links < 2; links++) for (int i = 0; i < 4; i++) {
@@ -344,19 +386,80 @@ static void a_locked_file_undoes_everything(void) {
         CHECK_STR(tree(1), before);
         done(); no_links = 0;
     }
+    hurry = 0;
 }
 
-/* 새 파일을 놓자마자 백신 같은 것이 잡으면 되돌리지 못한다. 그때는 고친 파일의 사본이 플레이어의 것을 지킨다 */
-static void keeps_the_copy_when_it_cannot_undo(void) {
-    int mine = 9;
-    fresh_home(); put_text("diavo_lang/ko.txt", EDITED);
-    HANDLE h = grab("diavo_lang/version.txt"); stuck = L"\\ko.txt";
-    CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); CHECK_INT(mine, 0);
-    CHECK(grabbed && grabbed != INVALID_HANDLE_VALUE);
-    CloseHandle(grabbed); grabbed = NULL; stuck = NULL; CloseHandle(h);
-    CHECK_STR(body("diavo_lang/ko.txt"), "ko new"); CHECK_STR(body("winmm.dll"), "old dll"); CHECK_STR(body(COPY), EDITED);
-    install_clean(home); check_sound(0); check_finishes(0);
+/* 새 파일을 놓자마자 백신 같은 것이 잡으면 되돌리지 못한다. 옛 파일을 버리지 않고 남겨 두었다가 풀리면 마저 되돌린다 */
+static void finishes_a_restore_it_could_not(void) {
+    static const wchar_t *const names[] = {L"\\ko.txt", L"\\new.ttf"};            /* 갈아 끼운 것과 새로 놓은 것 */
+    for (int i = 0; i < 2; i++) {
+        int mine = 9;
+        fresh_home(); put_text("diavo_lang/ko.txt", EDITED);
+        HANDLE h = grab("diavo_lang/version.txt"); stuck = names[i];
+        CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); CHECK_INT(mine, 0);
+        CHECK(grabbed && grabbed != INVALID_HANDLE_VALUE); CloseHandle(h);
+        CHECK_STR(body("diavo_lang/version.txt"), old_list); CHECK_STR(body("winmm.dll"), "old dll"); CHECK(kept_somewhere(EDITED));
+        CHECK_INT(install_clean(home), 0);                                /* 아직 잡혀 있다 */
+        CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE);                   /* 반쯤 바뀐 것 위에는 깔지 않는다 */
+        CHECK(there(i ? "diavo_lang/update/1/added" : "diavo_lang/update/1/old/diavo_lang/ko.txt"));
+        CloseHandle(grabbed); grabbed = NULL; stuck = NULL;
+        CHECK_INT(install_clean(home), 1); CHECK_STR(body("diavo_lang/ko.txt"), EDITED); CHECK(!there("diavo_lang/update"));
+        check_sound(i); check_finishes(i);
+        done();
+    }
+}
+
+/* 목록이 같아도 마지막에 갈아 끼운다. 그 전까지 new에 남아 있어야 끝내지 못한 것으로 보인다 */
+static void the_list_goes_in_last_even_when_it_is_the_same(void) {
+    static char list[1024]; Item all[5], items[5]; int mine;
+    memcpy(all, NEW, sizeof NEW); all[4] = OLD[3];                      /* 목록이 묶음에 없는 old.ttf도 적는다 */
+    listing(list, "2026.12.5", all, 5); memcpy(items, NEW, sizeof NEW); items[4] = (Item){"diavo_lang/version.txt", list};
+    fresh_home(); put_text("diavo_lang/version.txt", list); pack(items, 5);
+    HANDLE h = grab("diavo_lang/old.ttf"); stuck = L"\\new.ttf";
+    CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_CANNOT_WRITE);
+    CloseHandle(h); CHECK(grabbed && grabbed != INVALID_HANDLE_VALUE); CloseHandle(grabbed); grabbed = NULL; stuck = NULL;
+    CHECK_INT(install_clean(home), 1);
+    CHECK_STR(body("winmm.dll"), "old dll"); CHECK_STR(body("diavo_lang/ko.txt"), "ko old"); CHECK_STR(body("diavo_lang/old.ttf"), "old font");
+    CHECK(!there("diavo_lang/new.ttf")); CHECK_STR(body("diavo_lang/version.txt"), list);
     done();
+}
+
+/* winmm.dll이 읽기 전용이어도 한 순간도 비지 않는다 */
+static void winmm_is_never_missing_even_read_only(void) {
+    wchar_t system[MAX_PATH]; GetSystemDirectoryW(system, MAX_PATH); wcscat(system, L"\\version.dll");
+    for (int way = 0; way < 3; way++) {                                  /* 되는 것, 되돌리는 것, 켜져 있는 것 */
+        int mine; HMODULE loaded = NULL; fresh_home();
+        if (way == 2) { CHECK(CopyFileW(system, at("winmm.dll"), FALSE)); loaded = LoadLibraryW(at("winmm.dll")); CHECK(loaded != NULL); }
+        CHECK(SetFileAttributesW(at("winmm.dll"), FILE_ATTRIBUTE_READONLY));
+        HANDLE h = way == 1 ? grab("diavo_lang/version.txt") : NULL;
+        watched = "winmm.dll"; gaps = 0;
+        CHECK_INT(update(&mine), way == 1 ? INSTALL_CANNOT_WRITE : INSTALL_OK);
+        watched = NULL; CHECK_INT(gaps, 0); CHECK_STR(body("winmm.dll"), way == 1 ? "old dll" : "new dll");
+        if (h) CloseHandle(h);
+        if (loaded) FreeLibrary(loaded);
+        done();
+    }
+    int mine; fresh_home(); CHECK(SetFileAttributesW(at("winmm.dll"), FILE_ATTRIBUTE_READONLY));
+    HANDLE h = grab("winmm.dll");                                        /* 갈아 끼우지 못하면 읽기 전용은 그대로다 */
+    CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); CHECK(GetFileAttributesW(at("winmm.dll")) & FILE_ATTRIBUTE_READONLY);
+    CloseHandle(h); done();
+}
+
+/* 갈아 끼우기가 잠깐 거절되어도 두 번에 옮기지 않는다. 그 사이에 winmm.dll이 빈다 */
+static void a_busy_winmm_is_waited_for_not_moved_away(void) {
+    for (int way = 0; way < 4; way++) {                                  /* 잠깐과 끝까지 × 압축 파일과 DLL 하나 */
+        int forever = way & 1, dll_only = way >> 1, mine; static char before[8192];
+        if (dll_only) dll_home(1); else fresh_home();
+        strcpy(before, tree(1));
+        hurry = 1; busy = forever ? 1000 : 2; watched = dll_only ? "v/winmm.dll" : "winmm.dll"; gaps = 0;
+        if (dll_only) CHECK_INT(copy_dll(), !forever);
+        else CHECK_INT(update(&mine), forever ? INSTALL_CANNOT_WRITE : INSTALL_OK);
+        busy = 0; watched = NULL; hurry = 0; CHECK_INT(gaps, 0);
+        if (forever) CHECK_STR(tree(1), before);
+        else if (dll_only) CHECK(holds("v/winmm.dll", dll[1], dll_size));
+        else CHECK_STR(body("winmm.dll"), "new dll");
+        done();
+    }
 }
 
 static void a_loaded_dll_is_replaced(void) {
@@ -438,16 +541,63 @@ static void one_update_at_a_time(void) {
     fresh_home(); folder("diavo_lang/update"); folder("diavo_lang/update/1"); folder("diavo_lang/update/1/old");
     put_text("diavo_lang/update/1/old/winmm.dll", "kept");
     HANDLE h = CreateFileW(at("diavo_lang/update/lock"), GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
-    strcpy(before, tree(0));
-    CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); install_clean(home);
+    strcpy(before, tree(0)); hurry = 1;
+    for (int i = 0; i < 2; i++) {                                        /* 5초까지 기다리고 물러난다 */
+        ULONGLONG from = GetTickCount64();
+        if (i) CHECK_INT(install_clean(home), 0); else CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE);
+        ULONGLONG waited = GetTickCount64() - from; CHECK(waited >= 5000 && waited < 8000);
+    }
     CHECK_STR(tree(0), before); CHECK_STR(body("diavo_lang/update/1/old/winmm.dll"), "kept");   /* 남이 바꾸는 중이면 손대지 않는다 */
-    CloseHandle(h); install_clean(home); CHECK(!there("diavo_lang/update"));
+    CloseHandle(h); CHECK_INT(install_clean(home), 1); CHECK(!there("diavo_lang/update"));
     /* 우리도 혼자 잡아야 잠금이다: 함께 쓰기를 허락하며 잡은 것이 있어도 물러난다 */
     folder("diavo_lang/update");
     h = CreateFileW(at("diavo_lang/update/lock"), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_ALWAYS, 0, NULL);
     CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); CHECK_STR(body("winmm.dll"), "old dll");
-    CloseHandle(h);
+    CloseHandle(h); hurry = 0;
     done();
+}
+
+static DWORD WINAPI let_go(void *h) { Sleep(60); CloseHandle(h); return 0; }
+/* 잠깐 잡혀 있거나 지워지는 중이면 기다리고, 읽기 전용 찌꺼기는 풀고 지나간다 */
+static void waits_for_the_lock(void) {
+    for (int way = 0; way < 6; way++) {                                  /* 남이 잡았다, 지워지는 중이다, 읽기 전용이다 × 치우기와 깔기 */
+        int kind = way % 3, install = way / 3, mine; HANDLE h = NULL, thread = NULL;
+        fresh_home(); leftover("1", 1, "diavo_lang/ko.txt", "older"); DeleteFileW(at("diavo_lang/ko.txt"));
+        if (kind == 2) { put_text("diavo_lang/update/lock", ""); CHECK(SetFileAttributesW(at("diavo_lang/update/lock"), FILE_ATTRIBUTE_READONLY)); }
+        else {
+            h = CreateFileW(at("diavo_lang/update/lock"), GENERIC_WRITE | DELETE, 0, NULL, OPEN_ALWAYS, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
+            FILE_DISPOSITION_INFO gone = {TRUE};
+            if (kind == 1) CHECK(SetFileInformationByHandle(h, FileDispositionInfo, &gone, sizeof gone));
+            thread = CreateThread(NULL, 0, let_go, h, 0, NULL);
+        }
+        if (install) { CHECK_INT(update(&mine), INSTALL_OK); CHECK_STR(body("diavo_lang/ko.txt"), "ko new"); }
+        else { CHECK_INT(install_clean(home), 1); CHECK_STR(body("diavo_lang/ko.txt"), "older"); }
+        CHECK(!there("diavo_lang/update"));
+        if (thread) { WaitForSingleObject(thread, INFINITE); CloseHandle(thread); }
+        done();
+    }
+}
+
+static void makes_the_update_folder_again(void) {
+    int mine; fresh_home(); vanish = 1;
+    CHECK_INT(update(&mine), INSTALL_OK); CHECK_INT(vanish, 0); CHECK_STR(body("winmm.dll"), "new dll"); CHECK(!there("diavo_lang/update"));
+    done();
+}
+
+/* 게임이 켜지는 자리(260자 안)면, 받아 두는 자리가 260자를 넘어도 된다. 222자 깊이: 번역 파일은 260자 안이다 */
+static void installs_deep_in_the_disk(void) {
+    wchar_t top[MAX_PATH]; int mine; fresh_folder(); wcscpy(top, home);
+    while (wcslen(home) < 222) {
+        size_t n = wcslen(home), room = 222 - n - 1, more = room > 42 ? 40 : room;
+        wmemset(home + n, L'a', more); wcscpy(home + n + more, L"\\"); CHECK(CreateDirectoryW(home, NULL));
+    }
+    lay_out(); put_text("diavo_lang/ko.txt", EDITED);
+    HANDLE h = grab("diavo_lang/version.txt");                           /* 되돌리는 것도 그 자리에서 */
+    CHECK_INT(update(&mine), INSTALL_CANNOT_WRITE); CloseHandle(h);
+    CHECK_INT(install_clean(home), 1); check_sound(0); check_finishes(0);
+    make_dlls(); put_bytes("from.dll", dll[1], dll_size); folder("vvvvvvvvvvvv");
+    CHECK_INT(install_dll(at("from.dll"), at("vvvvvvvvvvvv/")), 1); CHECK(holds("vvvvvvvvvvvv/winmm.dll", dll[1], dll_size));
+    wipe(top);
 }
 
 static void cleaning_without_leftovers_does_nothing(void) {
@@ -466,21 +616,59 @@ static void leftover(const char *run, int cut, const char *name, const char *old
     static const char *const inside[] = {"", "/new", "/new/diavo_lang", "/old", "/old/diavo_lang"};
     folder("diavo_lang/update");
     for (int i = 0; i < 5; i++) { snprintf(path, sizeof path, "diavo_lang/update/%s%s", run, inside[i]); folder(path); }
-    if (cut) { snprintf(path, sizeof path, "diavo_lang/update/%s/new/diavo_lang/version.txt", run); put_text(path, "new list"); }
+    if (cut) {                                                /* 새로 놓는 것의 목록은 바꾸기 전에 써 둔다 */
+        snprintf(path, sizeof path, "diavo_lang/update/%s/new/diavo_lang/version.txt", run); put_text(path, "new list");
+        snprintf(path, sizeof path, "diavo_lang/update/%s/added", run); put_text(path, "");
+    }
     snprintf(path, sizeof path, "diavo_lang/update/%s/old/%s", run, name); put_text(path, old);
 }
 
 static void puts_back_what_a_power_cut_left_aside(void) {
     fresh_home();
     DeleteFileW(at("diavo_lang/ko.txt")); DeleteFileW(at("winmm.dll"));
-    leftover("1", 1, "diavo_lang/ko.txt", "older"); leftover("2", 1, "diavo_lang/ko.txt", "newer"); leftover("10", 1, "winmm.dll", "dll");
-    install_clean(home);
-    CHECK_STR(body("diavo_lang/ko.txt"), "newer"); CHECK_STR(body("winmm.dll"), "dll"); CHECK(!there("diavo_lang/update"));
+    leftover("2", 1, "diavo_lang/ko.txt", "older"); leftover("10", 1, "diavo_lang/ko.txt", "newer"); leftover("3", 1, "winmm.dll", "dll");
+    CHECK_INT(install_clean(home), 1);                                   /* 새 것부터 되돌려 가장 처음 모습이 된다 */
+    CHECK_STR(body("diavo_lang/ko.txt"), "older"); CHECK_STR(body("winmm.dll"), "dll"); CHECK(!there("diavo_lang/update"));
     /* 끝난 것에서는 돌려놓지 않는다: 새 판에서 뺀 파일이다 */
     DeleteFileW(at("diavo_lang/old.ttf")); leftover("1", 0, "diavo_lang/old.ttf", "old font");
-    install_clean(home);
+    CHECK_INT(install_clean(home), 1);
     CHECK(!there("diavo_lang/old.ttf")); CHECK(!there("diavo_lang/update"));
     done();
+}
+
+/* 되돌릴 때는 version.txt가 먼저다: 옛 파일 위에 새 목록이 남아 있는 동안이 없게 */
+static void the_list_goes_back_first(void) {
+    fresh_home(); leftover("1", 1, "diavo_lang/ko.txt", "older"); put_text("diavo_lang/update/1/old/diavo_lang/version.txt", old_list);
+    put_text("diavo_lang/version.txt", new_list);
+    DeleteFileW(at("diavo_lang/update/1/new/diavo_lang/version.txt")); put_text("diavo_lang/update/1/new/diavo_lang/new.ttf", "not placed yet");
+    arm(4, 1); CHECK_INT(install_clean(home), 0); disarm();             /* 잠금과, 옮기기 두 번만 되고 끊긴다 */
+    CHECK_STR(body("diavo_lang/version.txt"), old_list); CHECK_STR(body("diavo_lang/ko.txt"), "ko old");
+    CHECK_INT(install_clean(home), 1); CHECK_STR(body("diavo_lang/ko.txt"), "older"); CHECK(!there("diavo_lang/update"));
+    done();
+}
+
+/* added는 우리가 만드는 이름의 끝난 줄만 믿는다 */
+static void takes_only_its_own_names_from_added(void) {
+    fresh_home(); DeleteFileW(at("diavo_lang/ko.txt")); leftover("1", 1, "diavo_lang/ko.txt", "older"); put_text("diavo_lang/new.ttf", "new font");
+    put_text("diavo_lang/update/1/added", "diavo_lang/settings.ini\n01.dat\ndiavo.exe\ndiavo_lang/../diavo.exe\n\ndiavo_lang/new.ttf\ndiavo_lang/note.txt");
+    CHECK_INT(install_clean(home), 1);
+    for (int i = 0; i < 6; i++) CHECK_STR(body(PLAYER[i].name), PLAYER[i].body);
+    CHECK(!there("diavo_lang/new.ttf")); CHECK_STR(body("diavo_lang/ko.txt"), "older"); CHECK(!there("diavo_lang/update"));
+    done();
+}
+
+static void touches_nothing_it_cannot_read(void) {
+    static char before[8192];
+    for (int way = 0; way < 3; way++) {                                  /* added를 못 읽는다, new를 못 읽는다, update 안을 못 읽는다 */
+        fresh_home(); leftover("1", 1, "diavo_lang/ko.txt", "older"); strcpy(before, tree(1));
+        HANDLE h = way ? NULL : CreateFileW(at("diavo_lang/update/1/added"), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+        blind = way;
+        CHECK_INT(install_clean(home), 0);
+        blind = 0; if (h) CloseHandle(h);
+        CHECK_STR(tree(1), before);
+        CHECK_INT(install_clean(home), 1); CHECK_STR(body("diavo_lang/ko.txt"), "older"); CHECK(!there("diavo_lang/update"));
+        done();
+    }
 }
 
 static void cleaning_spares_what_it_did_not_make(void) {
@@ -498,17 +686,15 @@ static void cleaning_spares_what_it_did_not_make(void) {
 static int kept_somewhere(const char *text) {                 /* 플레이어가 고친 내용이 제자리나 mine에 있다 */
     return !strcmp(body("diavo_lang/ko.txt"), text) || !strcmp(body(COPY), text) || !strcmp(body("diavo_lang/mine/ko (2026.12.4) 2.txt"), text);
 }
-static int one_of(const char *name, const char *a, const char *b) { const char *is = body(name); return !strcmp(is, a) || !strcmp(is, b); }
-/* 무슨 일이 있었든 치운 뒤에는 게임이 켜지고, 옛 버전이거나 새 버전이다 */
+/* 무슨 일이 있었든 치운 뒤에는 옛 것 전부이거나 새 것 전부다. 섞인 것은 없고, 게임과 플레이어의 것은 그대로다 */
 static void check_sound(int step) {
-    int before = test_failures;
-    CHECK(one_of("winmm.dll", "old dll", "new dll"));
-    CHECK(one_of("diavo_lang/ko.txt", EDITED, "ko new"));
+    int before = test_failures, is_new = !strcmp(body("diavo_lang/version.txt"), new_list);
+    CHECK_STR(body("diavo_lang/version.txt"), is_new ? new_list : old_list);
+    CHECK_STR(body("winmm.dll"), is_new ? "new dll" : "old dll");
+    CHECK_STR(body("diavo_lang/ko.txt"), is_new ? "ko new" : EDITED);
     CHECK_STR(body("diavo_lang/en.txt"), "en same");
-    CHECK(one_of("diavo_lang/new.ttf", "<none>", "new font"));
-    CHECK(one_of("diavo_lang/version.txt", old_list, new_list));
-    if (!strcmp(body("diavo_lang/version.txt"), old_list)) CHECK_STR(body("diavo_lang/old.ttf"), "old font");
-    else { CHECK_STR(body("winmm.dll"), "new dll"); CHECK_STR(body("diavo_lang/ko.txt"), "ko new"); CHECK_STR(body("diavo_lang/new.ttf"), "new font"); }
+    CHECK_STR(body("diavo_lang/old.ttf"), is_new ? "<none>" : "old font");
+    CHECK_STR(body("diavo_lang/new.ttf"), is_new ? "new font" : "<none>");
     for (int i = 0; i < 6; i++) CHECK_STR(body(PLAYER[i].name), PLAYER[i].body);
     CHECK(kept_somewhere(EDITED));
     if (test_failures != before) printf("    step %d links %d\n", step, !no_links);
@@ -523,6 +709,7 @@ static void check_finishes(int step) {                        /* 다음에 다�
 }
 
 static void any_single_failure_is_all_or_nothing(void) {
+    hurry = 1;
     static char before[8192], want[8192];
     want_new(want, 1);
     for (int links = 0; links < 2; links++) {
@@ -544,91 +731,137 @@ static void any_single_failure_is_all_or_nothing(void) {
         CHECK(n > 25 && gave_up > 15 && finished > 1);                   /* 정말로 여러 곳에서 실패시켰다 */
         no_links = 0;
     }
+    hurry = 0;
 }
 
 static void a_disk_that_stops_working_leaves_a_sound_folder(void) {
-    for (int links = 0; links < 2; links++) {
-        no_links = !links;
-        int reached = 1, n = 0;
-        while (reached) {
-            int mine;
-            fresh_home(); put_text("diavo_lang/ko.txt", EDITED); pack_new();
-            arm(++n, 1); install_zip(home, zip, zip_size, &mine); reached = disarm();
-            CHECK(kept_somewhere(EDITED));
-            install_clean(home); check_sound(n); check_finishes(n);
-            done();
-        }
-        CHECK(n > 25);
-        no_links = 0;
+    int reached = 1, n = 0;
+    while (reached) {
+        int mine;
+        fresh_home(); put_text("diavo_lang/ko.txt", EDITED); pack_new();
+        arm(++n, 1); install_zip(home, zip, zip_size, &mine); reached = disarm();
+        CHECK(kept_somewhere(EDITED));
+        CHECK_INT(install_clean(home), 1); check_sound(n); check_finishes(n);
+        done();
+    }
+    CHECK(n > 25);
+}
+
+/* 두 이름이 한 파일(하드 링크)인가 */
+static int same_file(const wchar_t *a, const wchar_t *b) {
+    BY_HANDLE_FILE_INFORMATION x, y; int same = 0;
+    HANDLE f = real_CreateFileW(a, 0, 7, NULL, OPEN_EXISTING, 0, NULL), g = real_CreateFileW(b, 0, 7, NULL, OPEN_EXISTING, 0, NULL);
+    if (f != INVALID_HANDLE_VALUE && g != INVALID_HANDLE_VALUE && GetFileInformationByHandle(f, &x) && GetFileInformationByHandle(g, &y))
+        same = x.nFileIndexHigh == y.nFileIndexHigh && x.nFileIndexLow == y.nFileIndexLow;
+    if (f != INVALID_HANDLE_VALUE) CloseHandle(f);
+    if (g != INVALID_HANDLE_VALUE) CloseHandle(g);
+    return same;
+}
+static const char *const TWINS[] = {"diavo_lang/update/1/old/winmm.dll", "diavo_lang/update/1/new/winmm.dll"};
+static int pending(void) { return there("diavo_lang/update/1/added"); }
+/* 디스크의 모습: 파일과 내용, 그리고 winmm.dll이 어느 것과 한 파일인가. 되돌릴 것이 없으면 update 안은 지울 찌꺼기일 뿐이라 보지 않는다 */
+static unsigned long long shape(void) {
+    unsigned long long h = 14695981039346656037ull;
+    for (const char *p = tree(pending()); *p; p++) h = (h ^ (unsigned char)*p) * 1099511628211ull;
+    for (int i = 0; i < 2; i++) h = (h ^ (unsigned)same_file(at("winmm.dll"), at(TWINS[i]))) * 1099511628211ull;
+    return h;
+}
+static void copy_state(const wchar_t *from, const wchar_t *to) {      /* 하드 링크까지 그대로 베낀다 */
+    wchar_t dll_from[600], dll_to[600], twin_from[600], twin_to[600]; copy_tree(from, to);
+    swprintf(dll_from, 600, L"%lswinmm.dll", from); swprintf(dll_to, 600, L"%lswinmm.dll", to);
+    for (int i = 0; i < 2; i++) {
+        swprintf(twin_from, 600, L"%ls%hs", from, TWINS[i]); swprintf(twin_to, 600, L"%ls%hs", to, TWINS[i]);
+        for (wchar_t *c = twin_from; *c; c++) if (*c == L'/') *c = L'\\';
+        for (wchar_t *c = twin_to; *c; c++) if (*c == L'/') *c = L'\\';
+        if (same_file(dll_from, twin_from)) { CHECK(real_DeleteFileW(twin_to)); CHECK(real_CreateHardLinkW(twin_to, dll_to, NULL)); }
     }
 }
 
-/* 시험 프로그램을 하나 더 켜서 step번째 부름 앞에서 죽게 한다. 환경 변수는 켜는 순간에 베껴지므로 여럿을 함께 켤 수 있다 */
-static HANDLE start_cut(int step) {
-    wchar_t self[MAX_PATH], number[16]; STARTUPINFOW si = {.cb = sizeof si}; PROCESS_INFORMATION pi = {0};
-    GetModuleFileNameW(NULL, self, MAX_PATH); swprintf(number, 16, L"%d", step);
-    SetEnvironmentVariableW(L"DIAVO_CUT", number); SetEnvironmentVariableW(L"DIAVO_CUT_HOME", home);
-    SetEnvironmentVariableW(L"DIAVO_CUT_NOLINK", no_links ? L"1" : NULL); SetEnvironmentVariableW(L"DIAVO_CUT_LOCK", held_list ? L"1" : NULL);
-    CHECK(CreateProcessW(self, NULL, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi));
-    SetEnvironmentVariableW(L"DIAVO_CUT", NULL); CloseHandle(pi.hThread);
+/* 적어 둔 모습들. 처음 보는 것만 */
+#define STATES 256
+static wchar_t states[STATES][MAX_PATH]; static unsigned long long seen[STATES]; static int state_count;
+static void record(void) {
+    if (!recording) return;
+    recording = 0;
+    unsigned long long is = shape(); int k = 0;
+    while (k < state_count && seen[k] != is) k++;
+    if (k == state_count && k < STATES) { seen[k] = is; new_folder(states[k]); copy_state(home, states[k]); state_count++; }
+    recording = 1;
+}
+
+/* 치우는 중에 하나만 안 된다. 코드는 이어서 돈다 */
+static void fail_while_tidying(int state) {
+    for (int reached = 1, m = 0; reached;) {
+        fresh_folder(); copy_state(states[state], home);
+        arm(++m, 0); int sound = install_clean(home); reached = disarm();
+        if (!no_links) CHECK(there("winmm.dll"));
+        CHECK(kept_somewhere(EDITED));
+        if (sound) check_sound(state);                                    /* 1이라고 했으면 성해야 한다 */
+        CHECK_INT(install_clean(home), 1); check_sound(state);
+        done();
+    }
+}
+
+/* 바꾸는 동안과 되돌리고 치우는 동안의 디스크 모습을 모두 베껴 두고 하나씩 켜 본다. 그 모습에서 전원이 꺼진 것과 같다.
+   치우며 새로 생기는 모습도 적어 두었다가 켜 보므로, 치우다 또 꺼지고 다시 꺼져도 본다 */
+static void a_power_cut_at_any_step_is_repaired(void) {
+    int holes = 0, hardest = -1, swapped = 0;
+    for (int way = 0; way < 2; way++) {                                   /* 다 바꾸는 것과, version.txt가 잡혀 되돌리는 것 */
+        int mine; fresh_home(); put_text("diavo_lang/ko.txt", EDITED);
+        HANDLE h = way ? grab("diavo_lang/version.txt") : NULL;
+        recording = 1; record(); update(&mine); recording = 0;
+        if (h) CloseHandle(h);
+        done();
+    }
+    for (int i = 0; i < state_count; i++) {                               /* 치우며 늘어난다 */
+        fresh_folder(); copy_state(states[i], home);
+        if (!no_links) CHECK(there("winmm.dll"));                         /* 없으면 게임이 번역 없이 켜지고 고칠 코드도 올라오지 않는다 */
+        CHECK(kept_somewhere(EDITED));
+        holes += !there("winmm.dll") || !there("diavo_lang/ko.txt") || !there("diavo_lang/version.txt");
+        int left = pending();
+        swapped += left && there("diavo_lang/update/1/old/winmm.dll");
+        if (hardest < 0 && left && there("diavo_lang/update/1/new/diavo_lang/version.txt") && !strcmp(body("diavo_lang/ko.txt"), "ko new")
+            && there("diavo_lang/new.ttf") && !there("diavo_lang/old.ttf")) hardest = i;     /* version.txt만 남은 모습 */
+        recording = left; int sound = install_clean(home); recording = 0;
+        CHECK_INT(sound, 1); check_sound(i); check_finishes(i);
+        done();
+    }
+    CHECK(state_count > 20 && state_count < STATES); CHECK(swapped > 5);
+    CHECK(holes >= (no_links ? 3 : 2));                                   /* ko.txt와 version.txt는 옮기는 사이에 빌 수 있고, 켤 때 돌려놓는다 */
+    CHECK(hardest >= 0);
+    if (hardest >= 0) fail_while_tidying(hardest);                        /* 하나씩 실패시켜 보는 것은 오래 걸려 한 모습에서만 */
+    for (int i = 0; i < state_count; i++) wipe(states[i]);
+}
+
+/* 다른 프로그램으로 켠다. 환경 변수는 켜는 순간에 베껴진다 */
+static HANDLE launch(const wchar_t *part) {
+    wchar_t self[MAX_PATH]; PROCESS_INFORMATION pi = {0};
+    STARTUPINFOW si = {.cb = sizeof si, .dwFlags = STARTF_USESTDHANDLES, .hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE), .hStdError = GetStdHandle(STD_ERROR_HANDLE)};
+    SetHandleInformation(si.hStdOutput, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
+    GetModuleFileNameW(NULL, self, MAX_PATH);
+    SetEnvironmentVariableW(L"DIAVO_PART", part);
+    CHECK(CreateProcessW(self, NULL, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi));
+    SetEnvironmentVariableW(L"DIAVO_PART", NULL); CloseHandle(pi.hThread);
     return pi.hProcess;
 }
-static int was_cut(HANDLE p) {                                /* 죽었으면 1. 부름이 그보다 적어 끝까지 갔으면 0 */
+static DWORD finished(HANDLE p) {
     DWORD code = 1;
-    WaitForSingleObject(p, 20000); GetExitCodeProcess(p, &code); CloseHandle(p);
-    CHECK(code == 0 || code == 77);
-    return code == 77;
-}
-static int child(const wchar_t *step) {
-    wcsncpy(home, _wgetenv(L"DIAVO_CUT_HOME"), MAX_PATH - 1); no_links = getenv("DIAVO_CUT_NOLINK") != NULL;
-    int mine;
-    listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4); pack_new();
-    if (getenv("DIAVO_CUT_LOCK") && grab("diavo_lang/version.txt") == INVALID_HANDLE_VALUE) return 3;    /* 마지막에 실패해 되돌리게 된다 */
-    if (!hook()) return 2;
-    crash_at = _wtoi(step); arm(0, 0);
-    install_zip(home, zip, zip_size, &mine);
-    return 0;
+    if (WaitForSingleObject(p, 25000) != WAIT_OBJECT_0) TerminateProcess(p, 3);
+    GetExitCodeProcess(p, &code); CloseHandle(p);
+    return code;
 }
 
-static void a_power_cut_at_any_step_is_repaired(void) {
-    for (int way = 0; way < 4; way++) {                          /* 링크가 있는 디스크와 없는 디스크, 바꾸는 중과 되돌리는 중 */
-        int links = way & 1; no_links = !links; held_list = way >> 1;
-        int crashed = 1, n = 0, holes = 0;
-        while (crashed) {
-            wchar_t homes[8][MAX_PATH]; HANDLE running[8];
-            for (int i = 0; i < 8; i++) { fresh_home(); put_text("diavo_lang/ko.txt", EDITED); wcscpy(homes[i], home); running[i] = start_cut(n + i + 1); }
-            for (int i = 0; i < 8; i++) {
-                wcscpy(home, homes[i]); crashed = was_cut(running[i]); n++;
-                if (links) CHECK(there("winmm.dll"));            /* 없으면 게임이 번역 없이 켜지고 고칠 코드도 올라오지 않는다 */
-                CHECK(kept_somewhere(EDITED));
-                if (!there("winmm.dll") || !there("diavo_lang/ko.txt") || !there("diavo_lang/version.txt")) {
-                    holes++;                                     /* 두 번에 옮기는 사이에 끊겼다. 치우다 또 끊겨도 된다 */
-                    for (int rest = 0; !held_list && rest < 2; rest++) {          /* 치우는 일은 같으므로 바꾸던 쪽에서만 */
-                        int reached = 1, m = 0;
-                        while (reached) {
-                            fresh_folder(); copy_tree(homes[i], home);
-                            arm(++m, rest); install_clean(home); reached = disarm();
-                            CHECK(kept_somewhere(EDITED));
-                            install_clean(home); check_sound(n);
-                            done();
-                        }
-                        CHECK(m > 3);
-                    }
-                    wcscpy(home, homes[i]);
-                }
-                install_clean(home); check_sound(n); check_finishes(n);
-                done();
-            }
-        }
-        CHECK(n > 25);
-        CHECK(holes >= (links ? 2 : 3));                          /* ko.txt와 version.txt는 옮기는 사이에 빌 수 있고, 켤 때 돌려놓는다 */
-        no_links = held_list = 0;
-    }
+/* 오래 걸리는 것은 링크가 있는 디스크와 없는 디스크로 나누어 다른 프로그램에서, 다른 시험과 함께 돌린다 */
+static int part(const wchar_t *name) {
+    listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4);
+    if (!hook()) return 2;
+    hurry = 1; no_links = *name == L'0';
+    RUN(a_power_cut_at_any_step_is_repaired) RUN(a_disk_that_stops_working_leaves_a_sound_folder)
+    return test_failures != 0;
 }
 
 /* ---- install_dll ---- */
 #define MARK L"Diavolo multi-language loader"
-static char dll[2][200]; static size_t dll_size;             /* 옛 것과 새 것 */
 static void make_dlls(void) {
     for (int i = 0; i < 2; i++) { memset(dll[i], 0, sizeof dll[i]); sprintf(dll[i], "MZ %s", i ? "new" : "old"); memcpy(dll[i] + 8, MARK, sizeof MARK - 2); }
     dll_size = 8 + sizeof MARK - 2;
@@ -642,7 +875,17 @@ static void dll_home(int with_old) {
     if (with_old) put_bytes("v/winmm.dll", dll[0], dll_size);
 }
 static int copy_dll(void) { wchar_t to[600]; swprintf(to, 600, L"%lsv\\", home); return install_dll(at("from.dll"), to); }
-static int nothing_left(void) { return !there("v/winmm.old") && !there("v/diavolo-winmm.new"); }
+static int no_temps(void) {
+    WIN32_FIND_DATAW f; HANDLE h = FindFirstFileW(at("v/diavolo-winmm*"), &f);
+    if (h == INVALID_HANDLE_VALUE) return 1;
+    FindClose(h);
+    return 0;
+}
+static int nothing_left(void) { return !there("v/winmm.old") && no_temps(); }
+static const char *temp_name(void) {                          /* 이 스레드가 쓰는 임시 이름 */
+    static char name[80]; snprintf(name, sizeof name, "v/diavolo-winmm-%lu-%lu.new", GetCurrentProcessId(), GetCurrentThreadId());
+    return name;
+}
 
 static void dll_is_made_the_same(void) {
     dll_home(0);
@@ -680,8 +923,11 @@ static void dll_that_is_running_is_replaced(void) {
         no_links = !links;
         dll_home(0); real_old("v/winmm.dll");
         HMODULE loaded = LoadLibraryW(at("v/winmm.dll")); CHECK(loaded != NULL);
+        gaps = 0;                                                        /* FAT는 두 번에 옮겨 잠깐 빈다 */
+        if (links) { CHECK(SetFileAttributesW(at("v/winmm.dll"), FILE_ATTRIBUTE_READONLY)); watched = "v/winmm.dll"; }
         CHECK_INT(copy_dll(), 1); CHECK(holds("v/winmm.dll", dll[1], dll_size));
-        CHECK(there("v/winmm.old")); CHECK(!there("v/diavolo-winmm.new"));
+        watched = NULL; CHECK_INT(gaps, 0);
+        CHECK(there("v/winmm.old")); CHECK(no_temps());
         put_bytes("from.dll", dll[0], dll_size);                         /* 켜 둔 채로 한 번 더 */
         CHECK_INT(copy_dll(), 1); CHECK(holds("v/winmm.dll", dll[0], dll_size)); CHECK(there("v/winmm.old"));
         FreeLibrary(loaded);
@@ -699,10 +945,11 @@ static void dll_can_be_copied_from_the_running_one(void) {
 }
 
 static void dll_gives_up_and_changes_nothing(void) {
+    hurry = 1;
     static char before[8192];
     dll_home(0); folder("v/winmm.dll"); strcpy(before, tree(1));
     CHECK_INT(copy_dll(), 0); CHECK_STR(tree(1), before); done();
-    dll_home(1); folder("v/diavolo-winmm.new"); strcpy(before, tree(1));
+    dll_home(1); folder(temp_name()); strcpy(before, tree(1));
     CHECK_INT(copy_dll(), 0); CHECK_STR(tree(1), before); done();
     /* 켜져 있는데 옛 이름 자리에 남의 것이 있으면 물러난다 */
     for (int links = 0; links < 2; links++) {
@@ -720,9 +967,11 @@ static void dll_gives_up_and_changes_nothing(void) {
     CHECK(SetFileSecurityW(at("v"), DACL_SECURITY_INFORMATION, no));
     CHECK_INT(copy_dll(), 0); CHECK_STR(tree(1), before);
     CHECK(SetFileSecurityW(at("v"), DACL_SECURITY_INFORMATION, yes)); LocalFree(no); LocalFree(yes); done();
+    hurry = 0;
 }
 
 static void dll_survives_any_single_failure(void) {
+    hurry = 1;
     for (int links = 0; links < 2; links++) {
         no_links = !links;
         int reached = 1, n = 0;
@@ -731,12 +980,49 @@ static void dll_survives_any_single_failure(void) {
             HMODULE loaded = LoadLibraryW(at("v/winmm.dll")); size_t size; char *old = file_read(at("v/winmm.dll"), &size);
             arm(++n, 0); int ok = copy_dll(); reached = disarm();
             CHECK(ok ? holds("v/winmm.dll", dll[1], dll_size) : holds("v/winmm.dll", old, size));
-            CHECK(!there("v/diavolo-winmm.new"));
+            CHECK(no_temps());
             free(old); FreeLibrary(loaded); done();
         }
         CHECK(n > 4);
         no_links = 0;
     }
+    hurry = 0;
+}
+
+static void dll_removes_only_its_own_temp(void) {
+    dll_home(1); put_text("v/diavolo-winmm.new", "somebody is writing"); put_text("v/diavolo-winmm-1-2.new", "and another");
+    CHECK_INT(copy_dll(), 1); CHECK(holds("v/winmm.dll", dll[1], dll_size));
+    CHECK_STR(body("v/diavolo-winmm.new"), "somebody is writing"); CHECK_STR(body("v/diavolo-winmm-1-2.new"), "and another");
+    done();
+}
+
+/* 백신이나 함께 켠 것이 잠깐 혼자 읽고 있으면 기다린다 */
+static void dll_waits_while_somebody_holds_it(void) {
+    dll_home(1);
+    HANDLE h = CreateFileW(at("v/winmm.dll"), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
+    HANDLE thread = CreateThread(NULL, 0, let_go, h, 0, NULL);
+    CHECK_INT(copy_dll(), 1); CHECK(holds("v/winmm.dll", dll[1], dll_size)); CHECK(nothing_left());
+    WaitForSingleObject(thread, INFINITE); CloseHandle(thread);
+    done();
+}
+
+typedef struct { const wchar_t *from, *to; HANDLE go; int ok; } Copier;
+static DWORD WINAPI copier(void *arg) { Copier *c = arg; WaitForSingleObject(c->go, INFINITE); c->ok = install_dll(c->from, c->to); return 0; }
+/* 같은 판을 둘이 함께 켜도 둘 다 된다 */
+static void dll_is_copied_by_two_at_once(void) {
+    wchar_t from[600], to[600]; int failed = 0;
+    dll_home(0); wcscpy(from, at("from.dll")); swprintf(to, 600, L"%lsv\\", home);
+    for (int i = 0; i < 100; i++) {
+        put_bytes("v/winmm.dll", dll[0], dll_size);
+        HANDLE go = CreateEventW(NULL, TRUE, FALSE, NULL);
+        Copier a = {from, to, go, 0}, b = a;
+        HANDLE threads[2] = {CreateThread(NULL, 0, copier, &a, 0, NULL), CreateThread(NULL, 0, copier, &b, 0, NULL)};
+        SetEvent(go); WaitForMultipleObjects(2, threads, TRUE, INFINITE);
+        CloseHandle(threads[0]); CloseHandle(threads[1]); CloseHandle(go);
+        failed += !a.ok + !b.ok + !holds("v/winmm.dll", dll[1], dll_size);
+    }
+    CHECK_INT(failed, 0); CHECK(nothing_left());
+    done();
 }
 
 /* tests/tools/test_package.py가 배포할 압축 파일을 넘겨준다: 만드는 쪽과 까는 쪽이 맞는지 본다 */
@@ -761,26 +1047,32 @@ static void installs_our_package(const wchar_t *path) {
     free(ours); done();
 }
 
+static void every_move_goes_to_the_disk(void) { CHECK_INT(lax, 0); }
+
 static int run_all(void) {
     listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4);
+    HANDLE running[2] = {launch(L"0"), launch(L"1")};
     if (!hook()) { printf("FAIL cannot hook\n"); return 1; }
     RUN(names_it_accepts) RUN(an_ordinary_update) RUN(flushes_every_new_file_before_it_swaps) RUN(installs_into_an_empty_folder) RUN(keeps_what_the_player_edited)
     RUN(leaves_an_edited_file_that_is_gone_from_the_package) RUN(without_a_good_list_every_difference_counts)
-    RUN(never_removes_what_the_list_should_not_name) RUN(a_bad_package_changes_nothing) RUN(a_locked_file_undoes_everything) RUN(keeps_the_copy_when_it_cannot_undo)
+    RUN(never_removes_what_the_list_should_not_name) RUN(a_bad_package_changes_nothing) RUN(a_locked_file_undoes_everything) RUN(finishes_a_restore_it_could_not)
+    RUN(the_list_goes_in_last_even_when_it_is_the_same) RUN(winmm_is_never_missing_even_read_only) RUN(a_busy_winmm_is_waited_for_not_moved_away)
     RUN(a_loaded_dll_is_replaced) RUN(a_font_the_game_has_open_is_replaced) RUN(gives_up_when_it_cannot_keep_a_copy) RUN(gives_up_when_a_folder_is_in_the_way)
-    RUN(replaces_read_only_files) RUN(one_update_at_a_time) RUN(cleaning_without_leftovers_does_nothing)
-    RUN(puts_back_what_a_power_cut_left_aside) RUN(cleaning_spares_what_it_did_not_make)
-    RUN(any_single_failure_is_all_or_nothing) RUN(a_disk_that_stops_working_leaves_a_sound_folder) RUN(a_power_cut_at_any_step_is_repaired)
+    RUN(replaces_read_only_files) RUN(one_update_at_a_time) RUN(waits_for_the_lock) RUN(makes_the_update_folder_again) RUN(installs_deep_in_the_disk)
+    RUN(cleaning_without_leftovers_does_nothing) RUN(puts_back_what_a_power_cut_left_aside) RUN(the_list_goes_back_first) RUN(takes_only_its_own_names_from_added)
+    RUN(touches_nothing_it_cannot_read) RUN(cleaning_spares_what_it_did_not_make)
     RUN(dll_is_made_the_same) RUN(dll_of_somebody_else_stays) RUN(dll_that_is_running_is_replaced)
     RUN(dll_can_be_copied_from_the_running_one) RUN(dll_gives_up_and_changes_nothing) RUN(dll_survives_any_single_failure)
+    RUN(any_single_failure_is_all_or_nothing) RUN(dll_removes_only_its_own_temp) RUN(dll_waits_while_somebody_holds_it) RUN(dll_is_copied_by_two_at_once) RUN(every_move_goes_to_the_disk)
+    for (int i = 0; i < 2; i++) CHECK_INT(finished(running[i]), 0);
     printf("%d checks, %d failures\n", test_checks, test_failures);
     return test_failures != 0;
 }
 
 int main(void) {
-    setvbuf(stdout, NULL, _IONBF, 0);
-    const wchar_t *step = _wgetenv(L"DIAVO_CUT"), *package = _wgetenv(L"DIAVO_ZIP");
-    if (step) return child(step);
+    const wchar_t *name = _wgetenv(L"DIAVO_PART"), *package = _wgetenv(L"DIAVO_ZIP");
+    setvbuf(stdout, NULL, name ? _IOFBF : _IONBF, name ? 1 << 16 : 0);     /* 함께 도는 것의 글은 한 덩어리로 */
+    if (name) return part(name);
     if (!package) return run_all();
     installs_our_package(package);
     printf("%d checks, %d failures\n", test_checks, test_failures);

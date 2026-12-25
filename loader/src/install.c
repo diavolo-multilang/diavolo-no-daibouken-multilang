@@ -1,6 +1,6 @@
 /* 받은 것으로 바꾼다. 게임이 켜진 채로 하므로 파일을 덮어쓰지 않고 이름을 바꾸어 자리를 옮긴다.
-   diavo_lang\update\<번호>\new에 새 파일을 모두 써 두고 하나씩 제자리에 놓으며, 옛 파일은 old에 남긴다.
-   new에 파일이 남아 있으면 끝내지 못한 것이다. version.txt를 마지막에 놓으므로 끝내지 못하면 옛 버전으로 남는다. */
+   diavo_lang\update\<번호>\new에 새 파일을 모두 써 두고, 새로 놓는 것의 이름을 added에 적은 다음 하나씩 제자리에 놓으며 옛 파일은 old에 남긴다.
+   added가 있고 new에 파일이 남아 있으면 끝내지 못한 것이다: 옛 것으로 모두 되돌린다. version.txt는 마지막에 놓고 먼저 돌린다. */
 #include "install.h"
 #include "crypt.h"
 #include "file.h"
@@ -66,11 +66,21 @@ static void drop(const wchar_t *path) {                       /* 읽기 전용�
 }
 /* place의 파일을 kept에 남기고 fresh를 그 자리에 놓는다. 하지 못하면 0이고 place는 그대로다. 보통은 두 번에 옮긴다.
    dll: winmm.dll은 비는 순간 정전이 나면 다시 올라올 코드가 없다. 하드 링크를 먼저 만들고 한 번에 갈아 끼워 비지 않게 한다
-   (켜져 있는 DLL도 된다). 잡혀 있는 글꼴은 이렇게 덮을 수 없어 다른 파일에는 쓰지 않는다. FAT와 읽기 전용은 두 번에 옮긴다 */
+   (켜져 있는 DLL도 된다). 읽기 전용은 덮어 옮길 수 없어 먼저 푼다. 링크를 만든 뒤에는 두 번에 옮기지 않는다: 거절되면(백신이 잠깐 잡은 것)
+   조금씩 기다려 다시 하고 그래도 안 되면 그만둔다. 하드 링크가 없는 디스크(FAT)만 두 번에 옮긴다. 잡혀 있는 글꼴은 덮을 수 없어 다른 파일은 늘 두 번에 */
 static int swap(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept, int dll) {
-    if (dll && !(GetFileAttributesW(place) & FILE_ATTRIBUTE_READONLY) && CreateHardLinkW(kept, place, NULL)) {
-        if (MoveFileExW(fresh, place, MOVE | MOVEFILE_REPLACE_EXISTING)) return 1;
-        DeleteFileW(kept);
+    if (dll) {
+        DWORD is = GetFileAttributesW(place);
+        int opened = is != INVALID_FILE_ATTRIBUTES && is & FILE_ATTRIBUTE_READONLY && SetFileAttributesW(place, is & ~FILE_ATTRIBUTE_READONLY);
+        int tied = CreateHardLinkW(kept, place, NULL), taken = !tied && GetLastError() == ERROR_ALREADY_EXISTS, done = 0;
+        for (int tries = 0; tied && !done && tries < 10; tries++) {
+            if (tries) Sleep(20);
+            done = MoveFileExW(fresh, place, MOVE | MOVEFILE_REPLACE_EXISTING) != 0;
+        }
+        if (done) return 1;
+        if (tied) DeleteFileW(kept);
+        if (opened) SetFileAttributesW(place, is);
+        if (tied || taken) return 0;
     }
     if (!MoveFileExW(place, kept, MOVE)) return 0;
     if (MoveFileExW(fresh, place, MOVE)) return 1;
@@ -79,11 +89,11 @@ static int swap(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept,
 }
 
 /* ---- 남은 것 치우기 ---- */
-static int highest(const wchar_t *update, int below) {        /* below보다 작은 번호의 폴더 가운데 가장 큰 것. 없으면 0 */
+static int highest(const wchar_t *update, int below) {        /* below보다 작은 번호의 폴더 가운데 가장 큰 것. 없으면 0, 읽어 볼 수 없으면 -1 */
     wchar_t pattern[ROOM]; WIN32_FIND_DATAW f; int best = 0;
     swprintf(pattern, ROOM, L"%ls*", update);
     HANDLE h = FindFirstFileW(pattern, &f);
-    if (h == INVALID_HANDLE_VALUE) return 0;
+    if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND ? 0 : -1;
     do {
         int n = 0, i = 0;
         while (i < 9 && f.cFileName[i] >= L'0' && f.cFileName[i] <= L'9') n = n * 10 + f.cFileName[i++] - L'0';
@@ -92,14 +102,23 @@ static int highest(const wchar_t *update, int below) {        /* below보다 작
     FindClose(h);
     return best;
 }
-/* folder(new나 old) 안에서 우리가 만드는 이름의 파일만 적는다. 다른 것은 건드리지 않는다 */
+static int missing(const wchar_t *path) {                     /* 정말로 없다. 알 수 없으면 있는 것으로 본다 */
+    if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) return 0;
+    DWORD why = GetLastError();
+    return why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND;
+}
+/* folder(new나 old) 안에서 우리가 만드는 이름의 파일만 적는다. 다른 것은 건드리지 않는다. 읽어 볼 수 없으면 -1 */
 static int ours_in(const wchar_t *folder, char out[FILES][80]) {
     int n = 0;
     for (int deep = 0; deep < 2; deep++) {
         wchar_t pattern[ROOM]; WIN32_FIND_DATAW f;
         swprintf(pattern, ROOM, L"%ls%ls*", folder, deep ? L"diavo_lang\\" : L"");
         HANDLE h = FindFirstFileW(pattern, &f);
-        if (h == INVALID_HANDLE_VALUE) continue;
+        if (h == INVALID_HANDLE_VALUE) {
+            DWORD why = GetLastError();
+            if (why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND) continue;
+            return -1;
+        }
         do {
             char name[90] = "diavo_lang/"; int k = deep ? 11 : 0, i = 0;
             while (f.cFileName[i] && f.cFileName[i] < 128 && k < 89) name[k++] = (char)f.cFileName[i++];
@@ -110,39 +129,113 @@ static int ours_in(const wchar_t *folder, char out[FILES][80]) {
     }
     return n;
 }
-/* 실행 하나를 치운다. new에 남은 것이 있으면 끝내지 못한 것이므로 빈 자리에 옛 파일을 돌려놓는다. 못 돌려놓으면 다음을 위해 남긴다 */
-static void tidy_run(const wchar_t *home, const wchar_t *run) {
-    static const wchar_t *const inside[] = {L"new\\diavo_lang", L"new", L"old\\diavo_lang", L"old", L""};
-    wchar_t fresh[ROOM], old[ROOM], from[ROOM], to[ROOM]; char names[FILES][80]; int stuck = 0;
-    swprintf(fresh, ROOM, L"%lsnew\\", run); swprintf(old, ROOM, L"%lsold\\", run);
-    int cut = ours_in(fresh, names), n = ours_in(old, names);
-    for (int i = 0; i < n; i++) {
-        join(from, old, names[i]); join(to, home, names[i]);
-        if (cut && GetFileAttributesW(to) == INVALID_FILE_ATTRIBUTES) stuck |= !MoveFileExW(from, to, MOVE);
-        else drop(from);
+static void places(const wchar_t *home, const wchar_t *run, const char *name, wchar_t place[ROOM], wchar_t fresh[ROOM], wchar_t kept[ROOM]) {
+    wchar_t folder[ROOM];
+    join(place, home, name);
+    swprintf(folder, ROOM, L"%lsnew\\", run); join(fresh, folder, name);
+    swprintf(folder, ROOM, L"%lsold\\", run); join(kept, folder, name);
+}
+static int linked(const wchar_t *a, const wchar_t *b) {       /* 한 파일에 붙은 두 이름(하드 링크)인가 */
+    const wchar_t *path[2] = {a, b}; BY_HANDLE_FILE_INFORMATION is[2]; int got = 0;
+    for (int i = 0; i < 2; i++) {
+        HANDLE f = CreateFileW(path[i], 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+        if (f == INVALID_HANDLE_VALUE) return 0;
+        got += GetFileInformationByHandle(f, &is[i]) != 0;
+        CloseHandle(f);
     }
-    n = stuck ? 0 : ours_in(fresh, names);                    /* new를 비우면 끝낸 것으로 보이므로 옛 파일을 다 돌려놓은 뒤에 */
-    for (int i = 0; i < n; i++) { join(from, fresh, names[i]); drop(from); }
-    for (int i = 0; i < 5; i++) { swprintf(from, ROOM, L"%ls%ls", run, inside[i]); RemoveDirectoryW(from); }
+    return got == 2 && is[0].dwVolumeSerialNumber == is[1].dwVolumeSerialNumber && is[0].nFileIndexHigh == is[1].nFileIndexHigh && is[0].nFileIndexLow == is[1].nFileIndexLow;
 }
-static void tidy_all(const wchar_t *home, const wchar_t *update) {    /* 새 것부터: 여러 번 끊겼으면 마지막에 있던 것이 돌아온다 */
-    wchar_t run[ROOM];
-    for (int k = highest(update, INT_MAX); k; k = highest(update, k)) { swprintf(run, ROOM, L"%ls%d\\", update, k); tidy_run(home, run); }
+/* old에 있는 것 하나를 제자리에 돌려놓는다. 제자리에 있던 새 것은 new로 간다. winmm.dll은 이번에도 비지 않는다 */
+static int put_back(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept, int dll) {
+    if (missing(place)) return MoveFileExW(kept, place, MOVE) != 0;
+    if (linked(place, kept)) return 1;                        /* 갈아 끼우기 전에 끊겼다. 제자리의 것이 옛 것이다 */
+    if (linked(place, fresh)) return MoveFileExW(kept, place, MOVE | MOVEFILE_REPLACE_EXISTING) != 0;   /* 되돌려 끼우다 끊겼다 */
+    return swap(place, kept, fresh, dll);
 }
-/* 바꾸거나 치우는 동안 잡는다. 그사이에 또 켠 게임이 끼어들지 못한다. 닫거나 프로세스가 죽으면 풀린다 */
-static HANDLE hold(const wchar_t *update) {
+/* 옛 것으로 되돌린다: 옛 파일은 제자리로, 새로 놓은 것(added)은 new로. version.txt를 먼저 돌려 옛 파일 위에 새 목록이 남지 않게 한다.
+   모두 돌아갔으면 1. 어디에서 끊겨도 다시 부르면 이어진다 */
+static int restore(const wchar_t *home, const wchar_t *run) {
+    wchar_t path[ROOM], place[ROOM], fresh[ROOM], kept[ROOM]; char names[FILES][80], *added[FILES], *text; size_t size; int m = 0, all = 1;
+    swprintf(path, ROOM, L"%lsold\\", run);
+    int n = ours_in(path, names);
+    swprintf(path, ROOM, L"%lsadded", run);
+    if (n < 0 || look(path, (unsigned char **)&text, &size) != 1) return 0;
+    text[size] = 0;
+    for (char *at = text, *end; m < FILES && (end = strchr(at, '\n')); at = end + 1) { *end = 0; if (install_name_ok(at)) added[m++] = at; }     /* 끝난 줄만 */
+    for (int list = 1; list >= 0; list--) {
+        for (int i = 0; i < n; i++) {
+            if ((!strcmp(names[i], LIST)) != list) continue;
+            places(home, run, names[i], place, fresh, kept);
+            all &= put_back(place, fresh, kept, !strcmp(names[i], "winmm.dll"));
+        }
+        for (int i = 0; i < m; i++) {
+            if ((!strcmp(added[i], LIST)) != list) continue;
+            places(home, run, added[i], place, fresh, kept);
+            if (!missing(place) && missing(fresh)) all &= MoveFileExW(place, fresh, MOVE) != 0;              /* new에 있으면 아직 놓지 않은 것이다 */
+        }
+    }
+    free(text);
+    return all;
+}
+/* 실행 하나를 치운다. 끝내지 못한 것은 먼저 되돌린다. 못 되돌리면 다음을 위해 모두 그대로 두고 0 */
+static int tidy_run(const wchar_t *home, const wchar_t *run) {
+    static const wchar_t *const inside[] = {L"new\\diavo_lang", L"new", L"old\\diavo_lang", L"old", L""};
+    wchar_t fresh[ROOM], old[ROOM], added[ROOM], path[ROOM]; char names[FILES][80];
+    swprintf(fresh, ROOM, L"%lsnew\\", run); swprintf(old, ROOM, L"%lsold\\", run); swprintf(added, ROOM, L"%lsadded", run);
+    int n = ours_in(fresh, names);
+    if (n < 0) return 0;
+    if (n && !missing(added)) {                               /* added를 지우는 것이 되돌리기가 끝났다는 표시다 */
+        if (!restore(home, run)) return 0;
+        drop(added);
+        if (!missing(added)) return 0;
+        n = ours_in(fresh, names);                            /* 되돌리며 new로 간 것까지 */
+    }
+    for (int i = 0; i < n; i++) { join(path, fresh, names[i]); drop(path); }
+    if (!ours_in(fresh, names)) {                             /* new에 남은 것(켜져 있는 DLL)이 있으면 old는 다음에 버린다 */
+        n = ours_in(old, names);
+        for (int i = 0; i < n; i++) { join(path, old, names[i]); drop(path); }
+        drop(added);
+    }
+    for (int i = 0; i < 5; i++) { swprintf(path, ROOM, L"%ls%ls", run, inside[i]); RemoveDirectoryW(path); }
+    return 1;
+}
+static int tidy_all(const wchar_t *home, const wchar_t *update) {    /* 새 것부터 되돌린다 */
+    wchar_t run[ROOM]; int sound = 1, k = highest(update, INT_MAX);
+    for (; k > 0; k = highest(update, k)) { swprintf(run, ROOM, L"%ls%d\\", update, k); sound &= tidy_run(home, run); }
+    return sound && !k;
+}
+/* 드라이브 경로는 \\?\를 붙인다: 게임이 켜지는 자리면 그 아래에 받아 두는 자리가 260자를 넘어도 된다. 네트워크 경로는 그대로 */
+static int reach(wchar_t out[ROOM], const wchar_t *path) {
+    wchar_t full[ROOM]; DWORD n = GetFullPathNameW(path, ROOM, full, NULL);
+    if (!n || n >= ROOM - 8) return 0;
+    swprintf(out, ROOM, L"%ls%ls", full[1] == L':' ? L"\\\\?\\" : L"", full);
+    return 1;
+}
+/* 바꾸거나 치우는 동안 잡는다. 그사이에 또 켠 게임이 끼어들지 못한다. 닫거나 프로세스가 죽으면 풀린다. 남이 잡고 있거나 지워지는 중이면
+   5초까지 기다린다. make면 update 폴더를 만든다: 잡기 전에 치우는 쪽이 지울 수 있어 그때마다 다시 만든다 */
+static HANDLE hold(const wchar_t *update, int make) {
     wchar_t path[ROOM]; swprintf(path, ROOM, L"%lslock", update);
-    return CreateFileW(path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    for (ULONGLONG from = GetTickCount64(); GetTickCount64() - from < 5000; Sleep(20)) {
+        int made = make && (CreateDirectoryW(update, NULL) || GetLastError() == ERROR_ALREADY_EXISTS);
+        HANDLE h = CreateFileW(path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, NULL);
+        if (h != INVALID_HANDLE_VALUE) return h;
+        DWORD why = GetLastError(), is;
+        if (why == ERROR_ACCESS_DENIED) {                     /* 지워지는 중이거나 읽기 전용 찌꺼기 */
+            if ((is = GetFileAttributesW(path)) != INVALID_FILE_ATTRIBUTES && is & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(path, is & ~FILE_ATTRIBUTE_READONLY);
+        } else if (why != ERROR_SHARING_VIOLATION && !(why == ERROR_PATH_NOT_FOUND && made)) break;
+    }
+    return INVALID_HANDLE_VALUE;
 }
-void install_clean(const wchar_t *home) {
-    wchar_t update[ROOM];
-    if (wcslen(home) > 400) return;
-    swprintf(update, ROOM, L"%lsdiavo_lang\\update\\", home);
-    if (GetFileAttributesW(update) == INVALID_FILE_ATTRIBUTES) return;
-    HANDLE lock = hold(update);
-    if (lock == INVALID_HANDLE_VALUE) return;
-    tidy_all(home, update);
+int install_clean(const wchar_t *home) {
+    wchar_t root[ROOM], update[ROOM];
+    if (wcslen(home) > 400 || !reach(root, home)) return 1;   /* 그런 자리에는 받아 두지도 않는다 */
+    swprintf(update, ROOM, L"%lsdiavo_lang\\update\\", root);
+    if (missing(update)) return 1;
+    HANDLE lock = hold(update, 0);
+    if (lock == INVALID_HANDLE_VALUE) return missing(update); /* 남이 다 치우고 지웠으면 성하다 */
+    int sound = tidy_all(root, update);
     CloseHandle(lock); RemoveDirectoryW(update);
+    return sound;
 }
 
 /* ---- 바꾸기 ---- */
@@ -168,13 +261,13 @@ static int as_listed(const Installed *old, const char *name, const void *data, s
     for (int i = 0; i < old->count; i++) if (!_stricmp(old->files[i].name, name) && !memcmp(old->files[i].sha256, sum, 32)) return 1;
     return 0;
 }
-/* 디스크와 견주어 바꿔야 하는 것만 out에 넣는다. 있는 파일을 읽지 못하면 0 */
-static int compare(const wchar_t *home, Change *file, const Installed *old, Change *out, int *count) {
+/* 디스크와 견주어 바꿔야 하는 것만 out에 넣는다. always면 같아도 넣는다. 있는 파일을 읽지 못하면 0 */
+static int compare(const wchar_t *home, Change *file, const Installed *old, Change *out, int *count, int always) {
     wchar_t path[ROOM]; unsigned char *was; size_t size;
     join(path, home, file->name);
     int have = look(path, &was, &size);
     if (have < 0) return 0;
-    if (have && size == file->now_size && !memcmp(was, file->now, size)) { free(was); return 1; }      /* 같으면 손대지 않는다 */
+    if (!always && have && size == file->now_size && !memcmp(was, file->now, size)) { free(was); return 1; }      /* 같으면 손대지 않는다 */
     Change *c = &out[(*count)++];
     *c = *file; file->now = NULL; c->had = have;
     if (have && strcmp(c->name, "winmm.dll") && strcmp(c->name, LIST) && !as_listed(old, c->name, was, size)) { c->was = was; c->was_size = size; }
@@ -225,34 +318,24 @@ static void forget(const wchar_t *home, const Change *c, int n, const wchar_t *v
     }
 }
 
-static void places(const wchar_t *home, const wchar_t *run, const char *name, wchar_t place[ROOM], wchar_t fresh[ROOM], wchar_t kept[ROOM]) {
-    wchar_t folder[ROOM];
-    join(place, home, name);
-    swprintf(folder, ROOM, L"%lsnew\\", run); join(fresh, folder, name);
-    swprintf(folder, ROOM, L"%lsold\\", run); join(kept, folder, name);
-}
 static int apply(const Change *c, const wchar_t *place, const wchar_t *fresh, const wchar_t *kept) {
     if (!c->now) return MoveFileExW(place, kept, MOVE);
     return c->had ? swap(place, fresh, kept, !strcmp(c->name, "winmm.dll")) : MoveFileExW(fresh, place, MOVE);
 }
-/* 새 것은 new로 돌아가 끝내지 못한 표시가 된다. 갈아 끼운 것은 거꾸로 갈아 끼워, 되돌리는 중에 정전이 나도 비지 않는다 */
-static void undo(const Change *c, const wchar_t *place, const wchar_t *fresh, const wchar_t *kept) {
-    if (!c->now) MoveFileExW(kept, place, MOVE);
-    else if (c->had) swap(place, kept, fresh, !strcmp(c->name, "winmm.dll"));
-    else MoveFileExW(place, fresh, MOVE);
-}
-/* 새 파일을 모두 쓰고 하나씩 바꾼다. 하나라도 못 하면 거꾸로 되돌린다. 다 바꿨으면 1 */
+/* 새 파일을 모두 쓰고 하나씩 바꾼다. 다 바꿨으면 1. 하나라도 못 하면 new에 남은 것이 있어 치울 때 옛 것으로 되돌아간다 */
 static int replace(const wchar_t *home, const wchar_t *update, const Change *c, int n) {
     static const wchar_t *const inside[] = {L"", L"new", L"new\\diavo_lang", L"old", L"old\\diavo_lang"};
-    wchar_t run[ROOM], place[ROOM], fresh[ROOM], kept[ROOM]; int ok = 1, done = 0;
-    swprintf(run, ROOM, L"%ls%d\\", update, highest(update, INT_MAX) + 1);
+    wchar_t run[ROOM], place[ROOM], fresh[ROOM], kept[ROOM]; char added[FILES * 80]; int last = highest(update, INT_MAX), ok = last >= 0, length = 0;
+    swprintf(run, ROOM, L"%ls%d\\", update, last + 1);
     for (int i = 0; ok && i < 5; i++) { swprintf(place, ROOM, L"%ls%ls", run, inside[i]); ok = CreateDirectoryW(place, NULL); }
-    for (int i = 0; ok && i < n; i++) if (c[i].now) { places(home, run, c[i].name, place, fresh, kept); ok = put(fresh, c[i].now, c[i].now_size) == 1; }
-    while (ok && done < n) {
-        places(home, run, c[done].name, place, fresh, kept);
-        if ((ok = apply(&c[done], place, fresh, kept))) done++;
+    for (int i = 0; ok && i < n; i++) {
+        if (!c[i].now) continue;
+        places(home, run, c[i].name, place, fresh, kept); ok = put(fresh, c[i].now, c[i].now_size) == 1;
+        if (!c[i].had) length += sprintf(added + length, "%s\n", c[i].name);
     }
-    while (!ok && done--) { places(home, run, c[done].name, place, fresh, kept); undo(&c[done], place, fresh, kept); }
+    swprintf(place, ROOM, L"%lsadded", run);
+    ok = ok && put(place, added, length) == 1;                /* 바꾸기 전에 써 둔다 */
+    for (int i = 0; ok && i < n; i++) { places(home, run, c[i].name, place, fresh, kept); ok = apply(&c[i], place, fresh, kept); }
     tidy_run(home, run);
     return ok;
 }
@@ -264,9 +347,10 @@ static InstallStatus change(const wchar_t *home, const wchar_t *update, Change *
     char *text = file_read(path, &size);
     if (!text || !installed_parse(text, size, &old)) memset(&old, 0, sizeof old);      /* 목록이 없거나 깨졌으면 다른 것은 모두 고친 것이다 */
     free(text);
-    for (int i = 0; ok && i < n; i++) if (!strcmp(files[i].name, LIST)) last = i; else ok = compare(home, &files[i], &old, c, &count);
+    for (int i = 0; ok && i < n; i++) if (!strcmp(files[i].name, LIST)) last = i; else ok = compare(home, &files[i], &old, c, &count, 0);
     if (ok) gone(home, &old, files, n, c, &count);
-    ok = ok && compare(home, &files[last], &old, c, &count);  /* version.txt는 마지막에 */
+    /* version.txt는 마지막에. 다른 것을 바꾸면 같아도 갈아 끼운다: 다 바꿀 때까지 new에 남아 있어야 한다 */
+    ok = ok && compare(home, &files[last], &old, c, &count, count > 0);
 
     const wchar_t *version = old.version[0] ? old.version : L"old";
     for (int i = 0; i < count; i++) edited |= c[i].was != NULL;
@@ -281,18 +365,17 @@ static InstallStatus change(const wchar_t *home, const wchar_t *update, Change *
 }
 
 InstallStatus install_zip(const wchar_t *home, const unsigned char *zip, size_t size, int *mine) {
-    Change files[64] = {0}; wchar_t lang[ROOM], update[ROOM]; InstallStatus status = INSTALL_CANNOT_WRITE;
+    Change files[64] = {0}; wchar_t root[ROOM], lang[ROOM], update[ROOM]; InstallStatus status = INSTALL_CANNOT_WRITE;
     *mine = 0;
     int n = open_package(zip, size, files);
     if (n < 0) status = INSTALL_BAD;                          /* 여기까지는 디스크에 손대지 않았다 */
-    else if (wcslen(home) <= 400) {
-        swprintf(lang, ROOM, L"%lsdiavo_lang", home); swprintf(update, ROOM, L"%ls\\update\\", lang);
+    else if (wcslen(home) <= 400 && reach(root, home)) {
+        swprintf(lang, ROOM, L"%lsdiavo_lang", root); swprintf(update, ROOM, L"%ls\\update\\", lang);
         int made = CreateDirectoryW(lang, NULL);
-        CreateDirectoryW(update, NULL);
-        HANDLE lock = hold(update);
+        HANDLE lock = hold(update, 1);
         if (lock != INVALID_HANDLE_VALUE) {
-            tidy_all(home, update);                           /* 지난번에 끊긴 것부터 바로잡는다 */
-            status = change(home, update, files, n, mine);
+            /* 지난번에 끊긴 것부터 되돌린다. 다 되돌리지 못했으면 그 위에 깔지 않는다 */
+            if (tidy_all(root, update)) status = change(root, update, files, n, mine);
             CloseHandle(lock);
         }
         RemoveDirectoryW(update);                             /* 비었을 때만 지워진다 */
@@ -311,20 +394,25 @@ static int ours(const unsigned char *data, size_t size) {     /* version.rc의 P
 static void drop_ours(const wchar_t *path) { size_t size = 0; unsigned char *data = file_read(path, &size); if (ours(data, size)) drop(path); free(data); }
 
 int install_dll(const wchar_t *from, const wchar_t *folder) {
-    wchar_t place[ROOM], old[ROOM], fresh[ROOM]; unsigned char *now, *was = NULL; size_t now_size = 0, was_size = 0; int ok = 0;
-    if (wcslen(folder) > 400 || !(now = file_read(from, &now_size))) return 0;
-    join(place, folder, "winmm.dll"); join(old, folder, "winmm.old"); join(fresh, folder, "diavolo-winmm.new");
-    drop_ours(old);                                           /* 지난번에는 쓰는 중이라 못 지운 것 */
-    int have = look(place, &was, &was_size);
-    if (have == 1 && was_size == now_size && !memcmp(was, now, now_size)) ok = 1;
-    else if (!have || (have == 1 && ours(was, was_size))) {
-        drop(fresh);
-        if (put(fresh, now, now_size) == 1) {
-            /* 아무도 쓰지 않으면 한 번에 바뀐다. 켜져 있으면 옛 것을 winmm.old로 남기고 바꾼다 */
-            ok = MoveFileExW(fresh, place, have ? MOVE | MOVEFILE_REPLACE_EXISTING : MOVE) || (have && swap(place, fresh, old, 1));
-            if (ok) drop_ours(old); else drop(fresh);
+    wchar_t source[ROOM], root[ROOM], place[ROOM], old[ROOM], fresh[ROOM]; unsigned char *now, *was = NULL; size_t now_size = 0, was_size = 0; int ok = 0; char temp[48];
+    if (wcslen(folder) > 400 || !reach(root, folder) || !reach(source, from) || !(now = file_read(source, &now_size))) return 0;
+    snprintf(temp, sizeof temp, "diavolo-winmm-%lu-%lu.new", GetCurrentProcessId(), GetCurrentThreadId());   /* 함께 켠 것끼리 서로의 것을 지우지 않게 */
+    join(place, root, "winmm.dll"); join(old, root, "winmm.old"); join(fresh, root, temp);
+    for (int tries = 0; !ok && tries < 10; tries++, free(was), was = NULL) {
+        if (tries) Sleep(20);                                 /* 함께 켠 것이 읽거나 바꾸는 중일 수 있다 */
+        drop_ours(old);                                       /* 지난번에는 쓰는 중이라 못 지운 것 */
+        int have = look(place, &was, &was_size);
+        if (have == 1 && was_size == now_size && !memcmp(was, now, now_size)) ok = 1;
+        else if (have == 1 && !ours(was, was_size)) tries = 10;                       /* 남의 것 */
+        else if (have >= 0) {
+            drop(fresh);
+            if (put(fresh, now, now_size) == 1) {
+                /* 아무도 쓰지 않으면 한 번에 바뀐다. 켜져 있으면 옛 것을 winmm.old로 남기고 바꾼다 */
+                ok = MoveFileExW(fresh, place, have ? MOVE | MOVEFILE_REPLACE_EXISTING : MOVE) || (have && swap(place, fresh, old, 1));
+                if (ok) drop_ours(old); else drop(fresh);
+            }
         }
     }
-    free(was); free(now);
+    free(now);
     return ok;
 }
