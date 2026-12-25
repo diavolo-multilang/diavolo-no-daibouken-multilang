@@ -204,6 +204,26 @@ def waits_for_the_one_before(build):
         say(g.quit() == 0 and not g._running(), '창을 닫으면 정상으로 끝나고 남는 프로세스가 없다')
 
 
+def two_starts(build):
+    """처음 켤 때 파일을 두 번 눌러 켜도 언어 창도 게임도 하나다. 게임의 한 번만 켜기는 진입점 뒤라서 첫 창 동안에는 듣지 않는다"""
+    def say(ok, text):
+        return check(ok, f'-{build} {text}')
+
+    with Game(build, 'two', first=True) as g:
+        g.start()
+        if not say(appears(g), '언어 창이 뜬다'):
+            return
+        other = g.spawn(); k32.ResumeThread(other.thread); code = W.DWORD()
+        gone = k32.WaitForSingleObject(other.process, 20000) == 0; k32.GetExitCodeProcess(other.process, C.byref(code)); g._release(other)
+        say(gone and code.value == 0, f'창이 떠 있을 때 하나 더 켜면 조용히 끝난다 (끝남 {gone}, 코드 {code.value:#x})')
+        say(g.window(LANG_WINDOW) and g._running() == [g.pi.pid], '처음의 창과 처음의 것만 남는다')
+        click(g, 0)                                                        # English
+        say(started(g) and saved(g)['loader'] == {'language': 'en'}, f'처음의 창에서 고른 것이 남는다 {saved(g)}')
+        g.wait_menu(); time.sleep(3)
+        say(g._running() == [g.pi.pid] and title_rows(g) == ('Adventure', 'Language'), f'게임도 하나다 {g._running()}')
+        g.quit()
+
+
 def renamed(build):
     """게임인지는 내용으로 안다. 이름을 바꾼 diavo.exe도 번역된다"""
     with Game(build, 'renamed', prepare=lambda folder: shutil.copyfile(folder / 'diavo.exe', folder / 'game.exe')) as g:
@@ -215,5 +235,5 @@ def renamed(build):
 builds = [b for b in ('10', '03') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
-parallel(lambda job: job[0](job[1]), [(f, b) for f in (first_start, unknown_language, waits_for_the_one_before, renamed) for b in builds])
+parallel(lambda job: job[0](job[1]), [(f, b) for f in (first_start, unknown_language, waits_for_the_one_before, two_starts, renamed) for b in builds])
 check.done()

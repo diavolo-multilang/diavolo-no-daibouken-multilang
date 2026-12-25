@@ -15,6 +15,7 @@
 #include "pictures.h"
 #include "relaunch.h"
 #include "settings.h"
+#include "start.h"
 #include "ui.h"
 #include "version.h"
 #include "winapi.h"
@@ -47,6 +48,24 @@ static int named_like_the_game(void) {
     const wchar_t *slash = wcsrchr(path, L'\\');
     return !_wcsnicmp(slash ? slash + 1 : path, L"diavo", 5);
 }
+/* 게임을 시작하기 전의 일. 창이 뜨는 동안 한 번 더 켜면 안 되므로 loader_init이 start_hold와 start_release 사이에서 부른다 */
+static void before_game(Image *game, LoaderStatus status, LANGID windows) {
+    if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
+    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 알아본 게임이나 diavo*만 여기에 온다. 안내창보다 앞이어야 한다 ---- */
+    if (status != LOADER_OK) {
+        if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
+            MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);
+        return;
+    }
+    hooks_start();
+    winapi_install(game);
+    if (!naming_install(game)) log_line("naming screen not found: names can only be chosen from the letter grid");
+    if (!menu_install(game)) log_line("language rows not found: use F9");
+    if (!glyph_install(game)) log_line("kept letters not found: letters already drawn keep their font until the game is started again");
+    if (!pictures_install(game)) log_line("drawing functions not found: texts in pictures stay Japanese");
+    lang_use(lang_first(windows));
+    ui_start();
+}
 static void loader_init(void) {
     static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed"};
     Image game; LANGID windows = GetUserDefaultUILanguage();
@@ -61,21 +80,9 @@ static void loader_init(void) {
     log_line("%s", RESULT[status]);
     if (status != LOADER_OK && status != LOADER_OLD_KOREAN_PATCH && !named_like_the_game()) return;      /* 게임이 아니다: 함수를 바꾸지도 알리지도 않는다 */
     if (!hooks_install(&game)) { log_line("not the game: nothing changed"); return; }
-    if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
-    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 알아본 게임이나 diavo*만 여기에 온다. 안내창보다 앞이어야 한다 ---- */
-    if (status != LOADER_OK) {
-        if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
-            MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);
-        return;
-    }
-    hooks_start();
-    winapi_install(&game);
-    if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");
-    if (!menu_install(&game)) log_line("language rows not found: use F9");
-    if (!glyph_install(&game)) log_line("kept letters not found: letters already drawn keep their font until the game is started again");
-    if (!pictures_install(&game)) log_line("drawing functions not found: texts in pictures stay Japanese");
-    lang_use(lang_first(windows));
-    ui_start();
+    start_hold(folder_home(L""));     /* 처음 켤 때의 창이 떠 있으면 그것을 앞으로 가져오고 여기서 끝난다. 설정은 그 뒤에 읽는다 */
+    before_game(&game, status, windows);
+    start_release();
 }
 void loader_enter(void) {
     image_poke(loader_entry, first_bytes, sizeof first_bytes);
