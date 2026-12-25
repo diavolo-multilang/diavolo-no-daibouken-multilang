@@ -9,8 +9,8 @@ import common
 import package
 from common import row
 
-FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/hangul.otf', 'diavo_lang/README.txt', 'diavo_lang/README-en.txt',
-         'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt'}
+FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic', 'diavo_lang/hangul.otf',
+         'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt'}
 READMES = {'README.txt': ('F9', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
            'README-en.txt': ('F9', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
 

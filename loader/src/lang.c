@@ -4,6 +4,7 @@
 #include "guard.h"
 #include "log.h"
 #include "patcher.h"
+#include "pictures.h"
 #include "strings.h"
 #include "winapi.h"
 #include <windows.h>
@@ -29,9 +30,10 @@ static void load(const wchar_t *name) {
     if (!f || count == 64 || strings_add(f) != count) return;       /* 안내문처럼 번역 파일이 아닌 것도 있다 */
     langs[count].file = f;
     wcsncpy(langs[count].id, name, 63); *wcsrchr(langs[count].id, L'.') = 0;
-    count++;
     log_line("%ls: %s %ls, %d lines, %d bad", name, f->code, f->version, f->count, f->error_count);
     for (int i = 0; i < f->error_count && i < 100; i++) log_line("%ls line %d: %s", name, f->errors[i].line, f->errors[i].reason);
+    wchar_t pictures[24] = L""; swprintf(pictures, 24, L"%hs.pic", f->code);
+    pictures_load(count++, in_folder(pictures));
 }
 
 int lang_load_all(const wchar_t *where) {
@@ -75,6 +77,7 @@ void lang_use(int i) {
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
     winapi_switch(i);
+    pictures_use(i);
     current = i;
     log_line("language: %ls (names: %d cells, %d filled, %d changed)", langs[i].id, cells, filled, changed);
 }

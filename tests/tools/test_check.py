@@ -1,4 +1,8 @@
+import contextlib
+import io
+import sys
 import unittest
+from unittest import mock
 
 from common import row
 import check
@@ -122,6 +126,22 @@ class Check(unittest.TestCase):
     def test_glossary_file(self):
         self.assertEqual((tsv.glossary()['ディアボロ'], tsv.glossary('en')['ディアボロ']), ('디아볼로', 'Diavolo'))
         self.assertNotIn('', tsv.glossary('en').values())                                     # 영어를 정하지 않은 말은 견주지 않는다
+
+
+class Main(unittest.TestCase):
+    """명령으로 부를 때. 표에는 한 줄만 있다"""
+    def main(self, **modules):
+        out = io.StringIO()
+        with mock.patch.object(tsv, 'load', lambda *_: [row('あ', '가')]), mock.patch.dict(sys.modules, modules), contextlib.redirect_stdout(out):
+            return check.main(), out.getvalue()
+
+    def test_texts_in_pictures_are_checked_too(self):
+        code, out = self.main()                                                          # 던전 이름의 번역이 표에 없으니 그림의 글도 비어 있다
+        self.assertEqual(code, 1); self.assertIn('오류 picture [pictures.tsv] name-', out); self.assertIn('ko 글이 없다', out)
+
+    def test_works_without_pillow(self):
+        code, out = self.main(pictures=None)                                             # 표만 고치는 사람에게는 파이썬만 있어도 된다
+        self.assertEqual(code, 0); self.assertIn('Pillow', out)
 
 
 if __name__ == '__main__':

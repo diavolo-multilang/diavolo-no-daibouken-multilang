@@ -1,4 +1,4 @@
-"""번역 표를 검사한다.   python tools/check.py [--list 알림이름]
+"""번역 표와 그림 속의 글자를 검사한다.   python tools/check.py [--list 알림이름]
 오류가 하나라도 있으면 배포 파일을 만들지 않는다. 알림은 사람이 보고 판단한다."""
 import re
 import sys
@@ -99,6 +99,11 @@ def run(rows, terms=None, places=None):
 def main():
     rows = tsv.load()
     errors, warnings = run(rows)
+    try:
+        import pictures                                     # Pillow를 쓴다. 표만 고치는 사람은 파이썬만 있어도 되게 여기서 불러온다
+        errors += [('pictures.tsv', 'picture', text) for text in pictures.problems(pictures.load(rows=rows))]
+    except ImportError:
+        print('알림: Pillow가 없어 그림 속의 글자는 보지 않았다')
     for rid, name, text in errors:
         print(f'오류 {name} [{rid}] {tsv.escape(text)}')
     for lang in tsv.LANGS:

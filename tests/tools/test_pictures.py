@@ -1,0 +1,167 @@
+import struct
+import tempfile
+import unittest
+import zlib
+from pathlib import Path
+
+from PIL import Image
+
+from common import row
+import pictures
+
+HEAD = 'id\tsheet\tat\tsize\tsum\tbase\tja\tko\ten\tnote\n'
+RED, BLACK = (200, 0, 0), (0, 0, 0)
+
+
+def read_pic(data):
+    """로더와 따로 만든 읽기. 네모마다 (머리말, 점마다 ('keep',) · ('paint', 색) · ('copy', x, y))"""
+    assert data[:4] == b'DPIC'
+    version, count = struct.unpack_from('<HH', data, 4); at, out = 8, []
+    assert version == 1
+    for _ in range(count):
+        sw, sh, w, h, places, sums, colours, zero = struct.unpack_from('<4H4B', data, at); at += 12
+        assert zero == 0
+        place = [struct.unpack_from('<HH', data, at + 4 * i) for i in range(places)]; at += 4 * places
+        known = list(struct.unpack_from(f'<{sums}I', data, at)); at += 4 * sums
+        paint = [tuple(data[at + 4 * i:at + 4 * i + 3]) for i in range(colours)]; at += 4 * colours
+        size, = struct.unpack_from('<I', data, at); at += 4; end = at + size; dots = []
+        while at < end:
+            head, = struct.unpack_from('<H', data, at); at += 2; kind, n = head >> 14, head & 0x3FFF
+            if kind == 0:
+                dots += [('keep',)] * n
+            elif kind == 1:
+                dots += [('paint', paint[data[at]])] * n; at += 1
+            else:
+                x, y = struct.unpack_from('<HH', data, at); at += 4; dots += [('copy', x + i, y) for i in range(n)]
+        assert at == end and len(dots) == w * h, (at, end, len(dots))
+        out.append(((sw, sh), place, (w, h), known, dots))
+    assert at == len(data)
+    return out
+
+
+class Folder(unittest.TestCase):
+    """직접 만든 표와 그림. 가로 6, 세로 2인 네모 하나"""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.dir = Path(t.name)
+        self.write('sign\t60x40\t10,20 30,20\t6x2\t0000beef 12345678\tmap\t大\t큰\tBIG\t\n')
+        self.layer('ko', 'sign', '큰', {(1, 0): RED, (2, 0): RED, (5, 1): BLACK}); self.layer('en', 'sign', 'BIG', {})
+        self.base('sign', {(3, 0): (1, 1), (4, 0): (2, 1), (5, 0): (4, 1), (0, 1): (0, 0)})
+
+    def write(self, *lines):
+        (self.dir / 'pictures.tsv').write_text(HEAD + ''.join(lines), encoding='utf-8')
+
+    def layer(self, lang, name, title, dots, size=(6, 2)):
+        im = Image.new('RGBA', size)
+        for at, colour in dots.items():
+            im.putpixel(at, (*colour, 255))
+        pictures.save_layer(im, title, lang, name, self.dir)
+
+    def base(self, name, sources, size=(6, 2)):
+        pictures.save_base(size, sources, name, self.dir)
+
+    def regions(self, rows=()):
+        return pictures.load(self.dir / 'pictures.tsv', rows)
+
+    def problems(self, rows=()):
+        return pictures.problems(self.regions(rows), self.dir)
+
+
+class Table(Folder):
+    def test_a_line_is_one_square_of_a_big_picture(self):
+        r, = self.regions()
+        self.assertEqual((r.id, r.sheet, r.at, r.size, r.sums, r.base), ('sign', (60, 40), [(10, 20), (30, 20)], (6, 2), [0xBEEF, 0x12345678], 'map'))
+        self.assertEqual(r.texts, {'ja': '大', 'ko': '큰', 'en': 'BIG'})
+
+    def test_empty_texts_come_from_the_strings(self):
+        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t\tBIG\t\n')
+        self.assertEqual(self.regions([row('大', '커다란', en='LARGE'), row('小', '작은')])[0].texts, {'ja': '大', 'ko': '커다란', 'en': 'BIG'})
+        self.assertEqual(self.regions([row('小', '작은')])[0].texts['ko'], '')
+
+    def test_good_table_has_no_problems(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_text_changed_without_drawing_again(self):
+        self.layer('ko', 'sign', '작은', {})
+        self.assertEqual(self.problems(), ['sign: ko 그림에는 「작은」이라고 적혀 있는데 표에는 「큰」이다'])
+
+    def test_builds_only_when_table_and_pictures_agree(self):
+        files = pictures.build(self.dir / 'pictures.tsv', self.dir, ())
+        self.assertEqual(files, {f'{lang}.pic': pictures.encode(self.regions(), lang, self.dir) for lang in ('ko', 'en')})
+        self.layer('ko', 'sign', '작은', {})
+        with self.assertRaises(SystemExit) as stop:
+            pictures.build(self.dir / 'pictures.tsv', self.dir, ())
+        self.assertIn('작은', str(stop.exception))
+
+    def test_missing_things(self):
+        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\t\t\n', 'other\t60x40\t0,0\t6x2\t1\tmap\t小\t작은\tSMALL\t\n')
+        self.assertEqual(self.problems(), ['sign: en 글이 없다', 'other: 바탕 그림이 없다', 'other: ko 그림이 없다', 'other: en 그림이 없다'])
+
+    def test_wrong_sizes_and_places(self):
+        self.write('sign\t60x40\t10,20 55,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'twin\t60x40\t12,21\t6x2\t1\tempty\t大\t큰\tBIG\t\n')
+        self.layer('ko', 'twin', '큰', {}, (5, 2)); self.layer('en', 'twin', 'BIG', {})
+        self.assertEqual(self.problems(), ['sign: (55, 20)이 그림 밖으로 나간다', 'twin: sign과 겹친다', 'twin: ko 그림의 크기가 (5, 2)인데 네모는 (6, 2)다'])
+
+    def test_erased_dots_come_from_dots_that_stay(self):
+        self.base('sign', {(3, 0): (6, 1)}); self.assertEqual(self.problems(), ['sign: 바탕 (3, 0)이 네모 밖에서 가져온다'])
+        self.base('sign', {(3, 0): (4, 0), (4, 0): (0, 0)}); self.assertEqual(self.problems(), ['sign: 바탕 (3, 0)이 지워지는 점에서 가져온다'])
+
+
+class Pic(Folder):
+    def test_file_says_what_to_do_with_every_dot(self):
+        (sheet, places, size, sums, dots), = read_pic(pictures.encode(self.regions(), 'ko', self.dir))
+        self.assertEqual((sheet, places, size, sums), ((60, 40), [(10, 20), (30, 20)], (6, 2), [0xBEEF, 0x12345678]))
+        self.assertEqual(dots, [('keep',), ('paint', RED), ('paint', RED), ('copy', 1, 1), ('copy', 2, 1), ('copy', 4, 1),
+                                ('copy', 0, 0), ('keep',), ('keep',), ('keep',), ('keep',), ('paint', BLACK)])
+
+    def test_empty_base_is_transparent_everywhere(self):
+        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tempty\t大\t큰\tBIG\t\n')
+        dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
+        self.assertEqual([d[1] for d in dots], [BLACK, RED, RED] + [BLACK] * 9)
+
+    def test_long_stretches_are_split(self):
+        self.write('sign\t600x400\t0,0\t300x200\t0000beef\tmap\t大\t큰\tBIG\t\n')
+        self.layer('ko', 'sign', '큰', {(299, 199): RED}, (300, 200)); self.base('sign', {}, (300, 200))
+        dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
+        self.assertEqual((dots.count(('keep',)), dots[-1]), (300 * 200 - 1, ('paint', RED)))
+
+    def test_compose_makes_the_picture_the_game_will_show(self):
+        original = Image.new('RGB', (6, 2))
+        original.putdata([(10 * i, 1, 1) for i in range(12)])
+        r, = self.regions(); shown = pictures.compose(original, r, 'ko', self.dir)
+        self.assertEqual([shown.getpixel((x, 0)) for x in range(6)], [(0, 1, 1), RED, RED, (70, 1, 1), (80, 1, 1), (100, 1, 1)])
+        self.assertEqual([shown.getpixel((x, 1)) for x in range(6)], [(0, 1, 1), (70, 1, 1), (80, 1, 1), (90, 1, 1), (100, 1, 1), BLACK])
+
+    def test_sum_is_of_the_red_green_and_blue_of_the_dots(self):
+        im = Image.new('RGB', (2, 1)); im.putdata([(1, 2, 3), (4, 5, 6)])
+        self.assertEqual(pictures.picture_sum(im), zlib.crc32(bytes([1, 2, 3, 4, 5, 6])))
+
+
+
+class Shipped(unittest.TestCase):
+    """저장소의 표와 그림"""
+
+    def setUp(self):
+        self.regions = pictures.load()
+
+    def test_every_square_is_drawn_in_every_language(self):
+        self.assertEqual(pictures.problems(self.regions), [])
+        self.assertGreater(len(self.regions), 40)
+
+    def test_names_of_places_are_those_of_the_strings(self):
+        """던전 이름을 여기에만 따로 적어 두면 표를 고칠 때 어긋난다"""
+        words = {r.ja: r for r in pictures.tsv.load()}
+        head, *lines = [line.split('\t') for line in pictures.TABLE.read_text(encoding='utf-8').splitlines()]
+        self.assertEqual([c[0] for c in lines if c[head.index('ja')] in words and (c[head.index('ko')] or c[head.index('en')])], [])
+
+    def test_letters_do_not_touch_the_edge_of_the_square(self):
+        """가장자리에 닿으면 잘린 글자로 보인다"""
+        for r in self.regions:
+            for lang in pictures.tsv.LANGS:
+                w, h = r.size; at = list(pictures.layer(r, lang))
+                self.assertTrue(at, (r.id, lang))
+                self.assertEqual([q for q in at if q[0] in (0, w - 1) or q[1] in (0, h - 1)][:3], [], (r.id, lang))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -57,7 +57,7 @@ log.txt does not contain folder paths or your user name.
 
 
 == Good to know
-- Text that is part of a picture stays in Japanese: dungeon names, the title logo, sound effects.
+- Sound effects (ゴゴゴ and so on) are pictures and stay in Japanese. Dungeon names and the title logo change.
 - When you press F6 or are defeated, the game writes your equipment to disc.txt. In English, Notepad can read it.
 - Puzzle files (.btq) for B.T.'s Puzzles go in the 問題 folder.
   On an English Windows, the original game alone keeps them in a folder named –â‘è. Move them to 問題 if you need them.

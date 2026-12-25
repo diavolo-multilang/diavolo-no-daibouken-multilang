@@ -137,7 +137,18 @@ The download cannot be built while there is even one error. Notices are for you 
 | `format` | error | `%s`, `%d` and so on differ from the original. |
 | `character` | error | A letter that the game cannot draw, or that English does not use. |
 | `same-name` | error | Two things the game tells apart by name have the same name. |
+| `picture` | error | The words in a picture differ from the table. See section 9. |
 | `may-overflow` | notice | With a long name in it, the name will be shortened. |
 | `term` | notice | Differs from the glossary. |
 
 To see a change in the game right away, edit `diavo_lang\en.txt` with Notepad and start the game again. That file is made from `strings.tsv`, so copy your change into the table as well.
+
+## 9. Words in pictures
+
+Dungeon names, the floor number, the title logo, the lines on the result screen and the shouts in battle are pictures, not text. They are in a separate table, `translations/pictures.tsv`.
+
+- One row is one area of a picture. `/` marks a line break. If `en` is empty, the translation of the same Japanese text in `strings.tsv` is used. That is how dungeon names work.
+- The shapes of the letters are the PNG files in `translations/pictures/en/`. When the words change, the picture has to be drawn again; the check reports `picture` until then.
+- To draw one again, run `python tools/lettering.py name-iron-prison` with its `id`. This needs Pillow and three fonts: Gmarket Sans, NanumSquare and Bebas Neue.
+- If you cannot draw it, just send the words. A `picture` error is fine; we will draw the picture.
+- Sound effects (`ゴゴゴ`, `ドドド`) are not translated. They are drawn like a background, and the official Korean release of All Star Battle R keeps them too.

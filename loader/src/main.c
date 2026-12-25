@@ -9,6 +9,7 @@
 #include "menu.h"
 #include "notice.h"
 #include "patcher.h"
+#include "pictures.h"
 #include "ui.h"
 #include "version.h"
 #include "winapi.h"
@@ -57,6 +58,7 @@ static void loader_init(void) {
     winapi_install(&game);
     if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");
     if (!menu_install(&game)) log_line("language rows not found: use F9");
+    if (!pictures_install(&game)) log_line("drawing functions not found: texts in pictures stay Japanese");
     lang_use(lang_first(windows));
     ui_start();
 }

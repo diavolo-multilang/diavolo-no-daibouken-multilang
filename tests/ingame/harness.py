@@ -38,7 +38,7 @@ ADDR = {
                bag=0xc31850, items=0xc154c8, known=0xccf488, causes=0xcc0ce8, cause_page=0xcb293c, factors=0xc361f0, factor_page=0xca7064),
 }
 ADDR['kr'] = ADDR['10']
-KEY = dict(F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
+KEY = dict(F1=0x3b, F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
 VK = dict(F9=0x78, UP=0x26, DOWN=0x28, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
 LANG_WINDOW, NAME_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', '#32770'
@@ -413,6 +413,10 @@ class Game:
         """언어 창에서 그 언어를 고른다"""
         now = re.findall(r'language: (\w+)', self.log())[-1]; self.open_window()
         self.press(*['DOWN'] * ((LANGS.index(lang) - LANGS.index(now)) % len(LANGS)), 'ENTER'); return self.closed()
+
+    def window_size(self):
+        """F1로 창 크기를 바꾼다. 작은 창과 큰 창뿐이라 두 번 부르면 처음으로 돌아온다"""
+        size = lambda: [w[2] for w in self.windows()]; before = size(); self.tap('F1'); return self.wait(lambda: size() != before, 5, 0.02)
 
     def closed(self, timeout=3):
         """언어 창이 닫히고 게임이 다시 움직이기 시작할 때까지"""
