@@ -72,6 +72,12 @@ static DWORD WINAPI handle_client(void *arg) {
         send_str(s, "HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\nonly twelve!");
     } else if (!strcmp(path, "/base/short-chunk")) {
         send_str(s, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n10\r\nhello");
+    } else if (!strcmp(path, "/base/overcap-early")) {
+        /* Content-Length는 200이지만 본문은 100바이트만 보내고 멈춘다. 헤더에서 거르지 않으면 읽고 기다리게 된다 */
+        char body[100]; memset(body, 'A', sizeof body);
+        send_str(s, "HTTP/1.1 200 OK\r\nContent-Length: 200\r\nConnection: close\r\n\r\n");
+        send_all(s, body, sizeof body);
+        WaitForSingleObject(stop_event, 1500);
     } else if (!strcmp(path, "/base/auth")) {
         send_str(s, "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"x\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
     } else if (!strcmp(path, "/base/slow")) {
@@ -202,6 +208,11 @@ static void rejects_errors_and_loops(void) {
 static void enforces_cap_both_ways(void) {
     Source s = local_source(server_port); size_t n = 0;
     CHECK(net_get(&s, L"big", sizeof big_body - 1, &n, NULL) == NULL);                      /* Content-Length로 미리 알림 */
+    for (int i = 0; i < 2; i++) {                                                           /* 실제 본문이 cap(100) 또는 그 전(120)에서 멈춰도 알린 길이(200)로 바로 거절 */
+        NetProgress over = {0}; DWORD t0 = GetTickCount();
+        CHECK(net_get(&s, L"overcap-early", i ? 120 : 100, &n, &over) == NULL);
+        CHECK_INT(over.total, 0); CHECK_INT(over.got, 0); CHECK(GetTickCount() - t0 < 500);
+    }
     CHECK(net_get(&s, L"big-nolen", sizeof big_body - 1, &n, NULL) == NULL);                /* 길이 없이 넘침 */
     CHECK(net_get(&s, L"exact", 0, &n, NULL) == NULL);
     unsigned char *zero = net_get(&s, L"empty", 0, &n, NULL);

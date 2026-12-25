@@ -250,6 +250,18 @@ static void act_scroll_down_15(HWND w, void *ctx) {
     for (int i = 0; i < 15; i++) key(w, VK_DOWN, 0);
     key(w, VK_RETURN, 0);
 }
+static void act_key_down_click_bottom(HWND w, void *ctx) {
+    (void)ctx; RECT r; GetClientRect(w, &r);
+    for (int i = 0; i < 15; i++) key(w, VK_DOWN, 0);
+    /* 12줄을 넘어 내려가면 15번 줄이 보이는 마지막 칸에 와야 한다 */
+    click_at(w, r.right / 2, r.bottom - 16 - 12 - 14);
+}
+static void act_key_up_click_top(HWND w, void *ctx) {
+    (void)ctx; RECT r; GetClientRect(w, &r);
+    for (int i = 0; i < 15; i++) key(w, VK_UP, 0);
+    /* 보이는 맨 윗줄보다 위로 올라가면 10번 줄이 보이는 첫 칸에 와야 한다 */
+    click_at(w, r.right / 2, r.bottom - 16 - 12 - 12 * 28 + 14);
+}
 static void act_scroll_wrap_last(HWND w, void *ctx) { (void)ctx; key(w, VK_UP, 0); key(w, VK_RETURN, 0); }
 static void act_wheel_then_click_top(HWND w, void *ctx) {
     unsigned *hashes = ctx; RECT r;
@@ -281,6 +293,7 @@ static void scrolls_thirty_rows(void) {
     CreateDirectoryW(L"build", NULL); CreateDirectoryW(L"build\\shots", NULL);
     CHECK_INT(run_driven(NULL, &d, act_scroll_down_15, NULL, &dr), 15);
     CHECK(dr.rect.right >= 300 && dr.rect.right <= 600 && dr.rect.bottom <= 480);
+    CHECK_INT(run_driven(NULL, &d, act_key_down_click_bottom, NULL, NULL), 15);
     CHECK_INT(run_driven(NULL, &d, act_scroll_wrap_last, NULL, NULL), 29);
 
     unsigned hashes[2] = {0};
@@ -291,6 +304,7 @@ static void scrolls_thirty_rows(void) {
 
     d.selected = 25;
     CHECK_INT(run_driven(NULL, &d, act_click_bottom_visible, NULL, NULL), 25);
+    CHECK_INT(run_driven(NULL, &d, act_key_up_click_top, NULL, NULL), 10);
 }
 
 /* ---- tick으로 small을 바꾸고 창이 뛰지 않으며 *answer로 닫힌다 ---- */
