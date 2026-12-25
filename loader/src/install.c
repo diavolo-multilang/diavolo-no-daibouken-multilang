@@ -1,6 +1,7 @@
 /* 받은 것으로 바꾼다. 게임이 켜진 채로 하므로 파일을 덮어쓰지 않고 이름을 바꾸어 자리를 옮긴다.
-   diavo_lang\update\<번호>\new에 새 파일을 모두 써 두고, 새로 놓는 것의 이름을 added에 적은 다음 하나씩 제자리에 놓으며 옛 파일은 old에 남긴다.
-   added가 있고 new에 파일이 남아 있으면 끝내지 못한 것이다: 옛 것으로 모두 되돌린다. version.txt는 마지막에 놓고 먼저 돌린다. */
+   diavo_lang\update\<번호>\new에 새 파일을 모두 써 두고, added에 그때의 version.txt와 새로 놓는 것의 이름을 적은 다음 하나씩 제자리에 놓으며 옛 파일은 old에 남긴다.
+   added가 있고 new에 파일이 남아 있으면 끝내지 못한 것이다: 옛 것으로 모두 되돌린다. version.txt는 마지막에 놓고 먼저 돌린다.
+   다만 version.txt가 그때의 것이 아니면 누가 손으로 다른 판을 풀었으므로 되돌리지 않고 받아 둔 것만 버린다. */
 #include "install.h"
 #include "crypt.h"
 #include "file.h"
@@ -88,6 +89,19 @@ static int swap(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept,
     return 0;
 }
 
+/* 지금의 version.txt를 added의 첫 줄에 적는 꼴로: 없으면 none, 있으면 SHA-256. 읽지 못하면 0 */
+static int stamp(const wchar_t *home, char out[65]) {
+    wchar_t path[ROOM]; unsigned char *data, sum[32]; size_t size;
+    join(path, home, LIST);
+    int have = look(path, &data, &size), ok = have >= 0;
+    strcpy(out, "none");
+    if (have == 1) {
+        if ((ok = crypt_sha256(data, size, sum))) for (int i = 0; i < 32; i++) sprintf(out + 2 * i, "%02x", sum[i]);
+        free(data);
+    }
+    return ok;
+}
+
 /* ---- 남은 것 치우기 ---- */
 static int highest(const wchar_t *update, int below) {        /* below보다 작은 번호의 폴더 가운데 가장 큰 것. 없으면 0, 읽어 볼 수 없으면 -1 */
     wchar_t pattern[ROOM]; WIN32_FIND_DATAW f; int best = 0;
@@ -150,10 +164,11 @@ static int put_back(const wchar_t *place, const wchar_t *fresh, const wchar_t *k
     if (missing(place)) return MoveFileExW(kept, place, MOVE) != 0;
     if (linked(place, kept)) return 1;                        /* 갈아 끼우기 전에 끊겼다. 제자리의 것이 옛 것이다 */
     if (linked(place, fresh)) return MoveFileExW(kept, place, MOVE | MOVEFILE_REPLACE_EXISTING) != 0;   /* 되돌려 끼우다 끊겼다 */
+    if (GetFileAttributesW(fresh) != INVALID_FILE_ATTRIBUTES) return 1;       /* 새 것은 아직 new에 있다: 제자리의 것은 누가 손으로 푼 같은 판의 것이다 */
     return swap(place, kept, fresh, dll);
 }
 /* 옛 것으로 되돌린다: 옛 파일은 제자리로, 새로 놓은 것(added)은 new로. version.txt를 먼저 돌려 옛 파일 위에 새 목록이 남지 않게 한다.
-   모두 돌아갔으면 1. 어디에서 끊겨도 다시 부르면 이어진다 */
+   모두 돌아갔거나 되돌릴 것이 없으면 1. 어디에서 끊겨도 다시 부르면 이어진다 */
 static int restore(const wchar_t *home, const wchar_t *run) {
     wchar_t path[ROOM], place[ROOM], fresh[ROOM], kept[ROOM]; char names[FILES][80], *added[FILES], *text; size_t size; int m = 0, all = 1;
     swprintf(path, ROOM, L"%lsold\\", run);
@@ -161,6 +176,11 @@ static int restore(const wchar_t *home, const wchar_t *run) {
     swprintf(path, ROOM, L"%lsadded", run);
     if (n < 0 || look(path, (unsigned char **)&text, &size) != 1) return 0;
     text[size] = 0;
+    /* 첫 줄과 다른 version.txt가 놓여 있으면 손으로 푼 판이 통째로 있다. 그 위에 옛 것을 돌려놓으면 섞인다. 없는 것은 옮기다 끊긴 것이다 */
+    if ((strspn(text, "0123456789abcdef") == 64 && text[64] == '\n') || !strncmp(text, "none\n", 5)) {
+        char now[65]; int read = stamp(home, now);
+        if (!read || (strcmp(now, "none") && strncmp(text, now, strlen(now)))) { free(text); return read; }
+    }
     for (char *at = text, *end; m < FILES && (end = strchr(at, '\n')); at = end + 1) { *end = 0; if (install_name_ok(at)) added[m++] = at; }     /* 끝난 줄만 */
     for (int list = 1; list >= 0; list--) {
         for (int i = 0; i < n; i++) {
@@ -328,6 +348,8 @@ static int replace(const wchar_t *home, const wchar_t *update, const Change *c, 
     wchar_t run[ROOM], place[ROOM], fresh[ROOM], kept[ROOM]; char added[FILES * 80]; int last = highest(update, INT_MAX), ok = last >= 0, length = 0;
     swprintf(run, ROOM, L"%ls%d\\", update, last + 1);
     for (int i = 0; ok && i < 5; i++) { swprintf(place, ROOM, L"%ls%ls", run, inside[i]); ok = CreateDirectoryW(place, NULL); }
+    ok = ok && stamp(home, added);                            /* added의 첫 줄: 시작할 때의 version.txt */
+    if (ok) length = (int)strlen(strcat(added, "\n"));
     for (int i = 0; ok && i < n; i++) {
         if (!c[i].now) continue;
         places(home, run, c[i].name, place, fresh, kept); ok = put(fresh, c[i].now, c[i].now_size) == 1;

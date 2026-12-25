@@ -208,7 +208,8 @@ static const Item OLD[] = {{"winmm.dll", "old dll"}, {"diavo_lang/ko.txt", "ko o
 static const Item NEW[] = {{"winmm.dll", "new dll"}, {"diavo_lang/ko.txt", "ko new"}, {"diavo_lang/en.txt", "en same"}, {"diavo_lang/new.ttf", "new font"}};
 static const Item PLAYER[] = {{"diavo.exe", "game"}, {"01.dat", "save one"}, {"diavo_lang/settings.ini", "lang=ko"}, {"diavo_lang/log.txt", "log"},
     {"diavo_lang/my-ko.txt", "my words"}, {"diavo_lang/note.txt", "who knows"}};
-static char old_list[1024], new_list[1024];
+static const Item NEWER[] = {{"winmm.dll", "newer dll"}, {"diavo_lang/ko.txt", "ko newer"}, {"diavo_lang/en.txt", "en newer"}, {"diavo_lang/newer.ttf", "newer font"}};
+static char old_list[1024], new_list[1024], newer_list[1024];
 #define EDITED "ko old, edited by the player"
 #define COPY "diavo_lang/mine/ko (2026.12.4).txt"
 
@@ -802,10 +803,8 @@ static void fail_while_tidying(int state) {
     }
 }
 
-/* 바꾸는 동안과 되돌리고 치우는 동안의 디스크 모습을 모두 베껴 두고 하나씩 켜 본다. 그 모습에서 전원이 꺼진 것과 같다.
-   치우며 새로 생기는 모습도 적어 두었다가 켜 보므로, 치우다 또 꺼지고 다시 꺼져도 본다 */
-static void a_power_cut_at_any_step_is_repaired(void) {
-    int holes = 0, hardest = -1, swapped = 0;
+static void record_install(void) {
+    state_count = 0;
     for (int way = 0; way < 2; way++) {                                   /* 다 바꾸는 것과, version.txt가 잡혀 되돌리는 것 */
         int mine; fresh_home(); put_text("diavo_lang/ko.txt", EDITED);
         HANDLE h = way ? grab("diavo_lang/version.txt") : NULL;
@@ -813,6 +812,14 @@ static void a_power_cut_at_any_step_is_repaired(void) {
         if (h) CloseHandle(h);
         done();
     }
+}
+
+/* 바꾸는 동안과 되돌리고 치우는 동안의 디스크 모습을 모두 베껴 두고 하나씩 켜 본다. 그 모습에서 전원이 꺼진 것과 같다.
+   치우며 새로 생기는 모습도 적어 두었다가 켜 보므로, 치우다 또 꺼지고 다시 꺼져도 본다 */
+static void a_power_cut_at_any_step_is_repaired(void) {
+    int holes = 0, hardest = -1, swapped = 0;
+    record_install();
+    int installed = state_count;
     for (int i = 0; i < state_count; i++) {                               /* 치우며 늘어난다 */
         fresh_folder(); copy_state(states[i], home);
         if (!no_links) CHECK(there("winmm.dll"));                         /* 없으면 게임이 번역 없이 켜지고 고칠 코드도 올라오지 않는다 */
@@ -830,7 +837,76 @@ static void a_power_cut_at_any_step_is_repaired(void) {
     CHECK(holes >= (no_links ? 3 : 2));                                   /* ko.txt와 version.txt는 옮기는 사이에 빌 수 있고, 켤 때 돌려놓는다 */
     CHECK(hardest >= 0);
     if (hardest >= 0) fail_while_tidying(hardest);                        /* 하나씩 실패시켜 보는 것은 오래 걸려 한 모습에서만 */
-    for (int i = 0; i < state_count; i++) wipe(states[i]);
+    while (state_count > installed) wipe(states[--state_count]);          /* 설치하며 적은 모습은 다음 시험이 다시 쓴다 */
+}
+
+/* 플레이어가 그 판의 압축을 손으로 풀어 덮는다. anew면 지우고 새로 만들고, 아니면 있는 파일에 덮어쓴다(winmm.dll이 old와 한 파일이면 같이 바뀐다) */
+static void unpack(const Item *release, const char *list, int anew) {
+    for (int i = 0; i < 4; i++) { if (anew) DeleteFileW(at(release[i].name)); put_text(release[i].name, release[i].body); }
+    if (anew) DeleteFileW(at("diavo_lang/version.txt"));
+    put_text("diavo_lang/version.txt", list);
+}
+/* 그 판이 통째로 있고 받아 둔 것은 남지 않는다. 옛 판으로 돌아간 ko.txt는 플레이어가 고친 것이어도 된다 */
+static void check_release(const Item *release, const char *list, int step) {
+    int before = test_failures;
+    CHECK_STR(body("diavo_lang/version.txt"), list);
+    for (int i = 0; i < 4; i++) {
+        const char *is = body(release[i].name);
+        CHECK_STR(is, release == OLD && i == 1 && !strcmp(is, EDITED) ? EDITED : release[i].body);
+    }
+    if (release == OLD) CHECK_STR(body("diavo_lang/new.ttf"), "<none>");
+    CHECK(!there("diavo_lang/update"));
+    for (int i = 0; i < 6; i++) CHECK_STR(body(PLAYER[i].name), PLAYER[i].body);
+    CHECK(kept_somewhere(EDITED));
+    if (test_failures != before) printf("    step %d links %d\n", step, !no_links);
+}
+
+/* 반만 바뀐 위에 같은 판, 받던 판, 더 새 판을 손으로 푼다. 같은 판을 지우고 새로 만드는 것은 모든 모습에서, 나머지는 돌아가며 본다.
+   치우는 동안의 모습은 오래 걸려 네 모습에 하나만 켜 본다 */
+static void an_unpack_by_hand_over_a_half_update_is_not_mixed(void) {
+    static const struct { const Item *files; const char *list; int anew; } by[] =
+        {{OLD, old_list, 1}, {OLD, old_list, 0}, {NEW, new_list, 0}, {NEW, new_list, 1}, {NEWER, newer_list, 0}, {NEWER, newer_list, 1}};
+    int halves = 0, cuts = 0;
+    if (!state_count) record_install();
+    int base = state_count;
+    for (int i = 0; i < base; i++) {
+        wcscpy(home, states[i]);
+        if (!pending() || !there("diavo_lang/update/1/new/diavo_lang/version.txt")) continue;  /* version.txt는 마지막에 놓으므로 끝나기 전에는 new에 있다 */
+        for (int k = 0, other = 1 + halves++ % 5; k < 6; k += k ? 6 : other) {
+            fresh_folder(); copy_state(states[i], home); unpack(by[k].files, by[k].list, by[k].anew);
+            if (halves == 1 && !k) {                                      /* 지금의 version.txt를 읽지 못하면 아무것도 버리지 않는다 */
+                static char before[8192]; strcpy(before, tree(1));
+                HANDLE h = CreateFileW(at("diavo_lang/version.txt"), GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+                CHECK_INT(install_clean(home), 0); CloseHandle(h);
+                CHECK_STR(tree(1), before);
+            }
+            recording = halves % 4 == 1; int sound = install_clean(home); recording = 0;
+            CHECK_INT(sound, 1); check_release(by[k].files, by[k].list, i);
+            done();
+            while (state_count > base) {                                  /* 치우다 끊긴 모습 */
+                wchar_t *was = states[--state_count];
+                fresh_folder(); copy_state(was, home);
+                CHECK_INT(install_clean(home), 1); check_release(by[k].files, by[k].list, i);
+                done(); wipe(was); cuts++;
+            }
+        }
+    }
+    CHECK(halves > 10); CHECK(cuts > 10);
+    for (int i = 0; i < base; i++) wipe(states[i]);
+    state_count = 0;
+    /* version.txt 없이 깔다가 끊긴 것: 지금 있으면 손으로 푼 것이다 */
+    int half = 0;
+    for (int n = 1; !half && n < 200; n++) {
+        int mine; fresh_home(); DeleteFileW(at("diavo_lang/version.txt"));
+        arm(n, 1); update(&mine); disarm();
+        if ((half = there("diavo_lang/update/1/new/diavo_lang/version.txt") && !strcmp(body("winmm.dll"), "new dll"))) {
+            unpack(NEWER, newer_list, 1); CHECK_INT(install_clean(home), 1);
+            for (int i = 0; i < 4; i++) CHECK_STR(body(NEWER[i].name), NEWER[i].body);
+            CHECK_STR(body("diavo_lang/version.txt"), newer_list); CHECK(!there("diavo_lang/update"));
+        }
+        done();
+    }
+    CHECK(half);
 }
 
 /* 다른 프로그램으로 켠다. 환경 변수는 켜는 순간에 베껴진다 */
@@ -853,10 +929,10 @@ static DWORD finished(HANDLE p) {
 
 /* 오래 걸리는 것은 링크가 있는 디스크와 없는 디스크로 나누어 다른 프로그램에서, 다른 시험과 함께 돌린다 */
 static int part(const wchar_t *name) {
-    listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4);
+    listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4); listing(newer_list, "2026.12.6", NEWER, 4);
     if (!hook()) return 2;
     hurry = 1; no_links = *name == L'0';
-    RUN(a_power_cut_at_any_step_is_repaired) RUN(a_disk_that_stops_working_leaves_a_sound_folder)
+    RUN(a_power_cut_at_any_step_is_repaired) RUN(an_unpack_by_hand_over_a_half_update_is_not_mixed) RUN(a_disk_that_stops_working_leaves_a_sound_folder)
     return test_failures != 0;
 }
 
