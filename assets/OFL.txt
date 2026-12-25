@@ -1,5 +1,12 @@
+hangul.otf ("DiavoHangul", 본고딕)
 Copyright 2014-2021 Adobe (http://www.adobe.com/).
-hangul.otf ("DiavoHangul") is a subset of Noto Sans CJK KR Regular, renamed. Made with tools/make_font.py.
+A subset of Noto Sans CJK KR Regular, renamed. Made with tools/make_font.py.
+
+NanumSquareB.ttf (나눔스퀘어 Bold, not modified)
+Copyright (c) 2010, NAVER Corporation (https://www.navercorp.com/) with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen, Naver NanumGothicEco, NanumGothicEco, Naver NanumMyeongjoEco, NanumMyeongjoEco, Naver NanumGothicLight, NanumGothicLight, NanumBarunGothic, Naver NanumBarunGothic, NanumSquareRound, NanumBarunPen, MaruBuri, NanumSquareNeo
+
+GmarketSansTTFMedium.ttf (G마켓 산스 Medium, not modified)
+Copyright (c) 2019, eBay Korea Co., Ltd. (www.gmarket.co.kr), with Reserved Font Name Gmarket Sans Font.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

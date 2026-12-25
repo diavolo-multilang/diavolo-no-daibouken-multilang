@@ -8,6 +8,8 @@
 # name_help: Enter: OK   Esc: letter grid
 # name_unknown: The game cannot use this character: 
 # menu: Language
+# menu_font: Font
+# menu_effects: SFX text
 #
 # You can edit this file with Notepad. Each line is "Japanese<tab>English".
 # Do not change the Japanese side. A line is replaced only if it matches the text in the game exactly.

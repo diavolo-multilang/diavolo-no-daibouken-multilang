@@ -83,7 +83,7 @@ def build_files():
         text = (ROOT / 'docs' / name).read_text(encoding='utf-8').format(translation=version(headers[lang]), loader=loader)
         return ('\ufeff' + text.replace('\n', '\r\n')).encode('utf-8')                      # 오래된 메모장에서도 바르게 열리게
     made = {'README.txt': readme('README-player.txt', 'ko'), 'README-en.txt': readme('README-player-en.txt', 'en'),
-            'hangul.otf': (ROOT / 'assets' / 'hangul.otf').read_bytes(), 'LICENSE-font.txt': (ROOT / 'assets' / 'OFL.txt').read_bytes(),
+            **{p.name: p.read_bytes() for p in (ROOT / 'assets').glob('*.[ot]tf')}, 'LICENSE-font.txt': (ROOT / 'assets' / 'OFL.txt').read_bytes(),
             'LICENSE-MinHook.txt': (MINHOOK / 'LICENSE.txt').read_bytes(), **pictures.build()}
     for old in folder.iterdir():                                                            # 이름이 바뀐 옛 파일이 남지 않게
         if old.name not in made:
