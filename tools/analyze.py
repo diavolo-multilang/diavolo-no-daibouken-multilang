@@ -11,8 +11,9 @@ from typing import NamedTuple
 import devenv
 import tsv
 
-JAPANESE = re.compile('[\u3041-\u3096\u30a1-\u30fb\u4e00-\u9fff々〆]|(?:[\uff66-\uff9f].*){2}', re.S)
-ONE_KANA = re.compile('[\u3041-\u3096\u30a1-\u30fb]')      # 이름 입력이 한 글자씩 견주는 데 쓴다. 함수에 넘기면 대사다
+# 가나와 한자, 그리고 전각 숫자·영문·부호(！-～)와 괄호·줄임표. 뒤의 것만으로 된 문장도 화면에 나온다
+JAPANESE = re.compile('[\u3041-\u3096\u30a1-\u30fb\u4e00-\u9fff々〆]|(?:[\uff66-\uff9f].*){2}|[\uff01-\uff5e\u300c-\u3011…]', re.S)
+ONE_LETTER = re.compile('[\u3041-\u3096\u30a1-\u30fb０-９]')      # 이름 입력과 채팅 명령이 한 글자씩 견주는 데 쓴다. 함수에 넘기면 대사다
 NOT_TEXT = {'UUUUUUﾅｿ', 'ﾍ喃3', 'ﾕｫ\x80U+', '陞\n', '`矧'}       # 숫자 표인데 글자로도 읽히는 것
 GAP = 0xA000            # 게임 문장은 한곳에 모여 있다. 이보다 멀리 떨어진 것은 DxLib 같은 라이브러리의 문장이다
 PUSH = 0x68             # push imm32
@@ -147,7 +148,7 @@ def scan(path, names=()):
     copies = {exe.find(pattern['STRCPY_S']), exe.find(pattern['SPRINTF_S'])}
     out = {}
     for to in max(groups, key=len):
-        if ONE_KANA.fullmatch(texts[to]) and not all(exe.b[exe.offset(s) - 1] == PUSH for s in sites[to]):
+        if ONE_LETTER.fullmatch(texts[to]) and not all(exe.b[exe.offset(s) - 1] == PUSH for s in sites[to]):
             continue
         if texts[to] not in NOT_TEXT and all(code.is_pointer(s) for s in sites[to]):
             rooms = [r for s in sites[to] if (r := code.room(s, copies))]

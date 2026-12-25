@@ -1,4 +1,4 @@
-"""영어와 한국어로 화면을 하나씩 돌며 본다: 글이 상자를 넘지 않는지, 영어 화면에 다른 글자가 없는지, 능력 줄과 하이 스코어의 제목이 제자리에 나오는지"""
+"""영어와 한국어로 화면을 하나씩 돌며 본다: 글이 상자를 넘지 않는지, 일본어나 전각 숫자가 남지 않았는지, 능력 줄과 하이 스코어의 제목이 제자리에 나오는지"""
 import re
 import struct
 import sys
@@ -7,10 +7,10 @@ import time
 from harness import ROOT, Check, Game, available, parallel
 import screen
 import tsv
+from check import ODD
 
 DISCS = (101, 107, 116, 120, 200, 205, 300, 306)       # 장비 DISC. 저마다 능력이 하나씩 있다
 BOX, SCREEN = 332, 340                                   # 가장 바깥 상자의 오른쪽 선, 화면의 끝. 그 오른쪽은 장비 칸이다
-FOREIGN = re.compile('[\u3041-\u30fa\u4e00-\u9fff\uac00-\ud7a3\uff66-\uff9d]')
 ROWS = {r.ja: r for r in tsv.load(ROOT / 'translations' / 'strings.tsv')}
 
 check = Check()
@@ -103,6 +103,8 @@ def tour(job):
                 t.look('system', 'ゲームスピード')
             t.look(name, mark, 'Z'); g.tap(*leave.split(), gap=0.4); check(not t.has(mark, t.drawn()), f'{what}: 「{name}」 화면에서 나왔다'); t.back('マップ ON ')
         check(g.quit() == 0, f'{what}: 화면 {len(t.seen)}개를 돌고 정상으로 끝난다')
+        g.start().wait_menu(); g.offline(); saved = t.look('saved', '２： ボス日記を作る', 'Z')
+        check(not t.has('１： ボス日記を作る', saved), f'{what}: 저장한 일기가 목록의 첫 줄에 나온다')
 
     texts = {(name, *one) for name, drawn in t.seen.items() for one in drawn}
     wide = [f'{name}: {text} (x={x}, 끝 {x + screen.width(font, text)})' for name, x, y, font, text in sorted(texts)
@@ -114,9 +116,8 @@ def tour(job):
     check(len(lines) == 8 and {one[2] for one in lines} == {2}, f'{what}: 능력 줄은 설명과 같은 글꼴이다 {lines[:2]}')
     heads = [(x + screen.width(font, text) / 2, text) for x, y, font, text in filter(title, scores)]
     check(len(heads) == 1 and heads[0][1] == getattr(ROWS['ホテルの外'], lang) and abs(heads[0][0] - 173) <= 3, f'{what}: 하이 스코어의 제목이 가운데에 있다 {heads}')
-    if lang == 'en':
-        foreign = sorted({(name, text) for name, *_, text in texts if FOREIGN.search(text)})
-        check(not foreign, f'{what}: 일본어나 한국어가 없다 {foreign[:5] or ""}')
+    odd = sorted({(name, text) for name, *_, text in texts if ODD[lang].search(re.sub('[\u3000▼]', '', text))})      # 빈칸과 ▼는 어느 언어에서나 같다
+    check(not odd, f'{what}: 다른 언어의 글자나 전각 숫자·부호가 없다 {odd[:8] or ""}')
 
 
 jobs = [(b, lang) for b in ('10', '03') if available(b) for lang in ('en', 'ko')]

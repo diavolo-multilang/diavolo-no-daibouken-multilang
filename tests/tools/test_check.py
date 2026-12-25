@@ -51,8 +51,6 @@ class Check(unittest.TestCase):
 
     def test_warnings(self):
         self.assertEqual(names(row('%sは倒れた', '%s은(는) 쓰러졌다', limit=20), which=1), ['may-overflow'])
-        self.assertEqual(names(row('ゴゴゴゴ', 'ゴ 고고'), which=1), ['kana'])
-        self.assertEqual(names(row('さ し す', 'さ し す'), which=1), [])                     # 일부러 그대로 둔 문장
 
     def test_a_particle_mark_counts_as_one_particle(self):      # "을(를)"은 화면에서 한 글자로 줄어든다
         self.assertEqual(names(row('%sを拾った', '%s을(를) 주웠다.', limit=40), which=1), [])
@@ -85,6 +83,12 @@ class Check(unittest.TestCase):
         self.assertEqual(missing('罠だ！', 'TRAP!'), [])                                       # 문장의 처음이나 외치는 말에서는 대문자로 쓴다
         self.assertEqual(missing('罠だ！', 'Watch out!', note='term: the line has no room'), [])
         self.assertEqual(len(missing('罠だ！', 'Watch out!', note='용어: 한국어만의 이유')), 1)
+
+    def test_korean_uses_no_japanese_and_no_wide_letters(self):
+        def wrong(ko):
+            return names(row('あ', ko))
+        self.assertEqual([wrong(ko) for ko in ('は', 'ゴ', 'ﾊ', '開始', '々', '１', 'Ａ', '공격：3', '（가）', '가！', '＋3')], [['character']] * 11)
+        self.assertEqual([wrong(ko) for ko in ('50％ 1개', '「가…」', '『나・다』 ★ ♪', '가\n나')], [[]] * 4)      # 반각 %는 게임이 서식으로 읽는다
 
     def test_english_uses_only_plain_letters(self):
         def wrong(en):

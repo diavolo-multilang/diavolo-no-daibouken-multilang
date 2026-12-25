@@ -614,7 +614,7 @@ ddefd699	掴まれていて上れない！	붙잡혀서 올라갈 수 없다!	Yo
 af57413a	「よくやるなあ～～っ！　　ねッ！」	「참 잘한다아아! 응?」	"You sure keep at iiiit!  'Kay!"	40	text	imported	
 277a66cc	「危ないよ　そんな風に歩いちゃあ！」	「위험해. 그렇게 걸어 다니면!」	"Walking like that is dangerous!"	40	text	imported	
 09a4881d	「必ず背中を見られるよ。　　ねっ！」	「반드시 등을 보이고 말걸. 응?」	"Someone WILL see your back.  'Kay!"	40	text	edited	칸에 맞게 줄임
-3290b970	「ﾎﾟｺﾁﾝまで干からびさせて死ぬねっ！」	「거시기까지 바싹 말라서 죽어. 응?」	"You'll die, dried up to your weenie!"	40	text	edited	
+3290b970	「ﾎﾟｺﾁﾝまで干からびさせて死ぬねっ！」	「고추까지 바싹 말라서 죽어. 응?」	"You'll die, dried up to your weenie!"	40	text	edited	
 98435dda	「離れねーんだよッ！」	「안 떨어진다고!」	"It won't come off!"	40	text	imported	
 d130a253	「ブツブツ言っちゃって…」	「혼자 중얼거리기는…」	"Muttering away like that..."	40	text	imported	
 54ca2800	「ぼくを取る方法は ないッ！」	「날 떼어 낼 방법은 없어!」	"There is NO way to remove me!"	40	text	imported	
@@ -754,6 +754,7 @@ fbfac4b6	　　あいこだ・・・・・・・・・」	　　비겼잖아…�
 7fb62291	装備品の情報を出力しました。	장비 정보를 출력했습니다.	Equipment info was written out.		text	edited	
 776fa45d	消去する能力を選んでください	삭제할 능력을 선택하세요.	Choose an ability to erase		text	imported	
 c997c97d	※最初から備わっている能力は消去できません	※처음부터 보유한 능력은 삭제할 수 없습니다.	※Built-in abilities cannot be erased		text	imported	
+572c3c86	%d：	%d:	%d:		text	edited	
 185057c3	空き	빈 슬롯	Empty		text	imported	
 5eec6151	　　　BGM オフ	　　　BGM 꺼짐	      BGM off		text	edited	
 b171723c	　　　BGM オン（DISCを入れると開始します）	　　　BGM 켜짐 (DISC를 넣으면 재생합니다)	      BGM on (starts when you insert a DISC)		text	edited	
@@ -770,20 +771,21 @@ d710fae0	%d位	%d위	#%d		text	imported
 ac2f60cf	%d 階	%d층	%dF		text	imported	
 64fce20a	スコア　%d	점수　%d	Score  %d		text	imported	
 1adc3066	圏外	순위 밖	---		text	edited	
-e39ceadc	攻撃：%s	공격：%s	Attack: %s		text	imported	
-f5b0496a	攻撃：☆%s	공격：☆%s	Attack: ☆%s		text	imported	
-f7aacae0	攻撃：なし	공격：없음	Attack: none		text	imported	
-76819b93	防御：%s	방어：%s	Defense: %s		text	imported	
-67dbb294	防御：☆%s	방어：☆%s	Defense: ☆%s		text	imported	
-dc403eba	防御：なし	방어：없음	Defense: none		text	imported	
-5742872a	能力：%s	능력：%s	Ability: %s		text	imported	
-7c73ea04	能力：☆%s	능력：☆%s	Ability: ☆%s		text	imported	
-8cb8876e	能力：なし	능력：없음	Ability: none		text	imported	
-94ff4a7c	レベル：%d	레벨：%d	Level: %d		text	imported	
-16f53301	精神力：%d/%d	정신력：%d/%d	Spirit: %d/%d		text	imported	
-f202064e	最大HP：%d	최대 HP：%d	Max HP: %d		text	imported	
-009f4b58	満腹度：%d	포만도：%d	Food: %d		text	imported	term: clear without the word
-71b6f183	ターン：%d	턴：%d	Turns: %d		text	imported	
+e39ceadc	攻撃：%s	공격: %s	Attack: %s		text	imported	
+f5b0496a	攻撃：☆%s	공격: ☆%s	Attack: ☆%s		text	imported	
+c3faf7c6	＋%d	+%d	+%d	20	text	edited	
+f7aacae0	攻撃：なし	공격: 없음	Attack: none		text	imported	
+76819b93	防御：%s	방어: %s	Defense: %s		text	imported	
+67dbb294	防御：☆%s	방어: ☆%s	Defense: ☆%s		text	imported	
+dc403eba	防御：なし	방어: 없음	Defense: none		text	imported	
+5742872a	能力：%s	능력: %s	Ability: %s		text	imported	
+7c73ea04	能力：☆%s	능력: ☆%s	Ability: ☆%s		text	imported	
+8cb8876e	能力：なし	능력: 없음	Ability: none		text	imported	
+94ff4a7c	レベル：%d	레벨: %d	Level: %d		text	imported	
+16f53301	精神力：%d/%d	정신력: %d/%d	Spirit: %d/%d		text	imported	
+f202064e	最大HP：%d	최대 HP: %d	Max HP: %d		text	imported	
+009f4b58	満腹度：%d	포만도: %d	Food: %d		text	imported	term: clear without the word
+71b6f183	ターン：%d	턴: %d	Turns: %d		text	imported	
 583bea49	%d年%d月%d日%d時%d分%d秒 開始	%d년 %d월 %d일 %d시 %d분 %d초 시작	Start: %d-%d-%d %d:%d:%d		text	imported	
 bad5beb9	%d年%d月%d日%d時%d分%d秒 終了	%d년 %d월 %d일 %d시 %d분 %d초 종료	End:   %d-%d-%d %d:%d:%d		text	imported	
 70e58805	%s　空き容量 %d	%s　남은 용량 %d	%s  Free slots: %d		text	imported	
@@ -819,11 +821,13 @@ c91c9267	コマンドウィンドウ	명령 창	Command window		text	imported
 b5f527aa	射撃	사격	Shoot		text	imported	
 0f7248f1	斜め移動	대각선 이동	Go diagonally		text	imported	
 20ad8896	ゲームに戻る	게임으로 돌아가기	Return to game		text	imported	
-cde65d7e	※0～9・A～Z・ENTER・SHIFT・CTRL	※0～9・A～Z・ENTER・SHIFT・CTRL	※You can use 0-9, A-Z, ENTER, SHIFT		text	edited	
+cde65d7e	※0～9・A～Z・ENTER・SHIFT・CTRL	※0~9・A~Z・ENTER・SHIFT・CTRL	※You can use 0-9, A-Z, ENTER, SHIFT		text	edited	
 6f648731	　を使用することができます。	　키를 사용할 수 있습니다.	  and CTRL.		text	imported	
 7e871886	※キーボードにより、３つボタン同時押しが	※키보드에 따라 세 버튼을 동시에 누르면	※Some keyboards can't read 3 keys held		text	imported	
 9ce080a4	　無効となることがあるため、斜め移動は	　입력이 되지 않을 수 있으므로 대각선 이동은	  at once, so we recommend leaving		text	imported	
 802b1d5b	　SHIFTキーのままをお勧めします。	　SHIFT 키를 사용하는 것을 권장합니다.	  diagonal movement on the SHIFT key.		text	imported	
+49e82b10	【　　%d　　】	【　　%d　　】	[    %d    ]		text	edited	
+df316e17	…	…	...		text	edited	
 e4040e08	ﾀﾞｯｼｭ・ｷｬﾝｾﾙ	대시・취소	Dash/Cancel		text	imported	
 72b06936	方向転換	방향 전환	Turn		text	imported	
 49b7386b	コマンド	명령	Commands		text	imported	
@@ -893,14 +897,15 @@ c653cf2b	敵の情報は、まだひとつもありません。	적에 관한 �
 d5d2f45c	「ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰのDISC」の発動能力を	「헤븐즈 도어 DISC」의 발동 능력을	Invoke the "Heaven's Door DISC"		text	imported	
 0cdd89ca	使うと、目の前にいる敵の情報が	사용하면 눈앞에 있는 적의 정보가	to add the enemy in front of you		text	imported	
 fb75dc32	敵図鑑に追加されます。	적 도감에 추가됩니다.	to this enemy list.		text	imported	
-8d610714	体力　：%d	체력　：%d	HP: %d		text	imported	
-c24d2b32	攻撃力：%d	공격력：%d	Attack: %d		text	imported	
-6f372836	防御力：%d	방어력：%d	Defense: %d		text	imported	
-206fb90c	経験値：%d	경험치：%d	EXP: %d		text	imported	
-949c6217	アイテム所持率：%s	아이템 보유율：%s	Item drop rate: %s		text	imported	
-8502d33f	タイプ：%s	유형：%s	Type: %s		text	imported	
-04060fe6	【Ｚ：攻撃】【Ａ：やられ】	【Z：공격】【A：피격】	[Z: Attack][A: Defeated]		text	imported	
-7be9f218	【Ｚ：攻撃】【Ａ：やられ】【←・→：次の敵】	【Z：공격】【A：피격】【←・→：다음 적】	[Z: Attack][A: Defeated][←→: Next enemy]		text	imported	
+3ace01b0	【 %s 】	【 %s 】	[ %s ]		text	edited	
+8d610714	体力　：%d	체력　: %d	HP: %d		text	imported	
+c24d2b32	攻撃力：%d	공격력: %d	Attack: %d		text	imported	
+6f372836	防御力：%d	방어력: %d	Defense: %d		text	imported	
+206fb90c	経験値：%d	경험치: %d	EXP: %d		text	imported	
+949c6217	アイテム所持率：%s	아이템 보유율: %s	Item drop rate: %s		text	imported	
+8502d33f	タイプ：%s	유형: %s	Type: %s		text	imported	
+04060fe6	【Ｚ：攻撃】【Ａ：やられ】	【Z: 공격】【A: 피격】	[Z: Attack][A: Defeated]		text	imported	
+7be9f218	【Ｚ：攻撃】【Ａ：やられ】【←・→：次の敵】	【Z: 공격】【A: 피격】【←・→: 다음 적】	[Z: Attack][A: Defeated][←→: Next enemy]		text	imported	
 8cd84248	%sの装備DISC	%s 장비 DISC	%s equip DISC	30	text	edited	%s: 색 이름
 1c4599d8	%sのDISC	%s DISC	%s DISC	30	text	edited	%s: 색 이름
 abbdd929	[消耗DISC]	[소모 DISC]	[Consumable DISC]	40	text	imported	
@@ -910,6 +915,7 @@ ed16ea7a	未識別のDISCだ	미식별 DISC다.	An unidentified DISC		text	impor
 49a8f801	[発動]体をﾊﾞﾗﾊﾞﾗにして12ﾏｽ以内で移動するぞ	[발동] 몸을 분해해 12칸 이내로 이동한다.	[Invoke] Fall to pieces, move within 12		text	imported	
 ed67395a	[装備DISC]	[장비 DISC]	[Equip DISC]		text	imported	
 d08767ec	　死因リスト	　사망 원인 목록	  Death list		text	imported	
+7c4307da	？？？？？？	??????	??????		text	edited	
 bf298e0b	お金持ちになりたい	부자가 되고 싶다.	Make me rich		text	imported	
 b30b0b3c	満腹になりたい	배불리 먹고 싶다.	Fill my stomach		text	imported	
 f972586c	体力を回復させてくれ	체력을 회복시켜 줘.	Restore my HP		text	imported	
@@ -951,6 +957,7 @@ abb79454	か き く け こ　　　ま み む め も				never		이름 입력
 99c9dfdb	た ち つ て と　　　ら り る れ ろ				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
 960833e1	な に ぬ ね の　　　わ を ん ﾞ  ﾟ 				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
 c89f65b1	ぁ ぃ ぅ ぇ ぉ　　　ゃ ゅ ょ っ ー				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
+d3559422	１ ２ ３ ４ ５　　　６ ７ ８ ９ ０				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
 498208f4	＋ － ？ ！ ／　　　（ ） ・ ～ 　				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
 cace4f9b	半角カナ　消す　やめる　履歴　決定	직접 입력　삭제　취소　기록　확인	Type it   Del   Quit    Log   OK		text	edited	
 7ed32923	ア イ ウ エ オ　　　ハ ヒ フ ヘ ホ				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
@@ -1003,6 +1010,7 @@ c5c21e83	しかし何も起こらなかった。	하지만 아무 일도 일어�
 fec9393c	バシィィン	파시이잇!	Smaaaack	40	text	imported	
 1d03e15d	ﾎﾞﾙﾄとﾅｯﾄを砂鉄ではじいた！	볼트와 너트를 사철로 튕겨 냈다!	Iron sand deflected the nuts & bolts!		text	imported	
 342244bb	弾丸を砂鉄ではじいた！	탄환을 사철로 튕겨 냈다!	Iron sand deflected the bullet!	40	text	imported	
+49246ea7	？？？？	????	????	30	text	edited	
 7ffdedd8	ｶﾞｿﾘﾝの弾丸	휘발유 탄환	a gasoline bullet	30	text	imported	
 3ad208a3	氷のﾐｻｲﾙ	얼음 미사일	an ice missile	30	text	imported	
 6a869729	空気弾	공기탄	an air bullet	30	text	imported	
@@ -1075,6 +1083,7 @@ ff47b410	　　　　　　　　　心苦しいわね…」	　　　　　마�
 56f56a0d	一度あんたの素顔を見てみたいものだな	한번쯤 네 맨얼굴을 보고 싶군.	I'd like to see your real face once.	40	text	imported	
 59a31270	俺の好みのタイプかもしれねーしよ	내 취향일지도 모르니까 말이지.	You might be just my type, after all.	40	text	imported	
 327b5244	恋に落ちる　か　も	사랑에 빠질지　도　몰라.	I just  might  fall in love	40	text	imported	
+640e36fe	……………………	……………………	........................	40	text	edited	
 d465ab7e	心から言っとらんなあああーーー	진심으로 하는 말이 아니잖아아!	You don't mean it from the heeeeeeart	40	text	imported	
 9bfca71a	ぶっ殺すッ！	죽여 버리겠어!	I'll kill you!	40	text	imported	
 90e5a8f9	「ブキャアア――ッ」	「부갸아아앗!」	"Bugyaaaaaah!"	40	text	imported	
@@ -1235,6 +1244,7 @@ a8e835dc	ザ・フールが攻撃を防いだ！	더 풀이 공격을 막았다!
 3f0c9c9e	「ダボがァ―――っ」	「이 멍청이가아아!」	"You moroooon!"	40	text	imported	
 ca54b348	「てめえはもうおしまいだぁあ――っ!!」	「넌 이제 끝장이야아아!!」	"You're finiiiiished!!"	40	text	imported	
 d737bdff	「ウシャア――ッ!!」	「우샤아앗!!」	"Ushaaaaah!!"	40	text	imported	
+9aa4ffca	「ＵＯＨＨＨＨ！」	「UOHHHH!」	"UOHHHH!"	40	text	edited	
 1beb8a72	「もらったァァァ」	「잡았다아아아!」	"You're miiiiine"	40	text	edited	
 7071033d	「ぬああああ！！」	「으아아악!!」	"Nwaaaaaah!!"	40	text	imported	
 0c469d50	%sはﾃﾞｨｱﾎﾞﾛに	%s은(는) 디아볼로에게	%s hit Diavolo	40	text	imported	%s: 적 이름
@@ -1847,8 +1857,8 @@ cac35503	ﾃﾞｨｱﾎﾞﾛ「・・・」	디아볼로「…」	Diavolo: "..
 5cd341ea	???「・・・」	???「…」	???: "..."	40	text	imported	
 bce63660	???「・・・こいつには	???「…이 녀석은	???: "...This one	40	text	imported	
 a736f475	　わたしが見えている！！」	　나를 볼 수 있어!!」	      can see me!!"	40	text	imported	
-224541e4	???（いや、待てよ	???（아니, 잠깐.	???: (No, wait...	40	text	imported	
-3059a889	こいつは利用できるかもしれない）	이 녀석을 이용할 수 있을지도 몰라.）	maybe I can make use of this one)	40	text	imported	
+224541e4	???（いや、待てよ	???(아니, 잠깐.	???: (No, wait...	40	text	imported	
+3059a889	こいつは利用できるかもしれない）	이 녀석을 이용할 수 있을지도 몰라.)	maybe I can make use of this one)	40	text	imported	
 9f7c3a31	???「わたしの名前は『吉良吉影』	???「내 이름은 『키라 요시카게』.	???: "My name is 'Yoshikage Kira'.	40	text	imported	
 024427e1	　いつ･･･なぜ私が死んだのかは	　언제… 왜 죽었는지는	      When... and why I died,	40	text	imported	
 4b2b8535	どうしても思い出せない」	도저히 기억나지 않아.」	I just cannot remember."	40	text	imported	
@@ -1879,17 +1889,17 @@ de1af3b9	気をつけな！	조심해!	Watch yourself!	40	text	imported
 2ab86fb7	礼は　戦いが終わって	감사는 싸움이 끝나고	Save your thanks until the fight	40	text	imported	
 06419f19	生きのびてから言えってんだ…	살아남은 다음에 하라고…	is over and you're still alive...	40	text	imported	
 3dde33f9	ここに砂のDIOを潜ませてやろうか？	여기에 모래 DIO를 숨겨 볼까?	Want me to hide a sand DIO here?	40	text	imported	
-debd83cf	(ガフッ…ググ…ニヤリ)	（커헉… 으으… 씨익）	(Gah... urgh... heh)		text	imported	
-ee68b5ad	(な…なんのトラブルもない人生を送る	（나… 나는 아무 탈 없는 삶을	(I... I was going to live a life		text	edited	
-7543cc00	ハズだったのに…ミスったぜ…)	살 작정이었는데… 실수했군…）	with no trouble at all... I blew it...)		text	edited	
-ce3917d3	(クソー、手加減なしの凶暴なヤツだ…)	（젠장, 봐주지도 않는 난폭한 놈이야…）	(Damn, this one's vicious, no mercy...)	40	text	imported	
-e6797b35	(やれやれ…犬好きは見殺しには	（나 이거야 원… 개 좋아하는 녀석을	(Good grief... I can't just let	40	text	edited	
-61bee4ee	できねーぜッ！)	죽게 내버려 둘 순 없지!）	 a dog lover die!)	40	text	imported	
-df15fbd2	(うるせーな、犬の俺に聞くな！)	（시끄러워, 개인 나한테 묻지 마!）	(Shut up, don't ask a dog like me!)	40	text	imported	
-235a1969	(くるなら来いッ！ブッ殺してやる！)	（올 테면 와! 죽여 버리겠어!）	(Come on then! I'll kill you!)	40	text	imported	
-1c52086e	(あと%dくらいで	（앞으로 %d 정도면	(About %d more	40	text	imported	
-e5c824f4	もっと強くなれる気がするぜ！)	더 강해질 수 있을 것 같아!）	 and I feel I could get stronger!)		text	imported	
-352ff6c2	(おれの強さはこれが限界だ！)	（내 힘은 이게 한계다!）	(This is as strong as I get!)	40	text	imported	
+debd83cf	(ガフッ…ググ…ニヤリ)	(커헉… 으으… 씨익)	(Gah... urgh... heh)		text	imported	
+ee68b5ad	(な…なんのトラブルもない人生を送る	(나… 나는 아무 탈 없는 삶을	(I... I was going to live a life		text	edited	
+7543cc00	ハズだったのに…ミスったぜ…)	살 작정이었는데… 실수했군…)	with no trouble at all... I blew it...)		text	edited	
+ce3917d3	(クソー、手加減なしの凶暴なヤツだ…)	(젠장, 봐주지도 않는 난폭한 놈이야…)	(Damn, this one's vicious, no mercy...)	40	text	imported	
+e6797b35	(やれやれ…犬好きは見殺しには	(나 이거야 원… 개 좋아하는 녀석을	(Good grief... I can't just let	40	text	edited	
+61bee4ee	できねーぜッ！)	죽게 내버려 둘 순 없지!)	 a dog lover die!)	40	text	imported	
+df15fbd2	(うるせーな、犬の俺に聞くな！)	(시끄러워, 개인 나한테 묻지 마!)	(Shut up, don't ask a dog like me!)	40	text	imported	
+235a1969	(くるなら来いッ！ブッ殺してやる！)	(올 테면 와! 죽여 버리겠어!)	(Come on then! I'll kill you!)	40	text	imported	
+1c52086e	(あと%dくらいで	(앞으로 %d 정도면	(About %d more	40	text	imported	
+e5c824f4	もっと強くなれる気がするぜ！)	더 강해질 수 있을 것 같아!)	 and I feel I could get stronger!)		text	imported	
+352ff6c2	(おれの強さはこれが限界だ！)	(내 힘은 이게 한계다!)	(This is as strong as I get!)	40	text	imported	
 ec4fa740	や…やった、やっつけたぞ	해… 해냈어, 쓰러뜨렸다!	D...Did it, I beat it!	40	text	imported	
 694ec334	%sめ…	%s 녀석…	Take that, %s...	40	text	edited	
 7aa797bb	かかってきやがれ	어디 덤벼 봐라,	Bring it on,	40	text	edited	
@@ -2012,6 +2022,7 @@ ee4bfde7	電灯を照らしてくれるだけでいい」	손전등만 비춰 �
 3db5864f	露伴「ﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱ	로한「저기저기저기저기저기저기저기저기	Rohan: "Come on come on come on	40	text	edited	
 9157f7a6	ﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱ」	저기저기저기저기저기저기저기저기저기」	come on come on come on come on	40	text	edited	
 3ac05bc1	露伴「ライトを照らすだけだって	로한「손전등만 비춘다 해도	Rohan: "Just shine a light, you say?	40	text	imported	
+f4a72a8b	………………	………………	..................	40	text	edited	
 1fc41dd9	僕は健全な少年少女のために	나는 건전한 소년 소녀를 위해	I draw comics for wholesome boys	40	text	imported	
 6326bdb8	漫画を書いてる人間なんだぜ……	만화를 그리는 사람이야…	and girls, you know......	40	text	imported	
 ffcaba2e	社会的に少しは有名なんだ	사회적으로 조금은 유명하고!	I'm even somewhat famous	40	text	imported	
@@ -2082,6 +2093,7 @@ c29c9426	%sのDISC を置いた	%s DISC를 놓았다.	Put down the %s DISC		text
 f1e11cc4	%s は落ちた	%s이(가) 떨어졌다.	%s fell	40	text	imported	
 14d0a141	%s は	%s은(는)	%s	40	text	imported	
 0e572484	地面に落ちて使い物にならなくなった	바닥에 떨어져 쓸 수 없게 됐다.	hit the ground and became useless	40	text	imported	
+0915f6d8	【%s】	【%s】	[%s]	40	text	edited	
 e62dc7c4	値段 %d G	가격 %dG	Price: %d G	40	text	imported	
 ad1e99e4	ナイルの川底に沈んだ。	나일강 바닥에 가라앉았다.	sank to the bottom of the Nile.	40	text	imported	
 c5007e00	呪われていてはずせない！	저주받아서 해제할 수 없다!	It's cursed and can't be removed!	40	text	imported	
@@ -2114,9 +2126,10 @@ a062ae8f	ｽﾀﾝﾄﾞﾊﾟﾜｰが尽きて消滅した	스탠드 파워가
 06a0fea7	フーム…　このアイテムは、	흠… 이 아이템은	Hmmm...  This item	40	text	imported	
 86574c7e	%sのようだ	%s인 것 같군.	seems to be %s	40	text	imported	
 2b3a87ad	しかも、このDISCは基本能力に加えて	게다가 이 DISC는 기본 능력에 더해	What's more, beyond its basic ability	40	text	imported	term: on a neighbouring line
-80d25df4	＋%dのｽﾀﾝﾄﾞﾊﾟﾜｰがついているぞ	＋%d의 스탠드 파워가 붙어 있군.	this DISC has +%d Stand power	40	text	imported	
+80d25df4	＋%dのｽﾀﾝﾄﾞﾊﾟﾜｰがついているぞ	+%d의 스탠드 파워가 붙어 있군.	this DISC has +%d Stand power	40	text	imported	
 0e7c2989	しかし…	하지만…	However...	40	text	imported	
 885b8fbe	なんとなく危険な感じがするな…	왠지 위험한 느낌이 드는데…	something about it feels dangerous...	40	text	imported	
+c404415d	「YES！ I am！」	「YES! I am!」	"YES! I am!"	40	text	edited	
 4e3c11da	持ち物すべてが識別された！	소지품이 전부 식별됐다!	Everything you carry was identified!	40	text	edited	
 ba742a97	ｷﾞｱｯﾁｮのDISCだった！	기아초의 DISC였다!	was Ghiaccio's DISC!	40	text	imported	
 1e180fba	「どういう事だ！	「뭐냐고!	"What do you mean!	40	text	edited	
@@ -2173,7 +2186,8 @@ cda92737	何かわからないので研究できない	무엇인지 몰라 연�
 748395ef	容量が増えた！	용량이 늘어났다!	capacity increased!	40	text	imported	
 4ead78b6	雰囲気がちょっと変わったようだ。	분위기가 조금 달라진 모양이다.	vibe seems a little different.	40	text	edited	
 767b942f	「願い事を ひとつ言え！」	「소원을 하나 말해라!」	"Make one wish!"	40	text	edited	
-17f169dd	　　（君に幸あれ！）	　　（그대에게 행운이 있기를!）	  (May fortune be with you!)	40	text	edited	
+ad45ef80	「Ｈａｉｌ　２　Ｕ ！」	「Hail 2 U!」	"Hail 2 U!"	40	text	edited	
+17f169dd	　　（君に幸あれ！）	　　(그대에게 행운이 있기를!)	  (May fortune be with you!)	40	text	edited	
 ed377edb	「きさま」	「네놈」	"You bastard"	40	text	edited	
 a5e85bc5	「そういう冗談は・・・！」	「그런 농담은…!」	"That kind of joke is...!"	40	text	imported	
 e1f1df37	ザグッ！　ザグッ！　ザグッ！	푹! 푹! 푹!	Shunk!  Shunk!  Shunk!	40	text	imported	
@@ -2391,6 +2405,7 @@ fa7fad61	これだ！　甲冑を外したスタンド	이거다! 갑주를 벗�
 efab9c1e	「シルバー・チャリオッツ」！	「실버 채리엇」!	"Silver Chariot"!	40	text	imported	
 7993c46f	「キング・クリムゾン」！！	「킹 크림슨」!!	"King Crimson"!!	40	text	imported	
 6cdb9b74	我以外の時間は消し飛ぶ！	나 외의 시간은 지워진다!	All time but mine is extinguished!	40	text	edited	
+0d8da3b8	ACT ３ FREEZE　！！	ACT 3 FREEZE!!	ACT 3 FREEZE!!	40	text	edited	
 161ca36b	空間をけずりとる！ 	공간을 뜯어낸다!	I scrape away space itself!	40	text	edited	
 a36d77a2	……するとお～～～～っ！	…그러며어언~!	......And theeeeeen!	40	text	edited	
 428220a7	限界なく明るくなるッ！！	한계 없이 밝아진다!!	It gets brighter without limit!!	40	text	imported	
@@ -2463,7 +2478,7 @@ b60071bf	漆黒の殺意に包まれた！	칠흑의 살의에 휩싸였다!	shr
 a661c9b7	周りの敵は半分の大きさに	주변의 적들이 절반 크기로	The enemies around you shrank	40	text	imported	
 0a26242e	縮んでしまった！	줄어들었다!	to half their size!	40	text	imported	
 480fad02	「ソフト」………	「소프트」…	"Soft"...	40	text	edited	
-46381a8f	　　＆「ウェット」	　　＆「웨트」	    & "Wet"	40	text	edited	
+46381a8f	　　＆「ウェット」	　　&「웨트」	    & "Wet"	40	text	edited	
 b4713a80	床の摩擦を奪った！	바닥의 마찰력을 빼앗았다!	Stole the floor's friction!	40	text	imported	
 6b4e98b6	%s の	%s의	%s's	40	text	imported	
 9711ab55	視力を奪った！	시력을 빼앗았다!	eyesight was stolen!	40	text	imported	
@@ -2520,7 +2535,7 @@ c8b3fa16	　　　　「おんぶして…」	　　　　「업어 줘…」	  
 e4fe2f15	　　「ね？」「誰か助け呼ぶの？」	　　「응?」「누구 도와줄 사람 부르게?」	    "See?" "Gonna call for help?"	40	text	edited	
 3de452a1	「イヒヒ！」　「ねっ！」	「이히히!」 「응?」	"Hee hee!" "Right!"	40	text	imported	
 5b8168a9	　　　「イヒヒヒヒ」	　　　「이히히히히!」	      "Hee hee hee hee."	40	text	imported	
-659450d1	「ポコチンまで干からびさせて	「거시기까지 바싹 말라비틀어져	"The one who'll die dried up right	40	text	edited	
+659450d1	「ポコチンまで干からびさせて	「고추까지 바싹 말라비틀어져	"The one who'll die dried up right	40	text	edited	
 01d9776f	　　死ぬのはおまえだッ！」	　　죽는 건 네놈이다!」	    down to the wiener is you!"	40	text	edited	
 ebcc8ff5	「どこへ行こうとも…	「어디로 가든…	"No matter where you go...	40	text	imported	
 ba701c30	　　疲れるだけだよ」」	　　지치기만 할 뿐이야.」	    you'll only get tired."	40	text	imported	
@@ -2880,7 +2895,7 @@ ca69ebbb	ｻﾃｨﾎﾟﾛｼﾞｧ･ﾋﾞｰﾄﾙの腸の筋を	사티폴�
 ca93ee17	無線機	무전기	Radio	30	text	imported	
 bda17dc0	GD.st刑務所の無線機だ	그린 돌핀 스트리트 교도소의 무전기다.	A radio from Green Dolphin St. Prison	50	text	edited	
 258d8815	ｳｪｻﾞｰと繋がっているようだぞ	웨더와 연결되어 있는 모양이다.	It seems to be connected to Weather	50	text	edited	
-39ac6782	装備＋９９	장비＋99	Equip +99	30	text	imported	
+39ac6782	装備＋９９	장비+99	Equip +99	30	text	imported	
 27a8987d	テスト用のアイテムだ	테스트용 아이템이다.	An item for testing	50	text	imported	
 4a4cbdfa	装備品の修正値が９９になるぞ	장비품의 강화 수치가 99가 된다.	Your equipment's + value becomes 99	50	text	imported	
 198c4567	装備品が強くなった！	장비품이 강해졌다!	Your equipment got stronger!	50	text	imported	
@@ -3208,6 +3223,7 @@ e21de392	ディアボロがやられた時、またはＦ６キーを押した�
 7e755029	■■■攻撃ｽﾀﾝﾄﾞ■■■■■■■■■■■■■■\n	■■■공격 스탠드■■■■■■■■■■■■■■\n	=== Attack Stand ============================\n		text	edited	
 ffe47742	　[攻]%s\n	　[공]%s\n	 [Atk] %s\n		text	edited	
 32a37db4	　[防]%s\n	　[방]%s\n	 [Def] %s\n		text	edited	
+8fd64c53	　[－]%s\n	　[-]%s\n	 [-] %s\n		text	edited	
 3d60af3a	　[能]%s\n	　[능]%s\n	 [Abl] %s\n		text	edited	
 7a0c9b01	■■■防御ｽﾀﾝﾄﾞ■■■■■■■■■■■■■■\n	■■■방어 스탠드■■■■■■■■■■■■■■\n	=== Defense Stand ===========================\n		text	edited	
 9045df01	■■■能力ｽﾀﾝﾄﾞ■■■■■■■■■■■■■■\n	■■■능력 스탠드■■■■■■■■■■■■■■\n	=== Ability Stand ===========================\n		text	edited	
@@ -3823,6 +3839,7 @@ f9d6dece	攻撃:2　防御:1	공격:2　방어:1	Attack:2  Defense:1	40	text	imp
 1ba36d42	[発動]目の前の敵を鈍足状態にするぞ	[발동] 눈앞의 적을 둔화시킨다.	[Invoke] Slows the enemy in front of you	50	text	imported	
 35dc2626	時々相手を遅くさせるぞ	가끔 상대를 느리게 만든다.	Sometimes slows the enemy	50	text	imported	
 aad4b856	鈍	둔	Slow	5	text	imported	
+7b2ed7d3	ACT 3 FREEZE ！	ACT 3 FREEZE!	ACT 3 FREEZE!	30	text	edited	
 cfce811e	ｻﾞ･ﾊﾝﾄﾞのDISC	더 핸드 DISC	The Hand DISC	30	text	imported	
 efdcca13	攻撃:7　防御:1	공격:7　방어:1	Attack:7  Defense:1	40	text	imported	
 f339d323	[発動]遠くの敵やアイテムを引き寄せるぞ	[발동] 멀리 있는 적과 아이템을 끌어당긴다.	[Invoke] Pulls in distant enemies or items	50	text	imported	
@@ -4241,7 +4258,7 @@ a590757a	満腹度の吸い取り攻撃を防ぐぞ	포만도 흡수 공격을 �
 b0c0d3d8	☆呪われ増加	☆저주 증가	☆More Curses	30	text	imported	
 66af8f54	呪われたDISCが出やすいぞ	저주받은 DISC가 잘 나온다.	Cursed DISCs appear more often	50	text	imported	
 4eaf9dfc	☆＋修正減り	☆강화 장비 감소	☆Fewer + Values	30	text	imported	
-781dfefe	＋のついた装備DISCが出にくいぞ	＋가 붙은 장비 DISC가 덜 나온다.	Equip DISCs with a + appear less often	50	text	imported	
+781dfefe	＋のついた装備DISCが出にくいぞ	+가 붙은 장비 DISC가 덜 나온다.	Equip DISCs with a + appear less often	50	text	imported	
 fbf3c816	☆罠発動	☆함정 발동	☆Trap Trigger	30	text	imported	
 50f9852e	罠が作動しやすいぞ	함정이 더 잘 발동한다.	Traps go off more easily	50	text	imported	
 1736ed8d	☆お金減り	☆돈 감소	☆Less Money	30	text	imported	
@@ -4622,6 +4639,7 @@ babae058	[能]なし	[능] 없음	[Abl] None		text	imported
 b8ab92bb	[能]%s	[능] %s	[Abl] %s	50	text	imported	
 f91d2b46	[射]なし	[사] 없음	[Sht] None		text	imported	
 47bc4e76	[射]%s+%d	[사] %s+%d	[Sht] %s+%d	50	text	imported	
+3bb8ad3a	？？？ 	??? 	??? 	15	text	edited	
 3291cf6a	地上	지상	Surface	15	text	imported	
 0f37e8e5	ホテル外 	호텔 밖	Outside Hotel 	15	text	imported	
 f0cc73eb	大迷宮 	대미궁	Labyrinth 	15	text	imported	
@@ -4644,9 +4662,12 @@ df813d79	窓数４			10	never		통신이나 설정에 쓰는 명령
 010bb4f3	窓数５			10	never		통신이나 설정에 쓰는 명령
 52740ad5	窓数６			10	never		통신이나 설정에 쓰는 명령
 c8c91069	窓数７			10	never		통신이나 설정에 쓰는 명령
+e233f400	１： %s	1: %s	1: %s		text	edited	
 ce9a960d	%d回死亡	%d회 사망	Deaths %d		text	imported	
 0bd2bdde	１： ボス日記を作る	1: 보스 일기 만들기	1: Start a boss diary		text	imported	
+e2d50f0f	２： %s	2: %s	2: %s		text	edited	
 737639ee	２： ボス日記を作る	2: 보스 일기 만들기	2: Start a boss diary		text	imported	
+fd6ce23f	３： %s	3: %s	3: %s		text	edited	
 23f7cb4f	３： ボス日記を作る	3: 보스 일기 만들기	3: Start a boss diary		text	imported	
 5924cf6d	データはありません	데이터가 없습니다.	No data		text	imported	
 9631dfec	このデータを消去しますか？	이 데이터를 삭제하시겠습니까?	Delete this data?		text	imported	
@@ -4758,6 +4779,7 @@ c2788c3d	磁力がさらに強くなった！	자력이 더 강해졌다!	Your m
 92100916	磁力が強力すぎて体が重い！	자력이 너무 강해져 몸이 무겁다!	The strong magnetism weighs you down!	40	text	imported	
 08ce0971	しかし、ﾒﾀﾘｶのDISCのおかげで	하지만 메탈리카 DISC 덕분에	But thanks to the Metallica DISC,	40	text	imported	
 2ce5393d	磁力を解除できた。	자력을 해제할 수 있었다.	the magnetism was removed.	40	text	imported	
+9644c668	「LUCKY LAND COMMUNICATIONS」	「LUCKY LAND COMMUNICATIONS」	"LUCKY LAND COMMUNICATIONS"	40	text	edited	
 a632a3d3	　　このラクガキを見て　　うしろを	　　이 낙서를 보고　뒤를	    When you see this graffiti	40	text	imported	
 668daf82	　　ふり向いた時　　おまえらは	　　돌아보는 순간　너희는	    and turn around, you will	40	text	imported	
 ea6a8d0b	　　　　　　　　　　　死ぬ	　　　　　　　　　　　죽는다	                       DIE	40	text	imported	
@@ -5297,7 +5319,7 @@ b6331c12	ﾐｭｰﾐｭｰ好きなボス	뮤뮤를 좋아하는 보스	The Bos
 880db513	鉄獄の住人ボス	철의 감옥 주민 보스	The Boss, Resident of the Iron Prison	40	data	edited	칭호 (Secret Factor)
 7a33e84f	鉄獄の主ボス	철의 감옥 주인 보스	The Boss, Master of the Iron Prison	40	data	edited	칭호 (Secret Factor)
 25b29df1	吉良とおでかけボス	키라와 외출하는 보스	The Boss on an Outing with Kira	40	data	edited	칭호 (Secret Factor)
-ef81b603	KING＆QUEEN	KING＆QUEEN	KING & QUEEN	40	data	edited	칭호 (Secret Factor)
+ef81b603	KING＆QUEEN	KING&QUEEN	KING & QUEEN	40	data	edited	칭호 (Secret Factor)
 5dac5340	サインくらいSPECIAL THANX！	사인 정도야 SPECIAL THANX!	An Autograph? SPECIAL THANX!	40	data	edited	칭호 (Secret Factor)
 9b66d147	おめ～なあ～	너 말이야아~	Heeey, youuu...	40	data	edited	칭호 (Secret Factor)
 9bb41b9c	これならどうだーっ！！	이건 어떠냐―!!	How about THIIIIS!!	40	data	edited	칭호 (Secret Factor)

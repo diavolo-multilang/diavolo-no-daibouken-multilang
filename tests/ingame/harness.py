@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import devenv
 
 DIST = ROOT / 'build' / 'dist'
+SLOW = 40                       # 초. PC가 바쁘면 끈 게임이 완전히 끝나기까지 15초 넘게 걸린다. 그 전에는 폴더를 지울 수 없다
 SHOTS = ROOT / 'build' / 'shots'
 SOURCES = devenv.GAMES
 LANGS = ['ja', *sorted(p.name.split('.')[0] for p in (ROOT / 'translations').glob('*.header.txt'))]      # 로더가 언어를 늘어놓는 차례
@@ -208,18 +209,22 @@ class Game:
 
     def close(self):
         if self.pi:
-            k32.TerminateProcess(self.pi.process, 0); k32.WaitForSingleObject(self.pi.process, 3000)
+            k32.TerminateProcess(self.pi.process, 0); k32.WaitForSingleObject(self.pi.process, SLOW * 1000)
             k32.CloseHandle(self.pi.thread); k32.CloseHandle(self.pi.process); self.pi = None
 
-    def quit(self, timeout=8):
+    def quit(self, timeout=SLOW):
         """창을 닫아 정상으로 끝낸다. 강제로 끄면 게임이 00.dat를 빈 채로 남겨 다음에 키가 먹지 않는다"""
         u32.PostMessageW(self.window(), 0x10, 0, 0)
         return self.ended(timeout)
 
-    def ended(self, timeout=8):
+    def ended(self, timeout=SLOW):
         """게임이 끝나기를 기다려 종료 코드를 돌려준다. 끝나지 않으면 강제로 끄고 None"""
-        done = k32.WaitForSingleObject(self.pi.process, int(timeout * 1000)) == 0
-        code = self.exit_code(); self.close()
+        done = k32.WaitForSingleObject(self.pi.process, int(timeout * 1000)) == 0; code = self.exit_code()
+        if not done:
+            n = self.frames(); time.sleep(0.3); print(f'     {timeout}초가 지나도 끝나지 않았다. 창 {[w[1] for w in self.windows()]}, 상태 {self.state()}, 장면 {n}→{self.frames()}')
+        elif code:
+            print(f'     종료 코드 {code:#x}')
+        self.close()
         return code if done else None
 
     def remove(self):

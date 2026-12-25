@@ -10,11 +10,13 @@ import screen
 import tsv
 
 FORMAT = re.compile(r'%[-+ #.*0-9hlLqjzt]*.?', re.S)      # 로더의 textfile.c와 같은 규칙
-KANA = re.compile('[\u3041-\u3096\u30a1-\u30fa\uff66-\uff9d]')
 PARTICLE = re.compile('은\\(는\\)|이\\(가\\)|을\\(를\\)|과\\(와\\)|와\\(과\\)|아\\(야\\)|\\(으\\)로|\\(이\\)')      # 로더의 compose.c가 앞말에 맞춰 줄이는 표시
 NAME_BYTES, NUMBER_BYTES = 29, 4      # %s와 %d에 들어갈 수 있는 긴 값의 어림. 아이템 이름 칸은 30바이트다
 OTHER_NAMES = {'%s: 적 이름': 19, '%s: 색 이름': 13}      # 줄의 note에 이렇게 적혀 있으면 이 길이로 본다
-NOT_ENGLISH = re.compile('[^ -\\[\\]-~\n％★☆♪※→←○]')      # 영어에 쓰는 글자는 ASCII(¥로 보이는 역슬래시만 빼고)와 게임의 기호 몇 개다
+ODD = {        # 그 언어에 쓰지 않는 글자. 퍼센트 기호만은 어느 언어에서나 전각이다. 반각은 게임이 서식으로 읽는다
+    'ko': re.compile('[\u3041-\u3096\u30a1-\u30fa\uff66-\uff9d\u4e00-\u9fff々〆\uff01-\uff04\uff06-\uff5e]'),      # 가나, 한자, 전각 숫자·영문·부호
+    'en': re.compile('[^ -\\[\\]-~\n％★☆♪※→←○]'),      # ASCII(¥로 보이는 역슬래시만 빼고)와 게임의 기호 몇 개를 뺀 모든 글자
+}
 NAME, MESSAGE = screen.Place('이름', 3, 285), screen.Place('메시지', 3, 312)      # screen.tsv에 없는 글의 자리. 칸이 20이나 30바이트면 이름이다
 FRAME = {'사망 목록': '%s死亡'}          # 이 자리의 글은 이 문장에 끼워져 나온다
 EXEMPT = {'ko': '용어:', 'en': 'term:'}   # note에 이렇게 시작하는 이유를 적으면 용어표와 달라도 된다
@@ -43,8 +45,8 @@ def _row(r, lang, places, frames):
         size = len(codes.encode(text)) + 1
     except codes.Unencodable as e:
         return [('character', str(e))], []
-    if lang == 'en' and (odd := NOT_ENGLISH.search(text)):
-        return [('character', f'영어에 쓰지 않는 글자 {odd[0]!r}: {text}')], []
+    if odd := ODD[lang].search(text):
+        return [('character', f'{lang}에 쓰지 않는 글자 {odd[0]!r}: {text}')], []
     errors, warnings = [], []
     if r.limit and size > r.limit:
         errors.append(('too-long', f'{size}바이트가 필요한데 칸은 {r.limit}바이트다: {text}'))
@@ -65,8 +67,6 @@ def _row(r, lang, places, frames):
         full = frames[lang, name].replace('%s', text) if (lang, name) in frames else text
         if (width := max(screen.width(font, line) for line in _drawn(full).split('\n'))) > room:
             errors.append(('too-wide', f'화면에서 {width}픽셀인데 자리({name})는 {room}픽셀이다: {full}'))
-    if KANA.search(text) and text != r.ja:
-        warnings.append(('kana', f'가나가 남아 있다: {text}'))
     return errors, warnings
 
 

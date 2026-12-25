@@ -135,7 +135,7 @@ The download cannot be built while there is even one error. Notices are for you 
 | `too-long` | error | More bytes than `limit` allows. |
 | `too-wide` | error | Wider than the space on the screen. |
 | `format` | error | `%s`, `%d` and so on differ from the original. |
-| `character` | error | A letter that the game cannot draw. |
+| `character` | error | A letter that the game cannot draw, or that English does not use. |
 | `same-name` | error | Two things the game tells apart by name have the same name. |
 | `may-overflow` | notice | With a long name in it, the name will be shortened. |
 | `term` | notice | Differs from the glossary. |

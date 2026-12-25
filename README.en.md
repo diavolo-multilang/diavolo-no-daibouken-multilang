@@ -6,7 +6,7 @@ This project adds a language selection to **ディアボロの大冒険 0.16** (
 
 It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` are never changed, and they are not in this repository or in the download.
 
-5,294 of the 5,296 lines are in English; the other two are shown in Japanese. The text was made with AI, directly from the Japanese. Names and terms follow the English version of JoJo's Bizarre Adventure: All-Star Battle R, but Stands keep their original names (`Killer Queen`, not a changed name). No person has checked every line yet, so please tell us when something reads wrong.
+5,315 of the 5,317 lines are in English; the other two are shown in Japanese. The text was made with AI, directly from the Japanese. Names and terms follow the English version of JoJo's Bizarre Adventure: All-Star Battle R, but Stands keep their original names (`Killer Queen`, not a changed name). No person has checked every line yet, so please tell us when something reads wrong.
 
 ## How to use
 
