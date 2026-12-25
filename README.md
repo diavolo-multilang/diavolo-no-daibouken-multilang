@@ -18,7 +18,12 @@
 
 기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 저장 파일 옮기기, 한글로 이름 짓기, 지우기는 [설명서](docs/README-player.txt)에 있습니다.
 
-던전 이름이나 타이틀 로고처럼 그림으로 된 글자도 함께 바뀝니다. 효과음(`ゴゴゴ` 등)은 『올스타 배틀 R』의 공식 한국어판처럼 원래 그림 그대로 둡니다.
+던전 이름이나 타이틀 로고처럼 그림으로 된 글자도 함께 바뀝니다.
+
+한국어에서는 두 가지를 더 고를 수 있습니다. 설정 화면의 「언어」 아래와 F9 창에 있습니다.
+
+- **글꼴**: 본고딕, 나눔스퀘어, G마켓 산스
+- **효과음 글자**: 한국어로 새로 그린 것(`촤악!`, `콰지직!`)이나 원래의 일본어(`ズバッ`, `ドグシャァ`). 처음부터 영어로 된 효과음은 그대로입니다.
 
 ## 의견 보내기
 
@@ -30,13 +35,13 @@
 
 `winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, F9 언어 창과 이름 입력창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
 
-자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md), [4단계](docs/superpowers/specs/2026-12-25-stage4-english-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
+자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md), [4단계](docs/superpowers/specs/2026-12-25-stage4-english-design.md), [5단계](docs/superpowers/specs/2026-12-25-stage5-pictures-design.md), [6단계](docs/superpowers/specs/2026-12-25-stage6-options-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
 
 ## 폴더
 
 | 폴더 | 내용 |
 |---|---|
-| `translations/` | `strings.tsv` 번역 표(일본어·한국어·영어), `glossary.tsv` 용어표, `codes.tsv` 한글 코드표, `screen.tsv` 문장이 화면에 나오는 자리와 폭, `pictures.tsv`와 `pictures/` 그림 속의 글자, `ko.header.txt`·`en.header.txt` 번역 버전과 언어별 설정 |
+| `translations/` | `strings.tsv` 번역 표(일본어·한국어·영어), `glossary.tsv` 용어표, `codes.tsv` 한글 코드표, `screen.tsv` 문장이 화면에 나오는 자리와 폭, `pictures.tsv`와 `pictures/` 그림 속의 글자와 효과음, `ko.header.txt`·`en.header.txt` 번역 버전과 언어별 설정 |
 | `loader/` | DLL 소스 (C) |
 | `tools/` | 빌드, 번역 검사, 묶음 만들기 (Python) |
 | `tests/` | 단위 시험, 도구 시험, 게임을 실제로 켜는 시험 |
@@ -63,7 +68,7 @@ python tools/package.py            배포 묶음        → build/diavolo-multil
 ## 라이선스
 
 - 이 저장소에서 만든 코드: [Unlicense](LICENSE). 저작권자를 두지 않습니다. 누구나 조건 없이 쓰고, 고치고, 배포할 수 있습니다.
-- 글꼴 `assets/hangul.otf`: 본고딕(Noto Sans CJK KR)의 일부, SIL Open Font License 1.1 (`assets/OFL.txt`)
-- 그림 속의 글자(`translations/pictures/`)는 Gmarket Sans, 나눔스퀘어, Bebas Neue로 그렸습니다. 모두 SIL Open Font License 1.1이고, 글꼴 파일은 저장소에 없습니다.
+- 글꼴(`assets/`): 본고딕(Noto Sans CJK KR)의 일부인 `hangul.otf`, 나눔스퀘어 Bold, G마켓 산스 Medium. 모두 SIL Open Font License 1.1 (`assets/OFL.txt`)
+- 그림 속의 글자(`translations/pictures/`)는 G마켓 산스, 나눔스퀘어, Bebas Neue로 그렸습니다. 모두 SIL Open Font License 1.1입니다. 효과음은 글꼴을 쓰지 않고 프로그램으로 그렸습니다.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
 - 게임과 일본어 원문의 권리는 원작자에게 있습니다.

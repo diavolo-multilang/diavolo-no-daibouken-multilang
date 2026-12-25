@@ -16,7 +16,7 @@ It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` a
 
 It does not work with a `diavo.exe` that was already patched. Moving save files, naming items and removing the translation are explained in the [player guide](docs/README-player-en.txt).
 
-Dungeon names, the title logo and other words drawn into the pictures change too. Sound effects such as `ゴゴゴ` stay as they are, as in the official Korean release of All Star Battle R.
+Dungeon names, the title logo and other words drawn into the pictures change too. In English, sound effects such as `ゴゴゴ` keep their original drawing. In Korean you can choose between the Japanese drawings and Korean ones, and between three fonts.
 
 ## Feedback
 
@@ -49,7 +49,7 @@ Building and testing are described in [README.md](README.md#만들기와-시험)
 ## License
 
 - Code made in this repository: [Unlicense](LICENSE). Anyone may use, change and share it without conditions.
-- `assets/hangul.otf`: part of Noto Sans CJK KR, SIL Open Font License 1.1 (`assets/OFL.txt`)
-- The words drawn into the pictures (`translations/pictures/`) use Gmarket Sans, NanumSquare and Bebas Neue, all under the SIL Open Font License 1.1. The font files are not in this repository.
+- The fonts in `assets/`: `hangul.otf` (part of Noto Sans CJK KR), NanumSquare Bold and Gmarket Sans Medium, all under the SIL Open Font License 1.1 (`assets/OFL.txt`)
+- The words drawn into the pictures (`translations/pictures/`) use Gmarket Sans, NanumSquare and Bebas Neue, all under the SIL Open Font License 1.1. The Korean sound effects are drawn by a program without a font.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
 - The game and its Japanese text belong to their authors.

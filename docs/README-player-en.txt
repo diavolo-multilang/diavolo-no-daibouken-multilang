@@ -57,7 +57,8 @@ log.txt does not contain folder paths or your user name.
 
 
 == Good to know
-- Sound effects (ゴゴゴ and so on) are pictures and stay in Japanese. Dungeon names and the title logo change.
+- Dungeon names, the title logo and the lines on the result screen are pictures, and they change too.
+  Sound effects (ゴゴゴ and so on) stay in Japanese. Only Korean has its own drawings of them, and a choice of fonts.
 - When you press F6 or are defeated, the game writes your equipment to disc.txt. In English, Notepad can read it.
 - Puzzle files (.btq) for B.T.'s Puzzles go in the 問題 folder.
   On an English Windows, the original game alone keeps them in a folder named –â‘è. Move them to 問題 if you need them.
@@ -68,5 +69,6 @@ log.txt does not contain folder paths or your user name.
 
 
 == Included
-- Font for Korean: part of Noto Sans CJK KR. SIL Open Font License 1.1 (LICENSE-font.txt)
+- Fonts for Korean: part of Noto Sans CJK KR, NanumSquare Bold, Gmarket Sans Medium.
+  All under the SIL Open Font License 1.1 (LICENSE-font.txt)
 - MinHook: BSD 2-Clause License (LICENSE-MinHook.txt)

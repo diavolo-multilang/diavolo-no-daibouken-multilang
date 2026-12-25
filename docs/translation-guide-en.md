@@ -147,8 +147,10 @@ To see a change in the game right away, edit `diavo_lang\en.txt` with Notepad an
 
 Dungeon names, the floor number, the title logo, the lines on the result screen and the shouts in battle are pictures, not text. They are in a separate table, `translations/pictures.tsv`.
 
-- One row is one area of a picture. `/` marks a line break. If `en` is empty, the translation of the same Japanese text in `strings.tsv` is used. That is how dungeon names work.
+- One row is one area of a picture. `/` marks a line break.
+- `kind` is `text` for words, `effect` for sound effects, and `voice` for the shouts and laughs in speech balloons.
+- If `en` is empty, a `text` row uses the translation of the same Japanese text in `strings.tsv` (that is how dungeon names work), and an `effect` row keeps the original drawing.
 - The shapes of the letters are the PNG files in `translations/pictures/en/`. When the words change, the picture has to be drawn again; the check reports `picture` until then.
 - To draw one again, run `python tools/lettering.py name-iron-prison` with its `id`. This needs Pillow and three fonts: Gmarket Sans, NanumSquare and Bebas Neue.
 - If you cannot draw it, just send the words. A `picture` error is fine; we will draw the picture.
-- Sound effects (`ゴゴゴ`, `ドドド`) are not translated. They are drawn like a background, and the official Korean release of All Star Battle R keeps them too.
+- Sound effects (`ゴゴゴ`, `ドドド`) keep the original drawing in English, so their `en` column is empty. `tools/effects.py` can only draw Hangul. If you would like English ones, please open an issue first.
