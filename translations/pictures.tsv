@@ -34,14 +34,93 @@ panel-scream	text	1200x1200	360,0	340x340	575b5076	map	オレのそばに/近寄
 panel-growth	text	1200x1200	720,0	340x340	9f3999c1	map	人の成長は/未熟な過去に/打ち勝つことだ…	사람의 성장은/미숙한 과거를/이겨내는 것이다…	To grow is/to overcome/one's/immature/past…	결과 화면. 5부의 대사. ASBR에는 없다
 panel-retreat	text	1200x1200	360,720	340x340	10b43161	map	ここは「退く」のだ…/これは敗北ではないッ！	지금은 「물러서는」 거다…/이건 패배가 아니다!	Here, I must "fall back"…/This is not a defeat!	결과 화면. 5부의 대사, 번역은 ASBR
 scrawl	text	1200x1200	360,550	250x145	d70acb06	empty	テメェー/オフクロモ/コロシデヤルゥ	네놈/어머니도/죽여버리겠어어	I'll kill/your mom,/too!	번역은 ASBR
-shout-arrivederci	text	1280x2800	960,400 960,440	40x40	eb88e0c4	map	アリーヴェ/デルチ	아리베/데르치	Arrive/derci	스티키 핑거즈
-shout-muda	text	1280x2800	960,520 960,680 960,1480	40x40	a6317faf	map	無駄ァ	무다아	Mudaa	
-shout-shibah	text	1280x2800	960,560 960,760 960,2640	40x40	2ad70e88	map	しばッ	슈밧	Ha!	
-shout-ubasha	text	1280x2800	960,1080	40x40	bab4c5ee	map	うばしゃ/ああ	우바샤/아아	Uba/shaaa	
-shout-gloria	text	1280x2800	960,1640	40x40	22a33f97	map	グロリアの/ぶんだッ	글로리아의/몫이다!	This is/for/Gloria!	
-shout-ushaa	text	1280x2800	960,2280	40x40	85e53257	map	ウシャア/ァアーッ	샤아아/아아앗	Ushaa/aaah	
-shout-ora-1	text	1280x2800	960,2560	40x40	987dd42f	map	オラオラ/オラオラ/オラオラ	오라오라/오라오라/오라오라	Ora/ora/ora/ora	
-shout-ora-2	text	1280x2800	960,2600	40x40	6bb3d86b	map	オラオラ/アラオラ/オラオラ	오라오라/아라오라/오라오라	Ora/ora/ora/ora	앞의 것과 번갈아 나온다
-shout-muda-small	text	1000x40	960,0	40x40	238293d3	map	無駄ァ	무다아	Mudaa	
+shout-arrivederci	voice	1280x2800	960,400 960,440	40x40	eb88e0c4	map	アリーヴェ/デルチ	아리베/데르치	Arrive/derci	스티키 핑거즈
+shout-muda	voice	1280x2800	960,520 960,680 960,1480	40x40	a6317faf	map	無駄ァ	무다아	Mudaa	
+shout-shibah	voice	1280x2800	960,560 960,760 960,2640	40x40	2ad70e88	map	しばッ	슈밧	Ha!	
+shout-ubasha	voice	1280x2800	960,1080	40x40	bab4c5ee	map	うばしゃ/ああ	우바샤/아아	Uba/shaaa	
+shout-gloria	voice	1280x2800	960,1640	40x40	22a33f97	map	グロリアの/ぶんだッ	글로리아의/몫이다!	This is/for/Gloria!	
+shout-ushaa	voice	1280x2800	960,2280	40x40	85e53257	map	ウシャア/ァアーッ	샤아아/아아앗	Ushaa/aaah	
+shout-ora-1	voice	1280x2800	960,2560	40x40	987dd42f	map	オラオラ/オラオラ/オラオラ	오라오라/오라오라/오라오라	Ora/ora/ora/ora	
+shout-ora-2	voice	1280x2800	960,2600	40x40	6bb3d86b	map	オラオラ/アラオラ/オラオラ	오라오라/아라오라/오라오라	Ora/ora/ora/ora	앞의 것과 번갈아 나온다
+shout-muda-small	voice	1000x40	960,0	40x40	238293d3	map	無駄ァ	무다아	Mudaa	
 balloon-rest	text	1600x1400	160,360	40x40	627c7464	map	休	휴	Zz	쉬고 있을 때 머리 위의 작은 말풍선
-balloon-giggle	text	1600x1400	600,360	40x40	303e764a	map	しししっ	시시싯	Heh/heh/heh	하베스트가 물건을 훔칠 때. 시게치의 웃음, 번역은 ASBR
+balloon-giggle	voice	1600x1400	600,360	40x40	303e764a	map	しししっ	시시싯	Heh/heh/heh	하베스트가 물건을 훔칠 때. 시게치의 웃음, 번역은 ASBR
+fx-dogushaa	effect	1280x2800	960,120 960,2120	40x40	defcee59	empty	ドグシャァ	콰지직!		공격 효과음. 세로 줄에 있는 것은 모두 같은 자리에 겹쳐 나온다
+fx-dogushaa-dark	effect	1280x2800	960,120	40x40	985ff907	empty	ドグシャァ	콰지직!		공격 효과음. 테두리의 빨강만 다르다
+fx-zuba	effect	1280x2800	960,160 960,600 960,880 960,960 960,1120 960,1920 960,1960 960,2680	40x40	c2b3c74f	empty	ズバッ	촤악!		공격 효과음. 정식판의 スパッ
+fx-ora	effect	1280x2800	960,200 960,1040 960,1600	40x40	be817e4a	empty	オラァッ	오라아!		공격 효과음. ASBR의 말
+fx-gaon	effect	1280x2800	960,240 960,1280	40x40	71a0a0f9	empty	ガオン	가옹!		공격 효과음. 더 핸드가 공간을 깎는 소리
+fx-rariho	effect	1280x2800	960,280	40x40	5e4fb914	empty	ラリホー	랄리호~		공격 효과음. 데스 서틴
+fx-dora	effect	1280x2800	960,320	40x40	dca968ff	empty	ドラァッ	도라아!		공격 효과음. ASBR의 말
+fx-biri-yellow	effect	1280x2800	960,360	40x40	47ad9ff6	empty	ビリッ	파직!		공격 효과음. 전기
+fx-biri-blue	effect	1280x2800	960,360	40x40	cf4693db	empty	ビリッ	파직!		공격 효과음. 전기
+fx-biri-pink	effect	1280x2800	960,720	40x40	5c892e29	empty	ビリッ	파직!		공격 효과음. 전기
+fx-biri-green	effect	1280x2800	960,720	40x40	ec7ac003	empty	ビリッ	파직!		공격 효과음. 전기
+fx-gobbaon	effect	1280x2800	960,480	40x40	694b912d	empty	ゴッバオンッ	화르륵!		공격 효과음. 불꽃
+fx-doga	effect	1280x2800	960,640 960,1240 960,1320 960,1400 960,1440 960,1560 960,1680 960,1720 960,1880	40x40	df9f939f	empty	ドガァ	퍼어억!		공격 효과음. 정식판의 말
+fx-goba	effect	1280x2800	960,840 960,1520 960,1840	40x40	e7a82a94	empty	ゴバッ	푸확!		공격 효과음
+fx-bagyao	effect	1280x2800	960,920	40x40	2eb47dfc	empty	バギャオ	빠가악!		공격 효과음
+fx-bishii	effect	1280x2800	960,1200	40x40	6d3cf7e6	empty	ビシィィッ	처억!		공격 효과음. 가리키는 소리
+fx-bicha	effect	1280x2800	960,1360	40x40	5743a86e	empty	ビチャ	철벅!		공격 효과음. 정식판의 말
+fx-gaboo	effect	1280x2800	960,2000	40x40	fafd4698	empty	ガボオッ	콰악!		공격 효과음
+fx-butsuri	effect	1280x2800	960,2040	40x40	418f3e44	empty	ブツリ	푸슉!		공격 효과음
+fx-jakiin	effect	1280x2800	960,2160	40x40	38e1096d	empty	ジャキィン	차키잉!		공격 효과음
+fx-bishi	effect	1280x2800	960,2200	40x40	5326d487	empty	ビシ	쩌적!		공격 효과음
+fx-sukaa	effect	1280x2800	960,2240	40x40	fd19dc18	empty	スカァッ	샤악!		공격 효과음
+fx-bunyaa	effect	1280x2800	960,2320	40x40	829ce11a	empty	ブニャアァ	부냐아아!		공격 효과음. 고양이
+fx-bashaa	effect	1280x2800	960,2360	40x40	2121352d	empty	バシャアァッ	촤아아!		공격 효과음. 물
+fx-dojaan	effect	1280x2800	960,2400	40x40	0404347d	empty	どジャアァ～ン	짜자아안~		공격 효과음. D4C
+fx-guba	effect	1280x2800	960,2440	40x40	4741e084	empty	グバッ	쩌억!		공격 효과음
+fx-bashu	effect	1280x2800	960,2480	40x40	633a43a6	empty	バシュッ	슈팟!		공격 효과음
+fx-gyaba	effect	1280x2800	960,2520	40x40	7098bbc5	empty	ギャバ	캬밧!		쓰이는 곳을 찾지 못했다
+fx-bogoo	effect	1280x2800	1000,80	40x40	4498097a	empty	ボゴォ	쿠궁!		벽이 부서질 때
+fx-bujuru	effect	1280x2800	1120,1360	40x40	c87d902d	empty	ブヂュ/ブヂュル	질퍽/질퍼덕		
+fx-bujuru-enemy	effect	1280x40	1080,0	40x40	dff9302e	empty	ブヂュ/ブヂュル	질퍽/질퍼덕		적의 그림에 있는 것
+fx-kachi	effect	1280x2800	1160,600	40x40	ec8d8777	empty	カチッ	딸깍		스위치를 누르는 소리
+fx-kachi-enemy	effect	1280x40	960,0	40x40	09023f46	empty	カチッ	딸깍		적의 그림에 있는 것
+fx-dozu-1	effect	1600x1400	600,80	40x40	51bdd800	empty	ドズッ	푸욱!		정식판의 ドスッ
+fx-dozu-2	effect	1600x1400	840,80	40x40	f4888b3f	empty	ドズ	푸욱		정식판의 ドスッ
+fx-gabaa	effect	1600x1400	1000,120	40x40	235738d4	empty	ガバァッ	와락!		쓰이는 곳을 찾지 못했다
+fx-goon-1	effect	1600x1400	680,200	40x40	923d15e4	empty	ゴオン	부아앙!		검은 글자와 흰 글자가 번갈아 나온다
+fx-goon-2	effect	1600x1400	720,200	40x40	ce395918	empty	ゴオン	부아앙!		검은 글자와 흰 글자가 번갈아 나온다
+fx-gan-1	effect	1600x1400	1160,240	40x40	c2c07ad1	empty	ガン	콰앙!		검은 글자와 흰 글자가 번갈아 나온다
+fx-gan-2	effect	1600x1400	1200,240	40x40	90aa96bd	empty	ガン	콰앙!		검은 글자와 흰 글자가 번갈아 나온다
+fx-gu	effect	1600x1400	240,360	40x40	0a7fe8f7	empty	グッ	꽈악!		정식판의 말
+fx-pun	effect	1600x1400	80,360	40x40	b79c8127	empty	プン	위잉!		
+fx-suu-1	effect	1600x1400	360,320	40x40	36ed9147	empty	スースー	새근새근		잠든 숨소리. 세 장이 한 점씩 올라간다
+fx-suu-2	effect	1600x1400	400,320	40x40	faff4a12	empty	スースー	새근새근		잠든 숨소리. 세 장이 한 점씩 올라간다
+fx-suu-3	effect	1600x1400	440,320	40x40	8b091728	empty	スースー	새근새근		잠든 숨소리. 세 장이 한 점씩 올라간다
+fx-guu-1	effect	1600x1400	480,320	40x40	0e25cb49	empty	グーグー	쿨쿨		코 고는 소리. 세 장이 한 점씩 올라간다
+fx-guu-2	effect	1600x1400	520,320	40x40	8515eca7	empty	グーグー	쿨쿨		코 고는 소리. 세 장이 한 점씩 올라간다
+fx-guu-3	effect	1600x1400	560,320	40x40	96c4f330	empty	グーグー	쿨쿨		코 고는 소리. 세 장이 한 점씩 올라간다
+fx-zaku	effect	680x680	600,0	40x40	6356fb17	empty	ザクッ	푹		에코즈의 글자. strings.tsv의 『푹』과 같은 말
+fx-mera	effect	680x680	640,0	40x40	79ce3e0a	empty	メラメラ	활활		에코즈의 글자. strings.tsv의 『활활』과 같은 말
+fx-boyoon	effect	680x680	0,240 400,280	40x40	1ac5a564	empty	ボョヨオン	디요용~		에코즈의 글자
+fx-dojuu	effect	680x680	40,280	40x40	bdd2963a	empty	ドジュウ	치이익		에코즈의 글자
+fx-bakaa	effect	680x680	160,280	40x40	65acf78d	empty	バカァッ	쩌억!		갈라지거나 열릴 때
+fx-dohyuu	effect	680x680	160,400	40x40	29015cd2	empty	ドヒュウ	휘오오		에코즈의 글자
+fx-doggon	effect	680x680	160,440	40x40	2653e3fd	empty	ドッグォン	콰광!		에코즈의 글자
+fx-throw-dojuu-1	effect	1600x1360	320,280 360,280 400,280 440,280 480,280 520,280 560,280 600,280 760,280 800,280	40x40	89f8147c	empty	ドジュウ	치이익		날아가는 글자
+fx-throw-dojuu-2	effect	1600x1360	640,280	40x40	3fdf5653	empty	ドジュウ	치이익		날아가는 글자 (멀어지며 작아진다)
+fx-throw-dojuu-3	effect	1600x1360	680,280	40x40	e6289bd2	empty	ドジュウ	치이익		날아가는 글자 (멀어지며 작아진다)
+fx-throw-dojuu-4	effect	1600x1360	720,280	40x40	727c3393	empty	ドジュウ	치이익		날아가는 글자 (멀어지며 작아진다)
+fx-throw-doggon-1	effect	1600x1360	320,320 360,320 400,320 440,320 480,320 520,320 560,320 600,320 760,320 800,320	40x40	6c399871	empty	ドッグォン	콰광!		날아가는 글자
+fx-throw-doggon-2	effect	1600x1360	640,320	40x40	f6a7e0c6	empty	ドッグォン	콰광!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-doggon-3	effect	1600x1360	680,320	40x40	df952c4e	empty	ドッグォン	콰광!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-doggon-4	effect	1600x1360	720,320	40x40	d35b7713	empty	ドッグォン	콰광!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-baguo-1	effect	1600x1360	320,360 360,360 400,360 440,360 480,360 520,360 560,360 600,360 760,360 800,360	40x40	a8f459f3	empty	バグォ	바쾅!		날아가는 글자
+fx-throw-baguo-2	effect	1600x1360	640,360	40x40	9f0b4f35	empty	バグォ	바쾅!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-baguo-3	effect	1600x1360	680,360	40x40	9468a480	empty	バグォ	바쾅!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-baguo-4	effect	1600x1360	720,360	40x40	7fc375c8	empty	バグォ	바쾅!		날아가는 글자 (멀어지며 작아진다)
+fx-throw-bishi	effect	1600x1360	320,640 360,640 400,640 440,640 480,640 520,640 560,640 600,640	40x40	0db34928	empty	ビシ！	착!		날아가는 글자
+fx-throw-dohyuu	effect	1600x1360	320,800 360,800 400,800 440,800 480,800 520,800 560,800 600,800	40x40	4cb9122b	empty	ドヒュゥウ	휘오오		날아가는 글자
+fx-go-1	effect	800x1200	400,1040	80x80	52758ca6	2,2,2	ゴ	고		긴장된 장면에 여럿이 나온다. 정식판의 ゴゴゴゴ
+fx-go-2	effect	800x1200	480,1040	80x80	820dcf8c	2,2,2	ゴ	고		긴장된 장면에 여럿이 나온다. 정식판의 ゴゴゴゴ
+fx-go-3	effect	800x1200	400,1120	80x80	052b5a6a	2,2,2	ゴ	고		긴장된 장면에 여럿이 나온다. 정식판의 ゴゴゴゴ
+fx-do-1	effect	800x1200	560,1040	80x80	739f33a5	2,2,2	ド	도		긴장된 장면에 여럿이 나온다. 정식판의 ドドドド
+fx-do-2	effect	800x1200	560,1120	80x80	7f6cf3cf	2,2,2	ド	도		긴장된 장면에 여럿이 나온다. 정식판의 ドドドド
+fx-do-3	effect	800x1200	640,1040	80x80	44dc2e34	2,2,2	ド	도		긴장된 장면에 여럿이 나온다. 정식판의 ドドドド
+fx-doon	effect	1200x1200	0,710	255x112	075d2331	empty	ドーン	두우웅―!		정식판의 말
+fx-don	effect	1200x1200	150,850	130x150	f28db1e9	empty	ドン	두웅!		정식판의 말
+fx-doshuu	effect	1200x1200	0,1000	80x80	8279b0d6	empty	ドシュウッ	푸슈욱!		정식판의 プシュウウ
+fx-guruu	effect	1200x1200	0,1120	40x40	64e10198	empty	グルル	으르르…		짐승이 으르렁거리는 말풍선

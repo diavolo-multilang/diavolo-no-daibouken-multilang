@@ -18,6 +18,15 @@ def painted(im, colours, box):
     return {(x, y) for y in range(y0, y1) for x in range(x0, x1) if p[x, y] in colours}
 
 
+def written(im, colours):
+    """말풍선 안의 글자. 색이 같은 테두리는 바깥(투명한 곳이나 네모의 가장자리)에 닿아 있으므로 거기서 이어지는 점은 뺀다"""
+    p, w, h = im.load(), im.width, im.height; dots = painted(im, colours, (0, 0, w, h)); beside = lambda x, y: [(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    line = {(x, y) for x, y in dots if any(not (0 <= a < w and 0 <= b < h) or p[a, b] == (0, 0, 0) for a, b in beside(x, y))}; todo = list(line)
+    while todo:
+        new = {q for q in beside(*todo.pop()) if q in dots} - line; line |= new; todo += new
+    return dots - line
+
+
 def outlined(im, boxes, ink, line, width=2):
     """ink 색 글자와, 그 둘레 width 점 안의 line 색 테두리"""
     p, holes = im.load(), set().union(*(painted(im, ink, b) for b in boxes))
@@ -150,9 +159,10 @@ RECIPES = {
     'panel-scream': Recipe(lambda im: outlined(im, [(270, 70, 305, 192), (250, 80, 282, 212), (243, 155, 262, 310)], {INK}, {PALE}), lambda im, h: patches(im, h, (205, 0, 330, 340), 50)),
     'panel-growth': Recipe(lambda im: enclosed(im, [(160, 112, 267, 306)], WHITE), growth),
     'panel-retreat': Recipe(lambda im: outlined(im, [(142, 17, 340, 36), (76, 186, 334, 211)], {(9, 9, 9)}, {WHITE}), lambda im, h: patches(im, h, (60, 0, 340, 340), 60)),
-    **{f'shout-{n}': shout for n in ('arrivederci', 'muda', 'shibah', 'ubasha', 'gloria', 'ushaa', 'ora-1', 'ora-2')},
+    **{f'shout-{n}': shout for n in ('arrivederci', 'muda', 'shibah', 'ubasha', 'gloria', 'ushaa')},
+    **{f'shout-ora-{n}': Recipe(lambda im: written(im, {INK}), nearest) for n in (1, 2)},                # 이 둘은 말풍선에 테두리가 있다
     'shout-muda-small': Recipe(lambda im: enclosed(im, [ALL], WHITE) - painted(im, {WHITE}, ALL), nearest),
-    'balloon-rest': Recipe(lambda im: painted(im, {(1, 0, 1)}, (0, 0, 40, 12)), nearest), 'balloon-giggle': balloon,
+    'balloon-rest': Recipe(lambda im: written(im, {(1, 0, 1)}), nearest), 'balloon-giggle': balloon,
 }
 
 

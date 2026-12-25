@@ -1003,8 +1003,8 @@ e50ba00f	ｲｷﾞｰが飛んできた！	이기가 날아왔다!	Iggy came fly
 3814ced9	空気弾が体にまとわりついた。	공기탄이 몸에 들러붙었다.	Air bullets clung to your body.	40	text	edited	
 40c5073d	体が動かない！	몸이 움직이지 않는다!	You can't move!	40	text	imported	
 748e3387	これで安心して熟睡できる…	이제 안심하고 푹 잘 수 있겠군…	Now I can sleep soundly in peace...	40	text	imported	
-01a9748c	「ドッグォン」の文字が貼りついた！	「도꽝」이라는 글자가 붙었다!	The word "KABOOM" stuck to you!	40	text	imported	
-81a15c1d	「ドジュウ」の文字が貼りついた！	「지이익」이라는 글자가 붙었다!	The word "SIZZLE" stuck to you!	40	text	imported	
+01a9748c	「ドッグォン」の文字が貼りついた！	「콰광」이라는 글자가 붙었다!	The word "KABOOM" stuck to you!	40	text	edited	
+81a15c1d	「ドジュウ」の文字が貼りついた！	「치이익」이라는 글자가 붙었다!	The word "SIZZLE" stuck to you!	40	text	edited	
 5cc47d39	%sになった！	%s이(가) 됐다!	turned into %s!	40	text	imported	
 c5c21e83	しかし何も起こらなかった。	하지만 아무 일도 일어나지 않았다.	But nothing happened.	40	text	imported	
 fec9393c	バシィィン	파시이잇!	Smaaaack	40	text	imported	
@@ -1324,8 +1324,8 @@ e7017c72	キッカケを与えてやるよォ――ッ	계기를 만들어 주�
 56846c2a	ﾌﾞﾗﾌｫｰﾄﾞに髪の毛で掴まれた！	브루포드의 머리카락에 붙잡혔다!	Bruford grabbed you with his hair!	40	text	imported	
 de1a858a	髪の毛から血を吸い取られている！	머리카락으로 피를 빨리고 있다!	His hair is sucking your blood!	40	text	imported	
 cae8b87a	満腹度が急激に下がった！	포만도가 급격히 줄었다!	Your fullness dropped sharply!	40	text	imported	
-2abf42f9	「ドガ！」「バキ！」「ボ！」「ビシ！」	「쾅!」「빠각!」「퍽!」「착!」	"Pow!" "Crack!" "Boom!" "Smack!"	40	text	edited	
-6f974803	　　「ボ！」「ドヒュン！」「バキ！」	　　「퍽!」「퍼엉!」「빠각!」	    "Boom!" "Whoosh!" "Crack!"	40	text	edited	
+2abf42f9	「ドガ！」「バキ！」「ボ！」「ビシ！」	「퍼억!」「빠각!」「퍽!」「착!」	"Pow!" "Crack!" "Boom!" "Smack!"	40	text	edited	
+6f974803	　　「ボ！」「ドヒュン！」「バキ！」	　　「퍽!」「휘융!」「빠각!」	    "Boom!" "Whoosh!" "Crack!"	40	text	edited	
 1aee17b7	頭がおかしくなってしまった！	정신이 이상해져 버렸다!	You've gone out of your mind!	40	text	imported	
 4b47fe00	「ムウン！	「무우웅!	"Hrmph!	40	text	imported	
 ce941776	　レッド・バインド」！！	　레드 바인드」!!	  Red Bind"!!	40	text	imported	
@@ -1661,8 +1661,8 @@ a005e293	よし、お礼に…	좋아, 보답으로…	All right, as thanks...	4
 c7893df8	なになに、組織のボスだった頃の	뭐라고? 조직의 보스였을 때	What's that? You want me to draw you	40	text	imported	
 34d9bba7	絶頂だった自分を描いて欲しい？	절정에 달한 자신을 그려 달라고?	at your peak as the gang's boss?	40	text	edited	
 0ade9a91	ちょっと待っててくれよ。	잠깐 기다려 봐.	Wait just a moment.	40	text	imported	
-4513fd4b	ズババッ！	촤르륵!	Zubaba!	40	text	imported	
-9857590f	ジャキィン！　シュバッ！	착! 슈왓!	Shakiin!  Shubaa!	40	text	imported	
+4513fd4b	ズババッ！	촤좌악!	Zubaba!	40	text	edited	
+9857590f	ジャキィン！　シュバッ！	차키잉! 슈왓!	Shakiin!  Shubaa!	40	text	edited	
 37fd288d	できたぜ。	완성했네.	Done.	40	text	imported	
 a268ac38	タイトル？タイトルは	제목? 제목은	The title? The title is...	40	text	imported	
 4d04d6cb	別に決めてないな…	딱히 정하지 않았는데…	I haven't really decided on one...	40	text	imported	
@@ -3136,7 +3136,7 @@ c6429f78	ﾛｰﾘﾝｸﾞｽﾄｰﾝｽﾞの罠	롤링 스톤즈의 함정	R
 b07b7625	ﾎﾜｲﾄｱﾙﾊﾞﾑの罠	화이트 앨범의 함정	White Album Trap	30	text	imported	
 5f1b9e10	体が凍って動けなくなるぞ	몸이 얼어 움직일 수 없게 된다.	Your body freezes and you can't move	50	text	imported	
 87e08425	ｴｺｰｽﾞACT2の罠	에코즈 ACT 2의 함정	Echoes Act 2 Trap	30	text	edited	
-6ec6f972	ボヨヨンとどこかに飛ばされるぞ	띠요옹 하고 어딘가로 튕겨 나간다.	BOING! Sends you flying somewhere	50	text	edited	
+6ec6f972	ボヨヨンとどこかに飛ばされるぞ	디요용 하고 어딘가로 튕겨 나간다.	BOING! Sends you flying somewhere	50	text	edited	
 f4ca0627	ｸﾗﾌﾄﾜｰｸの罠	크라프트 워크의 함정	Kraft Work Trap	30	text	edited	
 dc95c3ac	その場所にしばらく固定されるぞ	잠시 그 자리에 고정된다.	Fixes you in place for a while	50	text	imported	
 eb8b09fe	ﾜﾑｳの影	와무우의 그림자	Wamuu's Shadow	30	text	imported	
@@ -3145,7 +3145,7 @@ bc45639e	DIOの罠	DIO의 함정	DIO's Trap	30	text	imported
 c7ece28c	ロードローラーで押しつぶされるぞ	로드롤러에 깔린다.	You get crushed by a steamroller	50	text	imported	
 57b683fc	ｽｶｲ･ﾊｲの罠	스카이 하이의 함정	Sky High Trap	30	text	imported	
 7eca52e1	まぶたがストーンと落ちてくるぞ	눈꺼풀이 뚝 떨어진다.	Your eyelids suddenly drop shut	50	text	imported	
-3866b2e3	ピッツァがドジュウと焦げてしまうぞ	피자가 지글지글 타 버린다.	SIZZLE! Your pizza gets burnt	50	text	imported	
+3866b2e3	ピッツァがドジュウと焦げてしまうぞ	피자가 치이익 하고 타 버린다.	SIZZLE! Your pizza gets burnt	50	text	edited	
 b006837b	ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰの罠	헤븐즈 도어의 함정	Heaven's Door Trap	30	text	imported	
 f23b3e90	いろいろなことが起こるぞ	여러 가지 일이 발생한다.	All sorts of things happen	50	text	imported	
 6f327e8d	ﾄｰｷﾝｸﾞ･ﾍｯﾄﾞの罠	토킹 헤드의 함정	Talking Head Trap	30	text	imported	
@@ -3156,7 +3156,7 @@ f23b3e90	いろいろなことが起こるぞ	여러 가지 일이 발생한다.
 fa8600bc	踏むごとに磁力が強くなるぞ	밟을 때마다 자력이 강해진다.	Your magnetism grows with each step on it	50	text	imported	
 bd9f23f7	ラクガキの罠	낙서 함정	Graffiti Trap	30	text	imported	
 f01ac137	クリームが出現するぞ	크림이 나타난다.	Cream appears	50	text	imported	
-5565a4a3	ドヒュウと後ろにすっ飛ぶぞ	뒤로 홱 튕겨 나간다.	FWOOSH! You go flying backward	50	text	imported	
+5565a4a3	ドヒュウと後ろにすっ飛ぶぞ	휘오오 하고 뒤로 튕겨 나간다.	FWOOSH! You go flying backward	50	text	edited	
 638ba6df	ｴﾝﾌﾟﾚｽの罠	엠프리스의 함정	Empress Trap	30	text	imported	
 90ace56a	大声で叫んでフロアの敵を起こすぞ	큰 소리를 질러 층의 적을 깨운다.	Its shouting wakes the floor's enemies	50	text	imported	
 92819a31	ﾊｲｳｪｲ･ｽﾀｰの罠	하이웨이 스타의 함정	Highway Star Trap	30	text	imported	
@@ -3207,7 +3207,7 @@ bec3b71e	カタツムリになるぞ	달팽이가 된다.	Turns you into a snail
 24cf6ea5	ﾏﾝ･ｲﾝ･ｻﾞ･ﾐﾗｰの鏡	맨 인 더 미러의 거울	Man in the Mirror's Mirror	30	text	imported	
 6b8fe714	引きずり込んで自分と位置を替えるぞ	끌어들여 자신과 위치를 바꾼다.	Drags one in to swap places with you	50	text	edited	
 1f8ab25c	養分を吸い取るぞ	양분을 빨아들인다.	Sucks out nutrients	50	text	imported	
-469041a2	ドッグォンと吹き飛ばすぞ	도꽝 하고 날려 버린다.	KABOOM! Blows you away	50	text	edited	
+469041a2	ドッグォンと吹き飛ばすぞ	콰광 하고 날려 버린다.	KABOOM! Blows you away	50	text	edited	
 381494f0	ラバーズの罠	러버즈의 함정	Lovers Trap	30	text	imported	
 cbaffb8d	ラバーズが現れるぞ	러버즈가 나타난다.	Lovers appear	50	text	imported	
 bbdba852	法皇の結界の罠	법황의 결계 함정	Hierophant Barrier Trap	30	text	imported	
@@ -3366,7 +3366,7 @@ d2e712f2	・水に入るとダメージを受けるぞ。	・물에 들어가면
 0f5770df	・付かず離れず距離をとってくるぞ。	・일정 거리를 유지한다.	- Keeps a steady distance from you.	50	text	imported	
 b9558e13	・ガラスの破片をバラ撒くこともあるぞ。	・유리 파편을 흩뿌릴 때도 있다.	- May also scatter shards of glass.	50	text	imported	
 6ddf5fbc	億泰	오쿠야스	Okuyasu	20	text	imported	
-1d6f96d4	・ガオンと近くに引き寄せてくるぞ。	・공간을 지우며 가까이 끌어당긴다.	- GAOON! Pulls you right up close.	50	text	imported	
+1d6f96d4	・ガオンと近くに引き寄せてくるぞ。	・가옹 하고 가까이 끌어당긴다.	- GAOON! Pulls you right up close.	50	text	edited	
 10c4b331	ｴｱﾛｽﾐｽ	에어로스미스	Aerosmith	20	text	edited	
 93bebe95	・どこからでも位置を察して飛んでくるぞ。	・어디서든 위치를 알아채고 날아온다.	- Senses you from anywhere and flies in.	50	text	imported	
 b71ab42c	ｺﾋﾟｰ人形	복제 인형	Copy Doll	20	text	imported	
@@ -3552,7 +3552,7 @@ eca870f7	ﾁｮｺﾗｰﾀの上半身	초콜라타의 상반신	Cioccolata's T
 81323661	ｸﾘｰﾑ	크림	Cream	20	text	edited	
 5be22411	・盲目状態で直線的に進むぞ。	・실명 상태로 직진한다.	- Advances blindly in a straight line.	50	text	imported	
 3dd40480	・壁を飲み込みながら進むぞ。	・벽을 삼키며 전진한다.	- Swallows walls as it advances.	50	text	imported	
-c95daae3	・遠くにいてもガオンと近くに来るぞ。	・멀리 있어도 공간을 지우며 가까이 온다.	- GAOON! Comes close even from afar.	50	text	imported	
+c95daae3	・遠くにいてもガオンと近くに来るぞ。	・멀리 있어도 가옹 하고 가까이 온다.	- GAOON! Comes close even from afar.	50	text	edited	
 c298d9d0	・時々ｳﾞｧﾆﾗｱｲｽが顔を出して位置を確認するぞ。	・가끔 바닐라 아이스가 얼굴을 내밀어 확인한다.	- Vanilla Ice peeks out to check around.	50	text	edited	
 16b539e2	ｼﾞｮｾﾌ	죠셉	Joseph	20	text	edited	
 9818e11f	・スタンドで縛り付けて動けなくさせるぞ。	・스탠드로 묶어 움직이지 못하게 한다.	- Binds you with his Stand.	50	text	imported	
@@ -3843,7 +3843,7 @@ aad4b856	鈍	둔	Slow	5	text	imported
 cfce811e	ｻﾞ･ﾊﾝﾄﾞのDISC	더 핸드 DISC	The Hand DISC	30	text	imported	
 efdcca13	攻撃:7　防御:1	공격:7　방어:1	Attack:7  Defense:1	40	text	imported	
 f339d323	[発動]遠くの敵やアイテムを引き寄せるぞ	[발동] 멀리 있는 적과 아이템을 끌어당긴다.	[Invoke] Pulls in distant enemies or items	50	text	imported	
-a7e98f1c	壁や罠をガオンと消せるぞ	벽과 함정을 지워 버린다.	GAOON! Erases walls and traps	50	text	imported	
+a7e98f1c	壁や罠をガオンと消せるぞ	벽과 함정을 가옹 하고 지울 수 있다.	GAOON! Erases walls and traps	50	text	edited	
 c08a5699	手	손	Hand	5	text	imported	
 60638cc7	空間を削り取る！	공간을 뜯어낸다!	Scrape Away Space!	30	text	edited	
 e63b4b98	ﾁﾘﾍﾟｯﾊﾟｰのDISC	레드 핫 칠리 페퍼 DISC	Chili Pepper DISC	30	text	imported	
@@ -4354,9 +4354,9 @@ cb3b1883	[遠距離ｽﾀﾝﾄﾞ]　攻撃力:0（ﾀﾞﾒｰｼﾞ無）	[�
 5154f963	[発動]足元に氷の罠を仕掛けるぞ	[발동] 발밑에 얼음 함정을 설치한다.	[Invoke] Sets an ice trap underfoot	50	text	imported	
 3d6f4d11	ホルス神の罠	호루스 신의 함정	Horus's Trap	30	text	edited	
 8dc4055a	ｴｺｰｽﾞACT2のDISC	에코즈 ACT 2 DISC	Echoes Act 2 DISC	30	text	edited	
-703e23f3	敵をドヒュウと吹き飛ばせるぞ	적을 휙 날려 버린다.	FWOOSH! Blows enemies away	50	text	imported	
-ca44f0ff	[発動]足元にドッグォンの文字を仕掛けるぞ	[발동] 발밑에 「도꽝」 글자를 설치한다.	[Invoke] Sets "KABOOM" underfoot	50	text	edited	
-5d2fda10	ドッグォンの文字	「도꽝」 글자	The Word "KABOOM"	30	text	edited	
+703e23f3	敵をドヒュウと吹き飛ばせるぞ	적을 휘오오 하고 날려 버릴 수 있다.	FWOOSH! Blows enemies away	50	text	edited	
+ca44f0ff	[発動]足元にドッグォンの文字を仕掛けるぞ	[발동] 발밑에 「콰광」 글자를 설치한다.	[Invoke] Sets "KABOOM" underfoot	50	text	edited	
+5d2fda10	ドッグォンの文字	「콰광」 글자	The Word "KABOOM"	30	text	edited	
 57cef118	ｴｺｰｽﾞACT1のDISC	에코즈 ACT 1 DISC	Echoes Act 1 DISC	30	text	edited	
 e4e709f2	音を貼り付けて敵を混乱させるぞ	소리를 붙여 적을 혼란에 빠뜨린다.	Sticks sounds on enemies to confuse them	50	text	imported	
 0693e6f6	[発動]足元に音の罠を仕掛けるぞ	[발동] 발밑에 소리의 함정을 설치한다.	[Invoke] Sets a sound trap underfoot	50	text	edited	
@@ -4706,7 +4706,7 @@ be997384	『メラメラ』と書いてあるぞ。	『활활』이라고 쓰여
 e6948fff	ここにはｴｺｰｽﾞの音が仕掛けてあるぞ。	여기에 에코즈의 소리가 설치되어 있다.	An Echoes sound is set here.	40	text	imported	
 f1af9aca	鏡が置いてあるぞ。	거울이 놓여 있다.	There's a mirror here.	40	text	imported	
 a1b3367d	足跡がついてあるぞ。	발자국이 남아 있다.	There are footprints here.	40	text	imported	
-bae0ef02	『ドッグォン』と書いてあるぞ。	『도꽝』이라고 쓰여 있다.	"KABOOM!" is written here.	40	text	edited	
+bae0ef02	『ドッグォン』と書いてあるぞ。	『콰광』이라고 쓰여 있다.	"KABOOM!" is written here.	40	text	edited	
 23efb53d	ここにはﾗﾊﾞｰｽﾞを潜ませてあるぞ。	여기에 러버즈가 숨어 있다.	Lovers are hidden here.	40	text	imported	
 4e997bfe	法皇の結界が仕掛けてあるぞ。	법황의 결계가 설치되어 있다.	A Hierophant Barrier is set here.	40	text	imported	
 e2701069	ホルス神の罠が仕掛けてあるぞ。	호루스 신의 함정이 설치되어 있다.	A Horus trap is set here.	40	text	edited	
@@ -4746,7 +4746,7 @@ c97e4891	しかし、装備中のDISCのおかげで	하지만 장착 중인 DIS
 7ca8537f	体が凍ってしまった！	몸이 얼어붙었다!	Your body froze!	40	text	imported	
 40f48bda	氷漬けを解除できた。	얼어붙은 상태를 풀었다.	you broke free of the ice.	40	text	imported	
 756a3aa5	しかし、冷たいのに強くなっていて	하지만 추위에 강해져 있어서	But with your resistance to cold,	40	text	imported	
-4796c905	地面に「ボョヨオン」と書かれていた！	바닥에 「띠요옹」이라고 쓰여 있었다!	"BOING!" was written on the ground!	40	text	edited	
+4796c905	地面に「ボョヨオン」と書かれていた！	바닥에 「디요용」이라고 쓰여 있었다!	"BOING!" was written on the ground!	40	text	edited	
 9f18adbd	壊された！	부서졌다!	was destroyed!	40	text	imported	
 d356e059	…と思ったが、ｽﾊﾟｲｽｶﾞｰﾙで	…인 줄 알았지만 스파이스 걸로	...or so it seemed, but Spice Girl	40	text	imported	
 98d134f5	柔らかくして防いだ！	부드럽게 만들어 막았다!	softened it and kept it safe!	40	text	imported	
@@ -4754,7 +4754,7 @@ d356e059	…と思ったが、ｽﾊﾟｲｽｶﾞｰﾙで	…인 줄 알았�
 23e0d6fa	しかし、ｽﾀｰﾌﾟﾗﾁﾅのｶﾞｰﾄﾞのおかげで	하지만 스타 플래티나의 가드 덕분에	But thanks to Star Platinum's guard,	40	text	imported	
 95394fc5	ダメージを抑えられた！	피해를 줄일 수 있었다!	the damage was reduced!	40	text	imported	
 4ccef39a	しかし、ﾛｯｽﾞを操って回避した	하지만 로드를 조종해 피했다.	But you steered the Rods away.	40	text	imported	
-c82921fd	地面に「ドジュｩウ」と書かれていた！	바닥에 「지글지글」이라고 쓰여 있었다!	"SIZZLE!" was written on the ground!	40	text	imported	
+c82921fd	地面に「ドジュｩウ」と書かれていた！	바닥에 「치이익」이라고 쓰여 있었다!	"SIZZLE!" was written on the ground!	40	text	edited	
 d9ca87fa	食べ物がすべて焦げてしまった！	음식이 전부 타 버렸다!	All your food got burnt!	40	text	imported	
 b8964013	見えなくて平気だった	보이지 않아 괜찮았다.	You couldn't see, so you were fine.	40	text	imported	
 df978292	「今すぐ装備DISCを全てはずす！」	「당장 장비 DISC를 전부 해제한다!」	"Remove all equip DISCs right now!"	40	text	edited	
@@ -4783,7 +4783,7 @@ c2788c3d	磁力がさらに強くなった！	자력이 더 강해졌다!	Your m
 a632a3d3	　　このラクガキを見て　　うしろを	　　이 낙서를 보고　뒤를	    When you see this graffiti	40	text	imported	
 668daf82	　　ふり向いた時　　おまえらは	　　돌아보는 순간　너희는	    and turn around, you will	40	text	imported	
 ea6a8d0b	　　　　　　　　　　　死ぬ	　　　　　　　　　　　죽는다	                       DIE	40	text	imported	
-f15c4589	地面に「ドヒュｩウ」と書かれていた！	바닥에 「휙」이라고 쓰여 있었다!	"FWOOSH!" was written on the ground!	40	text	imported	
+f15c4589	地面に「ドヒュｩウ」と書かれていた！	바닥에 「휘오오」라고 쓰여 있었다!	"FWOOSH!" was written on the ground!	40	text	edited	
 fa1c04c6	「チュミミ～～～ン！」	「츄미미――잉~!」	"Chumimiiiiin!"	40	text	edited	
 dcc6d982	養分を吸い取られて、	양분을 빨려서	Your nutrients were sucked out, and	40	text	imported	
 b385b948	お腹がとても減ってしまった！	배가 몹시 고파졌다!	now you're very hungry!	40	text	imported	

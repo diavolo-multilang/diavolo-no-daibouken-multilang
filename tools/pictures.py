@@ -21,7 +21,8 @@ CLEAR = (0, 0, 0)                      # 게임은 이 색을 그리지 않는�
 
 class Region(NamedTuple):
     id: str
-    kind: str                          # text(글) 또는 effect(효과음). 효과음은 플레이어가 원래 그림으로 둘 수 있고, 옮기지 않은 언어에서도 원래 그림이 나온다
+    kind: str                          # text(글), effect(효과음), voice(말풍선의 외침과 웃음). 효과음은 플레이어가 원래 그림으로 둘 수 있고, 옮기지 않은 언어에서도 원래 그림이 나온다.
+                                       # 외침은 효과음을 옮긴 언어에서는 효과음을 따라가고, 아니면 글처럼 늘 나온다
     sheet: tuple                       # 큰 그림의 크기. 게임은 그림에 이름을 붙여 두지 않으므로 크기와 내용으로 알아본다
     at: list                           # 네모의 왼쪽 위. 내용이 같은 네모가 여럿이면 모두
     size: tuple
@@ -102,7 +103,7 @@ def steps(r, lang, folder=FOLDER):
 def encode(regions, lang, folder=FOLDER):
     """<언어>.pic. 모양은 docs/superpowers/specs의 5단계 설계 5장과 6단계 설계 6장에 있다"""
     regions = [r for r in regions if r.texts[lang]]
-    out = [b'DPIC', struct.pack('<HH', 1, len(regions))]
+    out = [b'DPIC', struct.pack('<HH', 1, len(regions))]; optional = {'effect', 'voice'} if any(r.kind == 'effect' for r in regions) else set()
     for r in regions:
         colours, runs, i = [], [], 0                           # runs: [종류, 점 수, 색 번호나 가져올 자리]
         for step, same in groupby(steps(r, lang, folder)):
@@ -121,7 +122,7 @@ def encode(regions, lang, folder=FOLDER):
                 runs += [[1 if step else 0, min(0x3FFF, n - k), colours.index(step) if step else None] for k in range(0, n, 0x3FFF)]
                 i += n
         body = b''.join(struct.pack('<H', kind << 14 | n) + (b'' if kind == 0 else bytes([what]) if kind == 1 else struct.pack('<HH', *what)) for kind, n, what in runs)
-        out += [struct.pack('<4H4B', *r.sheet, *r.size, len(r.at), len(r.sums), len(colours), r.kind == 'effect'), *(struct.pack('<HH', *p) for p in r.at),
+        out += [struct.pack('<4H4B', *r.sheet, *r.size, len(r.at), len(r.sums), len(colours), r.kind in optional), *(struct.pack('<HH', *p) for p in r.at),
                 *(struct.pack('<I', s) for s in r.sums), *(bytes((*c, 0)) for c in colours), struct.pack('<I', len(body)), body]
     return b''.join(out)
 
@@ -148,15 +149,16 @@ def problems(regions, folder=FOLDER):
     out, squares = [], []
     for r in regions:
         w, h = r.size
-        if r.kind not in ('text', 'effect'):
-            out.append(f'{r.id}: kind는 text나 effect다 ({r.kind})'); continue
+        if r.kind not in ('text', 'effect', 'voice'):
+            out.append(f'{r.id}: kind는 text, effect, voice 중 하나다 ({r.kind})'); continue
         if not re.fullmatch(r'empty|map|\d+,\d+,\d+', r.base):
             out.append(f'{r.id}: base는 empty, map이나 색이다 ({r.base})'); continue
         for x, y in r.at:
             if x + w > r.sheet[0] or y + h > r.sheet[1]:
                 out.append(f'{r.id}: {x, y}이 그림 밖으로 나간다')
-            out += [f'{r.id}: {name}과 겹친다' for name, sheet, a, b, c, d in squares if sheet == r.sheet and a < x + w and x < a + c and b < y + h and y < b + d]
-            squares.append((r.id, r.sheet, x, y, w, h))
+            out += [f'{r.id}: {name}과 겹친다' for name, sheet, a, b, c, d, sums in squares if sheet == r.sheet and a < x + w and x < a + c and b < y + h and y < b + d
+                    and ((a, b, c, d) != (x, y, w, h) or sums & set(r.sums))]                                # 크기가 같은 다른 그림의 같은 자리는 내용으로 가려진다
+            squares.append((r.id, r.sheet, x, y, w, h, set(r.sums)))
         if r.base == 'map' and not (folder / 'base' / f'{r.id}.png').exists():
             out.append(f'{r.id}: 바탕 그림이 없다')
         else:
@@ -166,7 +168,7 @@ def problems(regions, folder=FOLDER):
         for lang in tsv.LANGS:
             path = folder / lang / f'{r.id}.png'
             if not r.texts[lang]:
-                if r.kind == 'text':
+                if r.kind != 'effect':
                     out.append(f'{r.id}: {lang} 글이 없다')
                 elif path.exists():
                     out.append(f'{r.id}: {lang} 그림이 있는데 표에는 글이 없다')

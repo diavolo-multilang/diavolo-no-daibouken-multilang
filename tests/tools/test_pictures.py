@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 from common import row
+import erase
 import pictures
 
 HEAD = 'id\tkind\tsheet\tat\tsize\tsum\tbase\tja\tko\ten\tnote\n'
@@ -102,6 +103,20 @@ class Table(Folder):
         self.layer('ko', 'twin', '큰', {}, (5, 2)); self.layer('en', 'twin', 'BIG', {})
         self.assertEqual(self.problems(), ['sign: (55, 20)이 그림 밖으로 나간다', 'twin: sign과 겹친다', 'twin: ko 그림의 크기가 (5, 2)인데 네모는 (6, 2)다'])
 
+    def test_voices_follow_the_sound_effects_where_those_are_translated(self):
+        """말풍선의 외침. 효과음을 옮기지 않은 언어에서는 글처럼 늘 나온다"""
+        self.write('sign\tvoice\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'fx-boom\teffect\t60x40\t0,0\t6x2\t1\tempty\tドーン\t쿵\t\t\n')
+        self.layer('ko', 'fx-boom', '쿵', {(0, 0): RED}); self.assertEqual(self.problems(), [])
+        self.assertEqual([[effect for *_, effect in read_pic(pictures.encode(self.regions(), lang, self.dir))] for lang in ('ko', 'en')], [[1, 1], [0]])
+        self.write('sign\tvoice\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t\tBIG\t\n'); self.assertEqual(self.problems(), ['sign: ko 글이 없다'])
+
+    def test_two_pictures_of_one_size_may_differ_at_the_same_place(self):
+        """크기가 같은 두 그림이 같은 자리에 다른 글자를 담고 있으면 내용으로 가려진다"""
+        twin = 'twin\ttext\t60x40\t10,20\t6x2\t{}\tempty\t大\t큰\tBIG\t\n'
+        self.layer('ko', 'twin', '큰', {}); self.layer('en', 'twin', 'BIG', {})
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', twin.format('1')); self.assertEqual(self.problems(), [])
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', twin.format('1 0000beef')); self.assertEqual(self.problems(), ['twin: sign과 겹친다'])
+
     def test_erased_dots_come_from_dots_that_stay(self):
         self.base('sign', {(3, 0): (6, 1)}); self.assertEqual(self.problems(), ['sign: 바탕 (3, 0)이 네모 밖에서 가져온다'])
         self.base('sign', {(3, 0): (4, 0), (4, 0): (0, 0)}); self.assertEqual(self.problems(), ['sign: 바탕 (3, 0)이 지워지는 점에서 가져온다'])
@@ -137,7 +152,7 @@ class Effects(Folder):
 
     def test_unknown_words_in_the_table(self):
         self.write('sign\tsound\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'fx-boom\teffect\t60x40\t0,0\t6x2\t1\tclear\tドーン\t쿵\t\t\n')
-        self.assertEqual(self.problems(), ["sign: kind는 text나 effect다 (sound)", "fx-boom: base는 empty, map이나 색이다 (clear)"])
+        self.assertEqual(self.problems(), ["sign: kind는 text, effect, voice 중 하나다 (sound)", "fx-boom: base는 empty, map이나 색이다 (clear)"])
 
 
 class Pic(Folder):
@@ -171,6 +186,19 @@ class Pic(Folder):
 
 
 
+class Erase(unittest.TestCase):
+    """원래 글자를 지울 점"""
+
+    def test_the_line_around_a_balloon_stays(self):
+        """말풍선의 테두리는 글자와 색이 같다"""
+        rows = ['..#####.', '.#ooooo#', '#oo#ooo#', '#ooo##o#', '.#ooooo#', '..#o###.', '...#....']
+        im = Image.new('RGB', (8, 7)); ink = (1, 0, 1)
+        for y, row in enumerate(rows):
+            for x, dot in enumerate(row):
+                im.putpixel((x, y), {'.': (0, 0, 0), '#': ink, 'o': (255, 255, 255)}[dot])
+        self.assertEqual(erase.written(im, {ink}), {(3, 2), (4, 3), (5, 3)})
+
+
 class Shipped(unittest.TestCase):
     """저장소의 표와 그림"""
 
@@ -179,7 +207,7 @@ class Shipped(unittest.TestCase):
 
     def test_every_square_is_drawn(self):
         self.assertEqual(pictures.problems(self.regions), [])
-        self.assertGreater(len([r for r in self.regions if r.kind == 'text']), 40)
+        self.assertGreater(len([r for r in self.regions if r.kind != 'effect']), 40); self.assertEqual({r.kind for r in self.regions if r.id.startswith('shout-')}, {'voice'})
 
     def test_sound_effects_have_a_korean_version_and_no_english_one(self):
         effects = [r for r in self.regions if r.kind == 'effect']
@@ -189,15 +217,19 @@ class Shipped(unittest.TestCase):
         """던전 이름을 여기에만 따로 적어 두면 표를 고칠 때 어긋난다"""
         words = {r.ja: r for r in pictures.tsv.load()}
         head, *lines = [line.split('\t') for line in pictures.TABLE.read_text(encoding='utf-8').splitlines()]
-        self.assertEqual([c[0] for c in lines if c[head.index('ja')] in words and (c[head.index('ko')] or c[head.index('en')])], [])
+        col = {name: i for i, name in enumerate(head)}; twice = [c for c in lines if c[col['ja']] in words]
+        self.assertEqual([c[0] for c in twice if c[col['kind']] == 'text' and (c[col['ko']] or c[col['en']])], [])
+        self.assertEqual([c[0] for c in twice if c[col['kind']] == 'effect' and c[col['ko']] != words[c[col['ja']]].ko], [])
 
     def test_letters_do_not_touch_the_edge_of_the_square(self):
-        """가장자리에 닿으면 잘린 글자로 보인다"""
+        """가장자리에 닿으면 잘린 글자로 보인다. 효과음은 글자를 두른 테두리만 닿을 수 있다"""
         for r in self.regions:
             for lang in (lang for lang in pictures.tsv.LANGS if r.texts[lang]):
-                w, h = r.size; at = list(pictures.layer(r, lang))
-                self.assertTrue(at, (r.id, lang))
-                self.assertEqual([q for q in at if q[0] in (0, w - 1) or q[1] in (0, h - 1)][:3], [], (r.id, lang))
+                w, h = r.size; at = pictures.layer(r, lang); self.assertTrue(at, (r.id, lang)); rim = set()
+                if r.kind == 'effect' and len(set(at.values())) > 1:
+                    rim = {at[q] for x, y in at for q in [(x, y)] if any(0 <= x + a < w and 0 <= y + b < h and (x + a, y + b) not in at for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0)))}
+                    self.assertEqual(len(rim), 1, (r.id, '테두리가 끊겼다', rim))
+                self.assertEqual([q for q in at if (q[0] in (0, w - 1) or q[1] in (0, h - 1)) and at[q] not in rim][:3], [], (r.id, lang))
 
 
 if __name__ == '__main__':

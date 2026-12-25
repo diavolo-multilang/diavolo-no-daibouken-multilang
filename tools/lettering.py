@@ -1,7 +1,7 @@
 """그림에 들어갈 글자를 그린다.
     python tools/lettering.py [id…]            표의 글로 translations/pictures/<언어>/<id>.png를 다시 그린다
     python tools/lettering.py --show <그림 폴더>  게임에서 꺼낸 그림에 얹어 build/lettering/에 보여 준다
-글꼴은 모두 OFL이고 저장소에 없다. 설치되어 있어야 한다: Gmarket Sans(TTF), 나눔스퀘어 Bold, Bebas Neue.
+글꼴은 모두 OFL이다. 설치되어 있어야 한다: Gmarket Sans(TTF), 나눔스퀘어 Bold, Bebas Neue. 효과음은 글꼴 없이 tools/effects.py가 그린다.
 따로 배치를 정하지 않은 언어는 BOXES의 네모 안에 줄마다 가운데로, 들어가는 가장 큰 크기로 쓴다."""
 import argparse
 import math
@@ -90,6 +90,14 @@ class Canvas:
             self.letter(ch, centre[0] + radius * math.sin(a), centre[1] - radius * math.cos(a), size, font, angle=-math.degrees(a), tall=tall, ink=False)
         return self
 
+    def shapes(self, shapes):
+        """점들로 정한 모양들. tools/brush.py의 획"""
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(self.big)
+        for shape in shapes:
+            d.polygon([(x * Z, y * Z) for x, y in shape], fill=255)
+        return self
+
     def mask(self, level=128):
         from PIL import Image
         return self.big.resize(self.size, Image.BOX).point(lambda v: 255 if v >= level else 0)
@@ -156,7 +164,7 @@ PIXELS = {'A': '.##. #..# #..# #### #..# #..# #..#', 'B': '###. #..# #..# ###. #
           '샤': '..#...#. ..#...#. ..#...## ..#...#. .#.#..#. .#.#..## #...#.#. #...#.#. ......#.', '앗': '.###..#. #...#.#. #...#.## .###..#. ......#. ...#.... ...#.... ..#.#... .#...#..',
           '시': '..#....# ..#....# ..#....# ..#....# .#.#...# .#.#...# #...#..# #...#..# .......#', '싯': '..#....# ..#....# .#.#...# #...#..# ........ ...#.... ...#.... ..#.#... .#...#..',
           '휴': '...##... .######. ..####.. .#....#. ..####.. ######## ..#..#.. ..#..#.. ..#..#..'}
-TINY = {'오': '..###.. .#...#. .#...#. ..###.. ...#... ...#... #######', '라': '####.#. ...#.#. ...#.#. ####.## #....#. #....#. ####.#.', '아': '.##..#. #..#.#. #..#.#. #..#.## #..#.#. #..#.#. .##..#.'}
+TINY = {'오': '..###.. .#...#. .#...#. ..###.. ...#... ...#... #######', '라': '####.#. ...#.#. ####.## #....#. ####.#. .....#.', '아': '.##..#. #..#.#. #..#.#. #..#.## #..#.#. #..#.#. .##..#.'}
 
 
 def pixels(size, rows, zoom=1, gap=1, letters=PIXELS):
@@ -309,7 +317,7 @@ SHOUTS = {
            'balloon-rest': ([('휴', 33, 2)], 1), 'balloon-giggle': ([('시', 12, 7), ('시', 20, 13), ('싯', 29, 18)], 1)},
     'en': {'shout-arrivederci': ([('ARRIVE', 20, 12), ('DERCI', 20, 21)], 1), 'shout-muda': ([('MUDAA', 20, 16)], 1), 'shout-shibah': ([('HA!', 20, 13)], 2), 'shout-ubasha': ([('UBA', 18, 11), ('SHAAA', 21, 20)], 1),
            'shout-gloria': ([('THIS IS', 20, 8), ('FOR', 20, 17), ('GLORIA!', 20, 26)], 1), 'shout-ushaa': ([('USHAA', 20, 12), ('AAAH', 20, 21)], 1),
-           'shout-ora-1': ([('ORA', 26, 3 + 8 * i) for i in range(4)], 1), 'shout-ora-2': ([('ORA', 26, 3 + 8 * i) for i in range(4)], 1),
+           'shout-ora-1': ([('ORA', 26, 2 + 8 * i) for i in range(4)], 1), 'shout-ora-2': ([('ORA', 26, 2 + 8 * i) for i in range(4)], 1),
            'balloon-rest': ([('Zz', 33, 3)], 1), 'balloon-giggle': ([('HEH', 14, 8), ('HEH', 20, 16), ('HEH', 26, 24)], 1)}}
 
 
@@ -317,7 +325,7 @@ def shout(size, text, lang, name):
     ink = (1, 0, 1) if name.startswith('balloon') else (0, 0, 0) if name.endswith('small') else INK
     plan = SHOUTS.get(lang, {}).get(name.replace('-small', ''))
     if lang == 'ko' and '-ora-' in name:                       # 원래처럼 세로로 세 줄
-        mask = pixels(size, [(ch, 18 + 8 * i, 4 + 8 * j) for i, col in enumerate(text.split('/')) for j, ch in enumerate(col)], letters=TINY)
+        mask = pixels(size, [(ch, 18 + 8 * i, (2, 10, 17, 25)[j]) for i, col in enumerate(text.split('/')) for j, ch in enumerate(col)], letters=TINY)
     elif plan is None:
         box = BOXES.get(name, BOXES['shout-ora' if '-ora-' in name else 'shout']); mask = fitted(size, [t.upper() for t in text.split('/')], box, NARROW, .8, 1.0).mask()
     else:
@@ -327,6 +335,9 @@ def shout(size, text, lang, name):
 
 def draw(r, lang):
     text = r.texts[lang]
+    if r.kind == 'effect':
+        import effects
+        return effects.draw(r.id, r.size, text)
     if r.id.startswith('name-'):
         return name(r.size, text, lang)
     if r.id.startswith(('shout-', 'balloon-')):
