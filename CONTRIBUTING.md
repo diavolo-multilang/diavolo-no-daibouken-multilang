@@ -46,4 +46,5 @@ Pull Request를 만들면 자동 검사가 돌아갑니다. 칸보다 길거나 
 1. `translations/ko.header.txt`와 `en.header.txt`의 `version`을 똑같이 올립니다. 형식은 `연도.월.번호`입니다.
 2. `python tests/run.py --ingame`과 `python tests/ingame/soak.py 1 2 3`을 돌립니다.
 3. `python tools/package.py`로 묶음을 만듭니다. Windows Defender 검사까지 마치고 SHA-256을 보여 줍니다.
-4. 커밋하고 올린 뒤 [Releases](../../releases)에 묶음을 올립니다. 바뀐 점과 SHA-256을 함께 적습니다.
+4. 커밋하고 올린 뒤, GitHub 자동 검사의 마지막 줄에 나온 `winmm.dll`의 SHA-256이 3번에서 나온 값과 같은지 봅니다. 같은 소스에서는 같은 파일이 나와야 합니다. 다르면 배포하지 않습니다.
+5. [Releases](../../releases)에 묶음을 올립니다. 바뀐 점과 SHA-256을 함께 적습니다.

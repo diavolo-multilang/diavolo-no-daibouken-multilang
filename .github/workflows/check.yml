@@ -24,3 +24,6 @@ jobs:
           Expand-Archive "$env:RUNNER_TEMP\mingw.zip" "$env:LOCALAPPDATA\diavolo-dev\toolchain"
       - name: 단위 시험과 도구 시험
         run: python -X utf8 tests/run.py
+      - name: winmm.dll의 SHA-256          # 같은 소스에서는 같은 파일이 나와야 한다. 배포한 파일과 견줄 수 있게 남긴다
+        shell: pwsh
+        run: (Get-FileHash build/dist/winmm.dll).Hash.ToLower()
