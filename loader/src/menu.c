@@ -7,8 +7,9 @@
 
 typedef int (__cdecl *DrawFn)(int, int, const char *, unsigned, int, unsigned, int);
 typedef int (__cdecl *ShowFn)(int, int, int, int);
+typedef int (__cdecl *BlendFn)(int, int);
 
-enum { ROWS = 8, OURS = 7,                          /* 설정 화면의 줄 수와 우리 줄. 줄은 20픽셀마다 있다 */
+enum { OURS = 7, STEP = 20,                         /* 설정 화면에서 우리 줄의 첫 번호와 줄 사이의 픽셀 */
        LABEL_X = 0x91, VALUE_END = 0x129, ROW_Y = 0xE6,
        TITLE_ROOM = 14 };                           /* 타이틀 상자에 들어가는 바이트 수 */
 
@@ -23,43 +24,66 @@ static struct {
     const unsigned *white;
     DrawFn draw;                                    /* DrawStringToHandle(x, y, 글, 색, 글꼴, 테두리 색, 세로쓰기) */
     ShowFn show;                                    /* DrawGraph(x, y, 그림, 투명) */
+    BlendFn blend;                                  /* SetDrawBlendMode(방식, 세기). 설정 화면을 그릴 때 가장 먼저 부른다 */
+    unsigned char *box[7]; int size[7];             /* 상자의 크기가 적힌 자리와 원래 값 */
 } at;
 
 static void put(const wchar_t *text, const char *instead, char *out, int cap) {
     if (codes_from_wide(text, out, cap) < 0) snprintf(out, cap, "%s", instead);
 }
 
-void menu_words(int lang, MenuWords *w) {
-    put(lang_label(lang, LABEL_MENU), "Language", w->label, sizeof w->label);
-    put(lang_name(lang), lang_code(lang), w->name, sizeof w->name);
+void menu_words(Pick what, MenuWords *w) {
+    static const char *const NAMES[PICKS] = {"Language", "Font", "SFX text"}; int chosen = lang_chosen(what); char number[12];
+    snprintf(number, sizeof number, "%d", chosen + 1);
+    put(lang_pick_label(what), NAMES[what], w->label, sizeof w->label);
+    put(lang_choice(what, chosen), what == PICK_LANGUAGE ? lang_code(chosen) : number, w->name, sizeof w->name);
     snprintf(w->title, sizeof w->title, strlen(w->label) + 2 + strlen(w->name) <= TITLE_ROOM ? "%s: %s" : "%s", w->label, w->name);
 }
 
-int menu_move(int row, int up, int down) {
-    int to = (row + (up ? ROWS - 1 : down ? 1 : 0)) % ROWS;
-    return to != row && (row == OURS || to == OURS) ? to : -1;
+static Pick shown(int n) {                          /* n번째로 보일 것. 더 없으면 PICKS */
+    int p = PICK_LANGUAGE;
+    for (; p < PICKS; p++) if ((p == PICK_LANGUAGE || lang_choices(p) > 1) && !n--) break;
+    return p;
+}
+int menu_rows(void) { int n = 0; while (shown(n) != PICKS) n++; return OURS + n; }
+Pick menu_pick(int row) { return shown(row - OURS); }
+
+int menu_move(int row, int rows, int up, int down) {
+    int to = (row + (up ? rows - 1 : down ? 1 : 0)) % rows;
+    return to != row && (row >= OURS || to >= OURS) ? to : -1;
+}
+void menu_fit(void) {
+    int rows = menu_rows();
+    if (*at.cursor >= rows) *at.cursor = (signed char)(rows - 1);
+    for (int i = 0; i < 7; i++) {
+        int size = at.size[i] + STEP * (rows - OURS);
+        if (memcmp(at.box[i], &size, 4)) image_poke(at.box[i], &size, 4);
+    }
 }
 
 /* ---- 설정 화면. 게임 함수 한가운데의 명령 하나를 우리 함수를 부르는 명령으로 바꾼다.
    _stub은 그 명령이 하던 일까지 하고, 다른 레지스터는 그대로 돌려놓는다 ---- */
-__attribute__((used)) static void draw_row(unsigned color) {
-    MenuWords w; menu_words(lang_current(), &w);
-    at.draw(LABEL_X, ROW_Y, w.label, color, *at.font, 0, 0);
-    at.draw(VALUE_END - 8 * (int)strlen(w.name), ROW_Y, w.name, color, *at.font, 0, 0);
+static int __cdecl on_settings(int mode, int strength) { menu_fit(); return at.blend(mode, strength); }      /* 상자를 그리기 직전이다 */
+__attribute__((used)) static void draw_rows(unsigned color) {
+    for (int row = OURS, y = ROW_Y; row < menu_rows(); row++, y += STEP) {
+        MenuWords w; menu_words(menu_pick(row), &w);
+        at.draw(LABEL_X, y, w.label, color, *at.font, 0, 0);
+        at.draw(VALUE_END - 8 * (int)strlen(w.name), y, w.name, color, *at.font, 0, 0);
+    }
 }
 __attribute__((naked)) static void row_stub(void) {                     /* cmp byte ptr [place], 0x63 자리. 다른 줄의 글자색이 esi에 있다 */
-    __asm__("pushal\n pushl %%esi\n call _draw_row\n popl %%esi\n popal\n pushl %%eax\n movl %0, %%eax\n cmpb $0x63, (%%eax)\n popl %%eax\n ret\n" :: "m"(at.place));
+    __asm__("pushal\n pushl %%esi\n call _draw_rows\n popl %%esi\n popal\n pushl %%eax\n movl %0, %%eax\n cmpb $0x63, (%%eax)\n popl %%eax\n ret\n" :: "m"(at.place));
 }
-__attribute__((naked)) static void arrow_stub(void) {                   /* mov al, [cursor] 자리. 화살표의 y가 edi로 정해진다 */
-    __asm__("movl %0, %%eax\n movb (%%eax), %%al\n cmpb $7, %%al\n jne 1f\n movl $0xE3, %%edi\n 1: ret\n" :: "m"(at.cursor));
+__attribute__((naked)) static void arrow_stub(void) {                   /* mov al, [cursor] 자리. 화살표의 y가 edi로 정해진다. 첫 줄이 0x57이고 20씩 내려간다 */
+    __asm__("movl %0, %%eax\n movb (%%eax), %%al\n cmpb $7, %%al\n jb 1f\n movzbl %%al, %%edi\n imull $20, %%edi, %%edi\n addl $0x57, %%edi\n 1: ret\n" :: "m"(at.cursor));
 }
-__attribute__((used)) static void on_ok(void) { if (*at.cursor == OURS) lang_next(PICK_LANGUAGE); }
+__attribute__((used)) static void on_ok(void) { if (*at.cursor >= OURS && *at.cursor < menu_rows()) lang_next(menu_pick(*at.cursor)); }
 __attribute__((naked)) static void ok_stub(void) {                      /* mov cl, [cursor] 자리. 게임이 결정 소리를 낸 뒤다 */
     __asm__("pushal\n call _on_ok\n popal\n movl %0, %%ecx\n movb (%%ecx), %%cl\n ret\n" :: "m"(at.cursor));
 }
 #define PRESSED(key) (at.keys[*at.key] == 1)
 __attribute__((used)) static int on_move(void) {
-    int to = PRESSED(cancel) ? -1 : menu_move(*at.cursor, PRESSED(up), PRESSED(down));
+    int to = PRESSED(cancel) ? -1 : menu_move(*at.cursor, menu_rows(), PRESSED(up), PRESSED(down));
     if (to >= 0) *at.cursor = (signed char)to;
     return to >= 0;
 }
@@ -68,7 +92,7 @@ __attribute__((naked)) static void move_stub(void) {                    /* mov c
             :: "m"(at.cursor), "m"(at.moved));
 }
 
-/* 게임은 메뉴가 열려 있는 동안 장비 칸을 화면에 다시 내지 않는다. 언어를 바꾸면 그 칸만 전 언어로 남으므로 함께 낸다 */
+/* 게임은 메뉴가 열려 있는 동안 장비 칸을 화면에 다시 내지 않는다. 언어나 글꼴을 바꾸면 그 칸만 전 것으로 남으므로 함께 낸다 */
 static int __cdecl on_show(int x, int y, int picture, int transparent) {
     at.show(340, 0, *at.panel, 0);
     return at.show(x, y, picture, transparent);
@@ -76,7 +100,7 @@ static int __cdecl on_show(int x, int y, int picture, int transparent) {
 
 /* ---- 타이틀 메뉴. 게임이 넷째 줄을 그리고 고를 때 부르는 함수를 바꾼다 ---- */
 static int __cdecl on_title_row(int x, int y, const char *text, unsigned color, int font, unsigned edge, int vertical) {
-    MenuWords w; menu_words(lang_current(), &w); (void)text; (void)color;
+    MenuWords w; menu_words(PICK_LANGUAGE, &w); (void)text; (void)color;
     return at.draw(x, y, w.title, *at.white, font, edge, vertical);
 }
 static int __cdecl on_title_ok(int sound, int type, int from_start) {   /* 결정 소리는 게임이 이미 냈다 */
@@ -93,8 +117,8 @@ static unsigned char *find(const Image *im, const unsigned char *from, unsigned 
 
 int menu_install(const Image *im) {
     static const struct { int size, times; } BOX[] = {{0xAD, 1}, {0xEE, 4}, {0xEF, 2}};        /* 상자의 높이, 옆 선의 끝, 아래 선의 y */
-    enum { DRAWING = 0x3F0 };                                                                  /* 설정 화면을 그리는 함수의 크기 */
-    unsigned char *code = im->base + im->text, *box[7]; int boxes = 0, ok = 1; char cursor[12], pattern[96];
+    enum { DRAWING = 0x3F0, BLEND = 8 };                                                       /* 설정 화면을 그리는 함수의 크기와, 처음 부르는 함수 */
+    unsigned char *code = im->base + im->text, *box[7]; int boxes = 0; char cursor[12], pattern[96];
     unsigned char *drawing = find(im, code, im->text_size, PATTERN_SETTINGS);
     unsigned char *title_row = find(im, code, im->text_size, PATTERN_TITLE_ROW), *title_ok = find(im, code, im->text_size, PATTERN_TITLE_OK);
     unsigned char *panel = find(im, code, im->text_size, PATTERN_PANEL);
@@ -124,8 +148,9 @@ int menu_install(const Image *im) {
     at.place = ADDRESS(row + 2); at.font = ADDRESS(row + 30); at.cursor = ADDRESS(arrow + 1); at.moved = moved;
     at.cancel = ADDRESS(moving + 9); at.keys = ADDRESS(moving + 16); at.up = ADDRESS(up + 9); at.down = ADDRESS(down + 3);
     at.white = ADDRESS(title_row + 50); at.draw = (DrawFn)(title_row + 38 + *(int *)(title_row + 34)); at.panel = ADDRESS(panel + 4); at.show = (ShowFn)(show + 9 + *(int *)(show + 5));
-    for (int i = 0; i < 7; i++) { int size = *(int *)box[i] + 20; ok &= image_poke(box[i], &size, 4); }
-    return ok & image_call(row, 7, (void *)row_stub) & image_call(arrow, 5, (void *)arrow_stub)
+    at.blend = (BlendFn)(drawing + BLEND + 5 + *(int *)(drawing + BLEND + 1));
+    for (int i = 0; i < 7; i++) { at.box[i] = box[i]; memcpy(&at.size[i], box[i], 4); }
+    return image_call(drawing + BLEND, 5, (void *)on_settings) & image_call(row, 7, (void *)row_stub) & image_call(arrow, 5, (void *)arrow_stub)
         & image_call(decided, 6, (void *)ok_stub) & image_call(moving, 6, (void *)move_stub) & image_call(show + 4, 5, (void *)on_show)
         & image_call(title_row + 33, 5, (void *)on_title_row) & image_call(title_ok + 10, 5, (void *)on_title_ok);
 }
