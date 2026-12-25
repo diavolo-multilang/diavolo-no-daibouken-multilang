@@ -32,8 +32,8 @@ static int read_square(Pic *p, Reader *r) {
     const unsigned char *head = take(r, 12), *more; unsigned done = 0, n, kind, a, b;
     if (!head) return 0;
     p->sheet_w = u16(head); p->sheet_h = u16(head + 2); p->w = u16(head + 4); p->h = u16(head + 6);
-    p->places = head[8]; p->sums = head[9]; p->colours = head[10];
-    if (!p->w || !p->h || p->w > 4096 || p->h > 4096 || !(p->at = (const PicPlace *)take(r, p->places * 4)) || !(p->sum = take(r, p->sums * 4)) || !(p->colour = take(r, p->colours * 4))) return 0;
+    p->places = head[8]; p->sums = head[9]; p->colours = head[10]; p->effect = head[11];
+    if (p->effect > 1 || !p->w || !p->h || p->w > 4096 || p->h > 4096 || !(p->at = (const PicPlace *)take(r, p->places * 4)) || !(p->sum = take(r, p->sums * 4)) || !(p->colour = take(r, p->colours * 4))) return 0;
     for (int i = 0; i < p->places; i++) if (p->at[i].x + p->w > p->sheet_w || p->at[i].y + p->h > p->sheet_h) return 0;
     if (!(more = take(r, 4)) || !(p->runs = take(r, p->size = u32(more)))) return 0;
     Reader runs = {p->runs, p->runs + p->size};

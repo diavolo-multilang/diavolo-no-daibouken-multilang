@@ -78,7 +78,7 @@ void lang_use(int i) {
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
     winapi_switch(i);
-    pictures_use(i);
+    pictures_use(i, 1);
     current = i;
     log_line("language: %ls (names: %d cells, %d filled, %d changed)", langs[i].id, cells, filled, changed);
 }

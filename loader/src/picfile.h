@@ -6,6 +6,7 @@
 typedef struct { unsigned short x, y; } PicPlace;
 typedef struct {
     int sheet_w, sheet_h, w, h;                       /* 큰 그림의 크기와 네모의 크기 */
+    int effect;                                       /* 1이면 효과음, 0이면 글 */
     int places, sums, colours; unsigned size;
     const PicPlace *at;                               /* 내용이 같은 네모의 왼쪽 위 */
     const unsigned char *sum, *colour, *runs;

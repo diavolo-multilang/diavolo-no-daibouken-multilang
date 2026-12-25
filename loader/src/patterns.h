@@ -34,4 +34,8 @@
 #define PATTERN_GRAPH_FROM_IMAGE "55 8B EC 6A 00 6A 01 6A 00 FF 75 08 E8 0F 00 00 00 83 C4 10 5D C3"
 /* DxLib의 DrawRectGraph(x, y, 네모의 x, y, 폭, 높이, 그림, 투명, 좌우 뒤집기, 위아래 뒤집기) */
 #define PATTERN_DRAW_RECT "55 8B EC 83 EC 24 A1 ?? ?? ?? ?? 33 C5 89 45 FC 8B 45 18 53 8B 5D 20 85 C0 0F 8E D6 02 00 00 8B 4D 1C 85 C9"
+/* DxLib의 DrawRectExtendGraph(왼쪽, 위, 오른쪽, 아래, 네모의 x, y, 폭, 높이, 그림, 투명) */
+#define PATTERN_DRAW_EXTEND "55 8B EC 83 EC 44 A1 ?? ?? ?? ?? 33 C5 89 45 FC 83 7D 20 00 8B 55 28 89 55 CC 0F 8E"
+/* DxLib이 그림, 글꼴, 소리의 번호를 없애는 곳(번호) */
+#define PATTERN_FREE_HANDLE "55 8B EC 83 EC 08 53 8B 5D 08 8B C3 C1 E8 1A 83 E0 1F 56 69 F0 F0 02 00 00 83 BE ?? ?? ?? ?? 00 75 09 5E 83 C8 FF 5B 8B E5 5D C3"
 #endif

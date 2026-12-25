@@ -24,6 +24,7 @@ static void write_picture_texts(void) {
     wchar_t p[MAX_PATH]; swprintf(p, MAX_PATH, L"%lsko.pic", folder); FILE *f = _wfopen(p, L"wb"); fwrite(file, 1, size, f); fclose(f);
 }
 static int make(const BaseImage *im) { return 500; }
+static int release(int graph) { return 0; }
 static void follows_the_windows_language(void) {
     const char *all[] = {"ja", "ko", "en"}, *two[] = {"ja", "ko"}, *one[] = {"ja"};
     CHECK_INT(lang_pick_default(0x0412, all, 3), 1); CHECK_INT(lang_pick_default(0x0411, all, 3), 0);
@@ -60,7 +61,7 @@ static void starts_with_the_windows_language_and_remembers_the_choice(void) {
 }
 static void changes_the_texts_in_pictures_too(void) {
     static const int want[] = {[JA] = 77, [EN] = 77, [OLD_KO] = 500, [KO] = 500};                         /* 그림 파일은 언어 코드로 찾는다 */
-    pictures_made(77, &sheet, make);
+    pictures_made(77, &sheet, make, release);
     for (int i = 0; i < ALL; i++) { int graph = 77, x = 0, y = 0; lang_use(i); pictures_redirect(&graph, &x, &y, 2, 1); CHECK_INT(graph, want[i]); }
     CHECK(strstr(read_file(L"log.txt"), "ko.pic: 1 texts in pictures"));
 }

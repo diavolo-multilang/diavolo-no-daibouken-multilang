@@ -45,6 +45,12 @@ static void only_black_becomes_transparent(void) {
     picfile_draw(f->pics, from, 3, palette, to);
     CHECK_INT(to[0], 3); CHECK_INT(to[1], 0); CHECK_INT(to[2], 1);                       /* (1, 1, 1)은 (0, 0, 0)이 더 가까워도 보이는 색으로 */
 }
+static void tells_sound_effects_from_texts(void) {
+    start(2); other(1); int second = size; other(1); file[8 + 11] = 1;                      /* 네모의 넷째 바이트가 종류다 */
+    PicFile *f = picfile_parse(file, size); CHECK(f != NULL); if (!f) return;
+    CHECK_INT(f->pics[0].effect, 1); CHECK_INT(f->pics[1].effect, 0);
+    file[second + 11] = 2; CHECK(picfile_parse(file, size) == NULL);                        /* 모르는 종류 */
+}
 static void refuses_a_file_cut_anywhere(void) {
     start(2); sign(); other(3); int whole = size;
     CHECK(picfile_parse(file, whole) != NULL);
@@ -79,5 +85,5 @@ static void sums_the_colours_not_the_numbers(void) {
     CHECK_INT(picfile_sum(other_numbers, 2, 2, 1, colours), 0x81F67724);
     CHECK_INT(picfile_sum(rows, 3, 1, 2, colours), 0x81F67724);                            /* 줄 사이의 남는 바이트는 보지 않는다 */
 }
-TEST_MAIN(RUN(reads_the_squares) RUN(keeps_paints_and_copies) RUN(only_black_becomes_transparent) RUN(refuses_a_file_cut_anywhere)
+TEST_MAIN(RUN(reads_the_squares) RUN(keeps_paints_and_copies) RUN(only_black_becomes_transparent) RUN(tells_sound_effects_from_texts) RUN(refuses_a_file_cut_anywhere)
           RUN(refuses_numbers_out_of_range) RUN(sums_the_colours_not_the_numbers))
