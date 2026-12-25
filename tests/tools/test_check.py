@@ -90,7 +90,7 @@ class Check(unittest.TestCase):
 
     def test_korean_uses_no_japanese_and_no_wide_letters(self):
         def wrong(ko):
-            return names(row('あ', ko))
+            return names(row('あ', ko, note='괄호: 글자만 본다'))
         self.assertEqual([wrong(ko) for ko in ('は', 'ゴ', 'ﾊ', '開始', '々', '１', 'Ａ', '공격：3', '（가）', '가！', '＋3')], [['character']] * 11)
         self.assertEqual([wrong(ko) for ko in ('50％ 1개', '「가…」', '『나・다』 ★ ♪', '가\n나')], [[]] * 4)      # 반각 %는 게임이 서식으로 읽는다
 
@@ -99,6 +99,16 @@ class Check(unittest.TestCase):
             return names(row('あ', en=en))
         self.assertEqual([wrong(en) for en in ('Café', '“Hi”', 'It’s', 'Wait…', '가', 'Ａ', 'a\\b', 'tab\there')], [['character']] * 8)      # 게임에 없거나 전각으로 벌어지고, 역슬래시는 ¥로 보인다
         self.assertEqual([wrong(en) for en in ("It's 50％ off! ♪", '☆ "Hi" ~ (x) → 1/2', 'two\nlines')], [[]] * 3)
+
+    def test_korean_brackets_follow_the_original(self):          # 대사의 짝이 맞는지, 번역이 한 줄씩 밀리지 않았는지 본다
+        def wrong(ja, ko, **more):
+            return names(row(ja, ko, **more))
+        self.assertEqual(wrong('『屋敷幽霊』を調べている」', '데드맨즈 키라「지금 누군가의 의뢰로'), ['bracket'])      # 앞줄의 번역이 들어와 있다
+        self.assertEqual(wrong('ﾃﾞｨｱﾎﾞﾛ｢えっ｣', '디아볼로「뭐?'), ['bracket'])
+        self.assertEqual(wrong('ﾃﾞｨｱﾎﾞﾛ｢えっ｣', '디아볼로「뭐?」'), [])                        # 반각 괄호도 같은 괄호다
+        self.assertEqual(wrong('バオーのコミックスだ', '『바오』 만화책이다.'), ['bracket'])
+        self.assertEqual(wrong('バオーのコミックスだ', '『바오』 만화책이다.', note='괄호: 책 이름을 묶는다'), [])
+        self.assertEqual(names(row('「えっ」', en='"Huh?"')), [])                               # 영어는 따옴표를 쓴다
 
     def test_text_must_fit_its_place_on_the_screen(self):
         def wide(ko, font, room, ja='最高記録'):

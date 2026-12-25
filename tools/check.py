@@ -20,6 +20,7 @@ ODD = {        # 그 언어에 쓰지 않는 글자. 퍼센트 기호만은 어�
 NAME, MESSAGE = screen.Place('이름', 3, 285), screen.Place('메시지', 3, 312)      # screen.tsv에 없는 글의 자리. 칸이 20이나 30바이트면 이름이다
 FRAME = {'사망 목록': '%s死亡'}          # 이 자리의 글은 이 문장에 끼워져 나온다
 EXEMPT = {'ko': '용어:', 'en': 'term:'}   # note에 이렇게 시작하는 이유를 적으면 용어표와 달라도 된다
+BRACKETS = '「」『』【】'                  # 한국어는 원문의 괄호를 그대로 쓴다. 다르게 쓴 이유는 note에 '괄호:'로 적는다
 
 
 def _finder(terms):
@@ -53,6 +54,10 @@ def _row(r, lang, places, frames):
     formats = FORMAT.findall(r.ja)
     if FORMAT.findall(text) != formats:
         errors.append(('format', f'%s, %d 등이 원문과 다르다 (퍼센트 기호는 전각 ％로 쓴다): {r.ja} → {text}'))
+    if lang == 'ko' and '괄호:' not in r.note:
+        ja = unicodedata.normalize('NFKC', r.ja)
+        if odd := [b for b in BRACKETS if text.count(b) != ja.count(b)]:
+            errors.append(('bracket', f'{" ".join(odd)}의 수가 원문과 다르다. 앞뒤 줄의 번역이 섞이지 않았는지 본다: {r.ja} → {text}'))
     args = [f for f in formats if f != '%%']
     mark = PARTICLE.search(text)
     if mark and not any(f != '%%' for f in FORMAT.findall(text[:mark.start()])):
