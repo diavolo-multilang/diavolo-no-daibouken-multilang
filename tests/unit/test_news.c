@@ -45,6 +45,16 @@ static void takes_the_notes_of_the_language_or_english(void) {
     CHECK_INT(read_as(HEAD VER ZIP SIZE SUM "later: 뒤에 는 줄은 건너뛴다\n" NOTES, "ko", &n), NEWS_OK); CHECK_INT(n.note_count, 2);
 }
 
+static void takes_no_notes_for_a_language_it_cannot_name(void) {
+    /* 이름이 없거나 긴 말은 머리말이 잘려 다른 줄과 맞을 수 있으므로 영어를 보인다 */
+    static const char *const languages[] = {"", "12345678901234567890"};
+    for (int i = 0; i < 2; i++) {
+        News n;
+        CHECK_INT(read_as(HEAD VER ZIP SIZE SUM ": 이름 없는 줄\n12345678901234567890: 긴 이름\nen: one\n", languages[i], &n), NEWS_OK);
+        CHECK_INT(n.note_count, 1); CHECK(!wcscmp(n.notes[0], L"one"));
+    }
+}
+
 static void cuts_long_notes_without_splitting_a_pair(void) {
     static char body[4096]; News n; char long_a[101];
     memset(long_a, 'a', 100); long_a[100] = 0;
@@ -77,6 +87,13 @@ static void believes_nothing_without_the_signature(void) {
     CHECK(!n.version[0] && !n.file[0] && !n.size && !n.note_count);                /* 거절한 글에서 읽은 것을 남기지 않는다 */
 }
 
+static void leaves_nothing_of_a_file_it_refuses_halfway(void) {
+    static const News none;
+    News n;
+    CHECK_INT(read_as(HEAD VER ZIP SIZE "sha256: 00\n", "ko", &n), NEWS_BROKEN);      /* 앞의 셋을 읽은 뒤에 틀렸다 */
+    CHECK(!memcmp(&n, &none, sizeof n));
+}
+
 static void no_flipped_bit_is_accepted(void) {
     News n; static char damaged[8192]; size_t size = signed_by(&mine, HEAD VER ZIP SIZE SUM NOTES); int accepted = 0;
     CHECK_INT(news_parse(text, size, mine.open, "ko", &n), NEWS_OK);
@@ -102,7 +119,8 @@ static void another_format_is_told_apart_only_when_signed(void) {
 static void refuses_missing_or_odd_fields(void) {
     CHECK_INT(status(HEAD ZIP SIZE SUM), NEWS_BROKEN); CHECK_INT(status(HEAD VER SIZE SUM), NEWS_BROKEN);
     CHECK_INT(status(HEAD VER ZIP SUM), NEWS_BROKEN);  CHECK_INT(status(HEAD VER ZIP SIZE), NEWS_BROKEN);
-    CHECK_INT(status(HEAD VER VER ZIP SIZE SUM), NEWS_BROKEN);
+    CHECK_INT(status(HEAD VER VER ZIP SIZE SUM), NEWS_BROKEN); CHECK_INT(status(HEAD VER ZIP ZIP SIZE SUM), NEWS_BROKEN);
+    CHECK_INT(status(HEAD VER ZIP SIZE SIZE SUM), NEWS_BROKEN); CHECK_INT(status(HEAD VER ZIP SIZE SUM SUM), NEWS_BROKEN);
     static const char *const versions[] = {"", "1.", ".1", "1a", "1 ", "2026.12.5\r", "123456789012345678901234"};
     static const char *const files[] = {"", ".zip", "x.zi", "x.ZIP.exe", "../x.zip", "a/b.zip", "a\\b.zip", "a b.zip", "c:x.zip", "%2e.zip"};
     static const char *const sizes[] = {"", "0", "-1", "+1", "12a", "33554433", "99999999999999999999", "4294967297"};
@@ -174,8 +192,8 @@ static void reads_what_our_tool_wrote(void) {
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     if (!signer_new(&mine) || !signer_new(&other)) { printf("FAIL no test key\n"); return 1; }
-    RUN(reads_a_signed_file) RUN(takes_the_notes_of_the_language_or_english) RUN(cuts_long_notes_without_splitting_a_pair)
-    RUN(the_sign_line_is_the_last_thing) RUN(believes_nothing_without_the_signature) RUN(no_flipped_bit_is_accepted)
+    RUN(reads_a_signed_file) RUN(takes_the_notes_of_the_language_or_english) RUN(takes_no_notes_for_a_language_it_cannot_name) RUN(cuts_long_notes_without_splitting_a_pair)
+    RUN(the_sign_line_is_the_last_thing) RUN(believes_nothing_without_the_signature) RUN(leaves_nothing_of_a_file_it_refuses_halfway) RUN(no_flipped_bit_is_accepted)
     RUN(another_format_is_told_apart_only_when_signed) RUN(refuses_missing_or_odd_fields) RUN(takes_the_largest_allowed_values)
     RUN(compares_versions_number_by_number) RUN(reads_what_is_installed) RUN(refuses_a_broken_version_file) RUN(reads_what_our_tool_wrote)
     printf("%d checks, %d failures\n", test_checks, test_failures);

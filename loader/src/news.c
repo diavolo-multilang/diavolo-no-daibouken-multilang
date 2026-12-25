@@ -43,6 +43,7 @@ static int read_size(Line v, unsigned *out) {
 
 static void add_notes(const char *at, const char *end, const char *language, News *out) {
     char head[16]; Line line, v; wchar_t wide[400];
+    if (!language || !language[0] || strlen(language) > sizeof head - 3) return;      /* 잘린 머리말은 다른 줄과 맞는다 */
     snprintf(head, sizeof head, "%s: ", language);
     while (out->note_count < 4 && next_line(&at, end, &line)) {
         if (!after(line, head, &v) || !v.size) continue;
