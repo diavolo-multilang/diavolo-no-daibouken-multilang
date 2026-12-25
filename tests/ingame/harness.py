@@ -40,7 +40,7 @@ ADDR = {
 ADDR['kr'] = ADDR['10']
 KEY = dict(F1=0x3b, F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
-VK = dict(F9=0x78, UP=0x26, DOWN=0x28, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
+VK = dict(F9=0x78, UP=0x26, DOWN=0x28, LEFT=0x25, RIGHT=0x27, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
 LANG_WINDOW, NAME_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', '#32770'
 EFFECTS = {0: '이동', 0xfc: '오류', 0x1c0: '결정'}      # effects에서의 거리 → 메뉴에서 나는 효과음
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
@@ -411,8 +411,9 @@ class Game:
 
     def speak(self, lang):
         """언어 창에서 그 언어를 고른다"""
-        now = re.findall(r'language: (\w+)', self.log())[-1]; self.open_window()
-        self.press(*['DOWN'] * ((LANGS.index(lang) - LANGS.index(now)) % len(LANGS)), 'ENTER'); return self.closed()
+        row = lambda name: (LANGS.index(name) - 1) % len(LANGS)                  # 일본어가 마지막 줄이다
+        down = row(lang) - row(re.findall(r'language: (\w+)', self.log())[-1]); self.open_window()
+        self.press(*['DOWN' if down > 0 else 'UP'] * abs(down), 'ENTER'); return self.closed()
 
     def window_size(self):
         """F1로 창 크기를 바꾼다. 작은 창과 큰 창뿐이라 두 번 부르면 처음으로 돌아온다"""

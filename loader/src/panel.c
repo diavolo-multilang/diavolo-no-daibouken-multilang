@@ -1,20 +1,32 @@
 #include "panel.h"
 
+static HFONT make_font(PanelFont font, const wchar_t *family) {
+    return CreateFontW(font == PANEL_BIG ? -17 : -13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, *family ? family : L"맑은 고딕");
+}
 HFONT panel_font(PanelFont font) {
     static HFONT fonts[2];
-    if (!fonts[font]) fonts[font] = CreateFontW(font == PANEL_BIG ? -17 : -13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"맑은 고딕");
+    if (!fonts[font]) fonts[font] = make_font(font, L"");
     return fonts[font];
 }
 
-int panel_width(PanelFont font, const wchar_t *text) {
-    HDC dc = GetDC(NULL); HGDIOBJ old = SelectObject(dc, panel_font(font)); SIZE z;
+static int width(HFONT font, const wchar_t *text) {
+    HDC dc = GetDC(NULL); HGDIOBJ old = SelectObject(dc, font); SIZE z;
     GetTextExtentPoint32W(dc, text, lstrlenW(text), &z);
     SelectObject(dc, old); ReleaseDC(NULL, dc);
     return z.cx;
 }
+int panel_width(PanelFont font, const wchar_t *text) { return width(panel_font(font), text); }
+int panel_width_in(const wchar_t *family, const wchar_t *text) { HFONT f = make_font(PANEL_BIG, family); int w = width(f, text); DeleteObject(f); return w; }
 
 void panel_say(HDC dc, PanelFont font, COLORREF colour, int x, int y, const wchar_t *text) {
     SelectObject(dc, panel_font(font)); SetTextColor(dc, colour); TextOutW(dc, x, y, text, lstrlenW(text));
+}
+
+void panel_say_in(HDC dc, const wchar_t *family, COLORREF colour, int x, int y, const wchar_t *text) {
+    HFONT f = make_font(PANEL_BIG, family); TEXTMETRICW usual, own;
+    HGDIOBJ old = SelectObject(dc, panel_font(PANEL_BIG)); GetTextMetricsW(dc, &usual); SelectObject(dc, f); GetTextMetricsW(dc, &own);
+    SetTextColor(dc, colour); TextOutW(dc, x, y + usual.tmAscent - own.tmAscent, text, lstrlenW(text));
+    SelectObject(dc, old); DeleteObject(f);
 }
 
 HWND panel_create(HWND owner, const wchar_t *class_name, const wchar_t *title, WNDPROC on_message, int cx, int cy) {

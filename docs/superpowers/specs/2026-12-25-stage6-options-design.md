@@ -105,8 +105,9 @@ ko=ja
 ```
 # font: hangul.otf | 본고딕
 # font: NanumSquareB.ttf | 나눔스퀘어
-# font: GmarketSansTTFMedium.ttf | G마켓 산스
 # width: 96
+# font: GmarketSansTTFMedium.ttf | G마켓 산스
+# width: 94
 # menu_font: 글꼴
 # menu_effects: 효과음 글자
 ```

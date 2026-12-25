@@ -3,8 +3,9 @@
 # version: 2026.12.4
 # font: hangul.otf | 본고딕
 # font: NanumSquareB.ttf | 나눔스퀘어
-# font: GmarketSansTTFMedium.ttf | G마켓 산스
 # width: 96
+# font: GmarketSansTTFMedium.ttf | G마켓 산스
+# width: 94
 # help: ↑↓ 고르기   Enter 적용   Esc 닫기
 # original: 원본
 # name_title: 이름 짓기

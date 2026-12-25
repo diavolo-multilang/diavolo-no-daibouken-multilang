@@ -9,6 +9,9 @@ typedef enum { PANEL_SMALL, PANEL_BIG } PanelFont;
 HFONT panel_font(PanelFont font);
 int   panel_width(PanelFont font, const wchar_t *text);                                    /* 글의 폭 */
 void  panel_say(HDC dc, PanelFont font, COLORREF colour, int x, int y, const wchar_t *text);
+/* 큰 글자를 글꼴 family로 쓴다. 다른 글꼴의 큰 글자와 밑줄이 맞는다. family가 비어 있으면 원래 글꼴 */
+int   panel_width_in(const wchar_t *family, const wchar_t *text);
+void  panel_say_in(HDC dc, const wchar_t *family, COLORREF colour, int x, int y, const wchar_t *text);
 HWND  panel_create(HWND owner, const wchar_t *class_name, const wchar_t *title, WNDPROC on_message, int cx, int cy);   /* owner 가운데에. 아직 보이지 않는다 */
 void  panel_paint(HWND w, void (*draw)(HDC dc, const RECT *r));                            /* WM_PAINT에서 부른다 */
 void  panel_run(HWND w, HWND focus, const int *is_open, int (*take)(const MSG *m));        /* *is_open이 0이 될 때까지. take가 1을 주면 그 메시지는 창에 보내지 않는다 */
