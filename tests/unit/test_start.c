@@ -76,6 +76,19 @@ static void goes_on_when_the_first_dies(void) {
     WaitForSingleObject(keeper.hProcess, 5000); CloseHandle(keeper.hProcess);
 }
 
+/* B 폴더의 창이 떠 있어도 A를 기다리는 것은 B를 건드리지 않는다. 창은 A를 잡은 프로세스의 것만 본다 */
+static void does_not_touch_the_window_of_another_folder(void) {
+    wchar_t other[MAX_PATH]; swprintf(other, MAX_PATH, L"%lsother\\", home); DWORD took; HWND w = NULL;
+    PROCESS_INFORMATION b = launch(other, L"show", 10000);
+    for (int i = 0; i < 200 && !(w && IsIconic(w)); i++) { Sleep(50); w = FindWindowW(L"DiavoLangWindow", NULL); }
+    CHECK(w && IsIconic(w));
+    start_hold(home);                                                        /* A를 잡은 것은 이 프로세스이고 창이 없다 */
+    CHECK_INT(again(home, 1200, 0, NULL, &took), 7); CHECK(took >= 1100 && took < 6000);
+    CHECK(IsIconic(w));
+    start_release();
+    TerminateProcess(b.hProcess, 0); WaitForSingleObject(b.hProcess, 5000); CloseHandle(b.hProcess);
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     wchar_t role[16], where[MAX_PATH], limit[16];
@@ -83,6 +96,10 @@ int main(void) {
         GetEnvironmentVariableW(L"DIAVO_TEST_ROLE", role, 16); GetEnvironmentVariableW(L"DIAVO_TEST_LIMIT", limit, 16);
         start_limit = wcstoul(limit, NULL, 10); start_hold(where);
         if (!wcscmp(role, L"keep")) Sleep(20000);
+        if (!wcscmp(role, L"show")) {                                    /* 내려 둔 언어 창을 가진 채 잡고 있는다 */
+            ShowWindow(window(L"DiavoLangWindow"), SW_MINIMIZE); MSG m;
+            while (GetMessageW(&m, NULL, 0, 0) > 0) DispatchMessageW(&m);
+        }
         start_release(); return 7;
     }
     GetModuleFileNameW(NULL, self, 1024);
@@ -90,6 +107,6 @@ int main(void) {
     swprintf(home, MAX_PATH, L"C:\\diavo-start-시험-%lu\\", GetCurrentProcessId());    /* 있는 폴더가 아니어도 된다. 이름만 쓴다 */
     HDESK hidden = CreateDesktopW(desktop + 8, NULL, NULL, 0, GENERIC_ALL, NULL);
     if (!hidden || !SetThreadDesktop(hidden)) { printf("FAIL no hidden desktop\n"); return 1; }    /* 화면에는 아무것도 띄우지 않는다 */
-    RUN(steps_back_for_the_window_of_the_first) RUN(brings_back_a_window_that_was_minimised) RUN(goes_on_when_the_first_lets_go) RUN(goes_on_after_the_limit) RUN(leaves_another_folder_alone) RUN(goes_on_when_the_first_dies)
+    RUN(steps_back_for_the_window_of_the_first) RUN(brings_back_a_window_that_was_minimised) RUN(goes_on_when_the_first_lets_go) RUN(goes_on_after_the_limit) RUN(leaves_another_folder_alone) RUN(goes_on_when_the_first_dies) RUN(does_not_touch_the_window_of_another_folder)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;
 }

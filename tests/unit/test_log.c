@@ -26,5 +26,14 @@ static void starts_over_on_each_run(void) {
     log_open(path); log_line("새로"); char *b = content();
     CHECK_STR(b ? b : "", "새로\r\n"); DeleteFileW(path);
 }
+/* 함께 켠 다른 것이 기록 파일을 잡고 있었으면, 그것이 끝난 뒤의 줄부터 그 뒤에 이어 적는다 */
+static void goes_on_writing_when_the_other_copy_lets_go(void) {
+    HANDLE other = CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL); DWORD wrote;
+    CHECK(other != INVALID_HANDLE_VALUE); WriteFile(other, "first\r\n", 7, &wrote, NULL);
+    log_open(path); log_line("lost");
+    CloseHandle(other);
+    log_line("second"); char *b = content();
+    CHECK_STR(b ? b : "", "first\r\nsecond\r\n"); DeleteFileW(path);
+}
 static void a_folder_we_cannot_write_to_is_harmless(void) { log_open(L"C:\\no such folder\\log.txt"); log_line("x"); CHECK(1); }
-TEST_MAIN(RUN(writing_before_opening_is_harmless) RUN(writes_lines) RUN(wide_text_is_written_too) RUN(a_long_line_is_cut) RUN(starts_over_on_each_run) RUN(a_folder_we_cannot_write_to_is_harmless))
+TEST_MAIN(RUN(writing_before_opening_is_harmless) RUN(writes_lines) RUN(wide_text_is_written_too) RUN(a_long_line_is_cut) RUN(starts_over_on_each_run) RUN(goes_on_writing_when_the_other_copy_lets_go) RUN(a_folder_we_cannot_write_to_is_harmless))

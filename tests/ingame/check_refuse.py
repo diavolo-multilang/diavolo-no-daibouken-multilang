@@ -2,9 +2,10 @@
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 
-from harness import LANG_WINDOW, LANGS, Check, Game, available, japanese_codepage, parallel, white
+from harness import LANG_WINDOW, LANGS, Check, Game, available, japanese_codepage, k32, parallel, white
 import analyze
 
 check = Check()
@@ -44,6 +45,18 @@ def shelved(*_):
         g.wait_menu()
         check(g.changed_code() == [] and 'not supported' in g.log(), 'shelved: 코드는 그대로고 기록에는 남는다')
         g.quit()
+
+
+def second_of_a_refused(*_):
+    """안내창이 떠 있는 동안 하나 더 켜면, 그것도 바로 안내한다. 시작 전의 창을 하나로 묶는 10초를 기다리지 않는다"""
+    with Game('10', 'refuse-twice', prepare=changed_function) as g:
+        g.start()
+        if not check(g.notice(), 'twice: 첫 안내'):
+            return
+        first, other = g.pi, g.spawn(); g.pi = other; k32.ResumeThread(other.thread); began = time.time()
+        shown = g.notice(timeout=7)
+        check(shown, f'twice: 하나 더 켠 것도 10초를 기다리지 않고 안내한다 ({time.time() - began:.1f}초)')
+        g.pi = first; g._release(other)
 
 
 def refused(build, slot, prepare, word):
@@ -98,7 +111,7 @@ shots = parallel(lambda job: job[0](*job[1:]), [
     (refused, '10', 'changed', changed_function, '지원하지 않는'),
     (refused, '10', 'no-files', no_translation, '번역 파일'),
     (refused, '10', 'empty', empty_translation, '번역 파일'),
-    (logged, '10'), *([(logged, '03')] if available('03') else []), (shelved,)])
+    (logged, '10'), *([(logged, '03')] if available('03') else []), (shelved,), (second_of_a_refused,)])
 for name, shot in zip(('changed', 'no-files', 'empty'), shots[2:5]):
     check(shot and white(shot, MENU_TEXT) == white(shots[0], MENU_TEXT), f'{name}: 일본어 메뉴가 원본과 같다')
 check.done()

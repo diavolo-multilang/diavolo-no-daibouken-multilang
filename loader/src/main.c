@@ -53,6 +53,7 @@ static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
     /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 알아본 게임이나 diavo*만 여기에 온다. 안내창보다 앞이어야 한다 ---- */
     if (status != LOADER_OK) {
+        start_release();            /* 안내창이 떠 있는 동안 하나 더 켠 것이 10초를 기다리지 않게 */
         if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
             MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);
         return;
