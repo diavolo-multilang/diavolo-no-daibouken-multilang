@@ -15,8 +15,7 @@ typedef struct {
     char code[16];
     wchar_t name[64], version[32];                            /* 머리말의 name, version */
     wchar_t labels[LABELS][96];
-    TextFont fonts[FONTS]; int font_count;                    /* 고를 수 있는 한글 글꼴. 첫 번째가 기본이다 */
-    int advance;                                              /* 한글 한 글자가 차지하는 폭(크기의 %). 0이면 글꼴의 원래 폭 */
+    TextFont fonts[FONTS]; int font_count;                    /* 고를 수 있는 한글 글꼴. 첫 번째가 기본이고, 다른 글꼴도 그 글꼴의 폭에 맞춘다 */
     TextRow *rows; int count;
     TextError errors[100]; int error_count;                   /* 100개까지만 적고 수는 모두 센다 */
 } TextFile;

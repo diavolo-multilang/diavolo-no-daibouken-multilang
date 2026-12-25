@@ -34,10 +34,10 @@
 
 **Interfaces (Produces):**
 - `typedef struct { wchar_t file[64], name[32]; int size, width, shift; } TextFont;`
-- `TextFile`의 `font`, `size_percent`, `width_percent`, `shift` 대신 `TextFont fonts[FONTS]; int font_count, advance;` (`FONTS`는 8, `advance`는 없으면 0)
+- `TextFile`의 `font`, `size_percent`, `width_percent`, `shift` 대신 `TextFont fonts[FONTS]; int font_count;` (`FONTS`는 8)
 - 새 이름표 `LABEL_MENU_FONT`(`menu_font`), `LABEL_MENU_EFFECTS`(`menu_effects`)
 
-- [ ] 시험: `# font: a.ttf | 가` 셋을 읽고, `size`·`width`·`shift`는 바로 위 글꼴에만 들어간다. 이름이 없으면 파일 이름이다. 아홉째 글꼴은 버린다. 값이 50~200, -20~20을 벗어나면 100, 0이다. `advance`는 50~200만 받는다.
+- [ ] 시험: `# font: a.ttf | 가` 셋을 읽고, `size`·`width`·`shift`는 바로 위 글꼴에만 들어간다. 이름이 없으면 파일 이름이다. 아홉째 글꼴은 버린다. 값이 50~200, -20~20을 벗어나면 100, 0이다.
 - [ ] 만들고 통과
 
 ### Task 2: 한 글자의 폭과 보관한 글자 비우기
@@ -45,12 +45,12 @@
 **Files:** `loader/src/glyph.c`, `loader/src/glyph.h`, `loader/src/patterns.h`, `tests/unit/test_glyph.c`
 
 **Interfaces (Produces):**
-- `typedef struct { wchar_t family[LF_FACESIZE]; int size, width, shift, advance; } GlyphFont;`
+- `typedef struct { wchar_t family[LF_FACESIZE]; int size, width, shift; } GlyphFont;`
 - `int glyph_open(const wchar_t *path, wchar_t family[LF_FACESIZE])`: 이 프로세스에서만 연다. 못 열면 0
-- `void glyph_use(const GlyphFont *font)`: 달라졌으면 우리 글꼴과 DxLib이 보관한 글자를 비운다
+- `void glyph_use(const GlyphFont *font, const GlyphFont *like)`: 글자는 `font`로 그리고 폭은 `like`의 것으로 한다. 달라졌으면 우리 글꼴과 DxLib이 보관한 글자를 비운다
 - `int glyph_install(const Image *im)`, `void glyph_flush(char *const *handles, int count, GlyphReset reset)`
 
-- [ ] 시험: 크기 8~40에서 세 글꼴의 `gmCellIncX`가 같다. 본고딕은 `advance`를 준 것과 주지 않은 것이 모든 크기에서 점까지 같다. 글자는 폭의 가운데에 온다. `glyph_flush`는 빈 자리와 만들지 않은 글꼴(+0x10이 0이 아닌 것)을 건너뛴다. 두 판에서 모양이 한 곳이다.
+- [ ] 시험: 크기 8~40과 굵기 100, 1000에서 다른 글꼴의 `gmCellIncX`가 첫 글꼴과 같고, 첫 글꼴은 전과 점까지 같다. 글자는 폭의 가운데에 온다. `glyph_flush`는 빈 자리와 만들지 않은 글꼴(+0x10이 0이 아닌 것)을 건너뛴다. 두 판에서 모양이 한 곳이다.
 - [ ] 만들고 통과
 
 ### Task 3: 효과음 네모

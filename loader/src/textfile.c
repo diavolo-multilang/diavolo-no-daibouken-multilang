@@ -64,7 +64,6 @@ static TextFont *header(TextFile *f, TextFont *font, TextFont *spare, wchar_t *l
     else if (!wcscmp(line, L"size")) font->size = number(value, 50, 200, 100);
     else if (!wcscmp(line, L"width")) font->width = number(value, 50, 200, 100);
     else if (!wcscmp(line, L"shift")) font->shift = number(value, -20, 20, 0);
-    else if (!wcscmp(line, L"advance")) f->advance = number(value, 50, 200, 0);
     else for (int i = 0; i < LABELS; i++) if (!wcscmp(line, LABEL_KEYS[i])) copy(f->labels[i], value, 96);
     return font;
 }

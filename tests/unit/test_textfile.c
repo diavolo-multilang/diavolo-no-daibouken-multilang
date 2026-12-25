@@ -16,13 +16,12 @@ static int font_is(const TextFile *f, int i, const wchar_t *file, const wchar_t 
     return !wcscmp(t->file, file) && !wcscmp(t->name, name) && t->size == size && t->width == width && t->shift == shift;
 }
 static void reads_several_fonts_with_their_own_metrics(void) {
-    TextFile *f = parse("# language: ko\n# advance: 92\n# font: hangul.otf | 본고딕\n# font: 둥근 글꼴.ttf|둥근 것  \n# size: 95\n# width: 90\n# shift: -1\n# font: plain.ttf\nあ\t가\n");
+    TextFile *f = parse("# language: ko\n# font: hangul.otf | 본고딕\n# font: 둥근 글꼴.ttf|둥근 것  \n# size: 95\n# width: 90\n# shift: -1\n# font: plain.ttf\nあ\t가\n");
     CHECK(f && f->font_count == 3); if (!f) return;
-    CHECK_INT(f->advance, 92);
     CHECK(font_is(f, 0, L"hangul.otf", L"본고딕", 100, 100, 0)); CHECK(font_is(f, 1, L"둥근 글꼴.ttf", L"둥근 것", 95, 90, -1));      /* 바로 위의 글꼴에만 쓴다 */
     CHECK(font_is(f, 2, L"plain.ttf", L"plain.ttf", 100, 100, 0));                                                          /* 이름이 없으면 파일 이름 */
-    f = parse("# language: ko\n# width: 90\n# font: a.ttf\n# size: 0\n# width: 9999\n# shift: 500\n# advance: 5\nあ\t가\n");
-    CHECK(f && f->font_count == 1 && font_is(f, 0, L"a.ttf", L"a.ttf", 100, 100, 0)); CHECK_INT(f->advance, 0);              /* 말이 안 되는 값은 무시한다 */
+    f = parse("# language: ko\n# width: 90\n# font: a.ttf\n# size: 0\n# width: 9999\n# shift: 500\nあ\t가\n");
+    CHECK(f && f->font_count == 1 && font_is(f, 0, L"a.ttf", L"a.ttf", 100, 100, 0));              /* 말이 안 되는 값은 무시한다 */
 }
 static void keeps_no_more_fonts_than_it_can(void) {
     char many[600] = "# language: ko\n"; for (int i = 0; i < FONTS + 2; i++) sprintf(many + strlen(many), "# font: %d.ttf | %d\n", i, i);
@@ -33,7 +32,7 @@ static void keeps_no_more_fonts_than_it_can(void) {
 static void leaves_out_what_the_header_does_not_say(void) {
     TextFile *f = parse("# language: en\nあ\ta");
     CHECK(f != NULL); if (!f) return;
-    CHECK(!wcscmp(f->name, L"en")); CHECK(!f->version[0]); CHECK_INT(f->font_count, 0); CHECK_INT(f->advance, 0);
+    CHECK(!wcscmp(f->name, L"en")); CHECK(!f->version[0]); CHECK_INT(f->font_count, 0);
     CHECK_STR(lookup(f, L"あ"), "a");                                     /* 마지막 줄에 줄바꿈이 없어도 읽는다 */
 }
 static void reports_bad_rows_and_keeps_the_rest(void) {

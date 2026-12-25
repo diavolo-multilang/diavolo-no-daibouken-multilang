@@ -1,6 +1,7 @@
 /* DLL이 올라오는 곳. 게임의 첫 명령이 실행되기 직전에 loader_init을 부른다.
    DllMain 안에서는 글꼴을 열거나 창을 만들 수 없으므로, 진입점을 잠깐 바꿔 그때로 미룬다. */
 #include <windows.h>
+#include "glyph.h"
 #include "guard.h"
 #include "hooks.h"
 #include "lang.h"
@@ -58,6 +59,7 @@ static void loader_init(void) {
     winapi_install(&game);
     if (!naming_install(&game)) log_line("naming screen not found: names can only be chosen from the letter grid");
     if (!menu_install(&game)) log_line("language rows not found: use F9");
+    if (!glyph_install(&game)) log_line("kept letters not found: letters already drawn keep their font until the game is started again");
     if (!pictures_install(&game)) log_line("drawing functions not found: texts in pictures stay Japanese");
     lang_use(lang_first(windows));
     ui_start();

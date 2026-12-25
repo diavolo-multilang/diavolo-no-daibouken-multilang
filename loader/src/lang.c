@@ -70,9 +70,10 @@ void lang_use(int i) {
     if (i < 0 || i >= count) return;
     const TextFile *f = langs[i].file; int filled, changed;
     if (f && f->font_count) {
-        if (font_owner != f && !glyph_load_font(in_folder(f->fonts->file))) log_line("font %ls cannot be used: keeping the current one", f->fonts->file);
-        font_owner = f;
-        glyph_set_metrics(f->fonts->size, f->fonts->width, f->fonts->shift);
+        static GlyphFont font;
+        if (font_owner != f && !glyph_open(in_folder(f->fonts->file), font.family)) log_line("font %ls cannot be used: keeping the current one", f->fonts->file);
+        font_owner = f; font.size = f->fonts->size; font.width = f->fonts->width; font.shift = f->fonts->shift;
+        if (*font.family) glyph_use(&font, &font);
     }
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
