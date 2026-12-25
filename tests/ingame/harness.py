@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 import devenv
+import server
 
 DIST = ROOT / 'build' / 'dist'
 SLOW = 40                       # 초. PC가 바쁘면 끈 게임이 완전히 끝나기까지 15초 넘게 걸린다. 그 전에는 폴더를 지울 수 없다
@@ -202,7 +203,8 @@ class Game:
     # ---- 실행 ----
     def spawn(self, env=None):
         """같은 데스크톱과 작업 개체에서 self.exe를 멈춘 채로 켠다. env는 환경 변수에 더할 것"""
-        si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name; pi = PROCESS_INFORMATION()
+        server.cut_off_all(self.dir)          # 어떤 시험의 로더도 GitHub에 닿지 않게, 프로세스를 켤 때마다 본다
+        si = STARTUPINFO();si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name; pi = PROCESS_INFORMATION()
         block = C.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in {**os.environ, **env}.items())) if env else None
         flags = 0x4 | (0x400 if env else 0)         # CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT
         if not k32.CreateProcessW(str(self.exe), None, None, None, False, flags, block, str(self.exe.parent), C.byref(si), C.byref(pi)):

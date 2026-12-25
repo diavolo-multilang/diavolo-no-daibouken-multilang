@@ -80,7 +80,7 @@ class OtherPrograms(unittest.TestCase):
         """보이지 않는 데스크톱에서 켠다. (안내창이 떴는지, 종료 코드, 기록)"""
         shutil.copyfile(self.folder / 'helper.exe', self.folder / name)
         g = harness.Game.__new__(harness.Game)
-        g.exe, g.seen, g.job, g.desktop_name = self.folder / name, set(), harness.new_job(), f'diavo-other-{os.getpid()}-{name}'
+        g.dir, g.exe, g.seen, g.job, g.desktop_name = self.folder, self.folder / name, set(), harness.new_job(), f'diavo-other-{os.getpid()}-{name}'
         g.desktop = harness.u32.CreateDesktopW(g.desktop_name, None, None, 0, 0x10000000, None)
 
         def watch():                                    # 창을 보는 스레드는 그 데스크톱으로 옮겨 간다

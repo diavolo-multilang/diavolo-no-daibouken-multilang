@@ -52,7 +52,8 @@ class Follow(unittest.TestCase):
 
     def test_releases_the_old_process_when_it_fails(self):
         g = harness.Game.__new__(harness.Game)
-        g.exe, g.addr, g.desktop_name, g.job, g.pi, g.seen = Path(sys.executable), harness.ADDR['10'], 'Default', harness.new_job(), None, set()
+        empty = tempfile.TemporaryDirectory(); self.addCleanup(empty.cleanup)
+        g.dir, g.exe, g.addr, g.desktop_name, g.job, g.pi, g.seen = Path(empty.name), Path(sys.executable), harness.ADDR['10'], 'Default', harness.new_job(), None, set()
         self.addCleanup(harness.k32.CloseHandle, g.job); self.addCleanup(harness.k32.TerminateJobObject, g.job, 0)
         old = g.pi = g.spawn(); g.seen.add(old.pid); g.spawn()
         with self.assertRaises(OSError):
