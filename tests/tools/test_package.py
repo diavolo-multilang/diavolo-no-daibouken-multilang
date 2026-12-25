@@ -76,6 +76,10 @@ class Package(unittest.TestCase):
     def test_same_sources_give_the_same_file(self):
         first = hashlib.sha256(self.zip.read_bytes()).hexdigest()
         self.assertEqual(hashlib.sha256(package.make(scan=False, folder=self.folder).read_bytes()).hexdigest(), first)
+        # zip의 시각은 2초 단위라, 잇달아 두 번 만들어서는 지금 시각을 적어도 같게 나온다
+        year, month, _ = map(int, self.version().split('.'))
+        with zipfile.ZipFile(self.zip) as z:
+            self.assertEqual({info.date_time for info in z.infolist()}, {(year, month, 1, 0, 0, 0)})
 
     def version(self):
         return self.zip.stem.split('-')[-1]
@@ -92,7 +96,10 @@ class Package(unittest.TestCase):
         self.assertEqual((version, sums), (self.version(), packed))
 
     def test_build_leaves_a_version_file_for_the_in_game_tests(self):
-        version, sums = self.listed((build.DIST / 'diavo_lang' / 'version.txt').read_bytes())
+        left = (build.DIST / 'diavo_lang' / 'version.txt').read_bytes()
+        with zipfile.ZipFile(self.zip) as z:
+            self.assertEqual(left, z.read('diavo_lang/version.txt'))      # 줄의 순서까지 같다
+        version, sums = self.listed(left)
         self.assertEqual(version, self.version())
         self.assertEqual(sums, {name: hashlib.sha256((build.DIST / name).read_bytes()).hexdigest() for name in FILES - {'diavo_lang/version.txt'}})
 
@@ -135,6 +142,14 @@ class Package(unittest.TestCase):
             package.announce(self.zip, sign.new())
         with self.assertRaises(SystemExit):
             package.announce(self.with_key(sign.new()), sign.new())
+
+    def test_does_not_announce_more_than_the_loader_takes(self):
+        secret = sign.new()
+        big = self.folder / 'big.zip'
+        with zipfile.ZipFile(big, 'w') as z:                              # 압축하지 않고 담아 32MB를 넘긴다
+            z.writestr('winmm.dll', sign.public(secret)); z.writestr('diavo_lang/version.txt', f'version: {self.version()}\n'); z.writestr('more', bytes(32 << 20))
+        with self.assertRaisesRegex(SystemExit, '32MB'):
+            package.announce(big, secret)
 
     def test_update_file_is_made_only_with_a_key(self):
         secret = sign.new()

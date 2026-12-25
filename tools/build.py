@@ -76,7 +76,7 @@ def version(text):
 def version_txt(translation, files):
     """diavo_lang/version.txt의 내용: 버전과, 함께 배포하는 파일마다의 SHA-256. 로더가 지금 버전과 플레이어가 고친 파일을 이것으로 안다.
     files는 {압축 파일 안의 이름: 내용}"""
-    sums = ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in files.items() if name != 'diavo_lang/version.txt')
+    sums = ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in sorted(files.items()) if name != 'diavo_lang/version.txt')     # build/dist와 묶음이 같은 순서가 되게
     return f'version: {translation}\n{sums}'.encode('ascii')
 
 def build_files():
