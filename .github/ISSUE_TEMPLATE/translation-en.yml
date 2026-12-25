@@ -1,0 +1,27 @@
+name: Translation feedback (English)
+description: Awkward or wrong lines, text left in Japanese, text that is cut off or leaves its box
+title: "[Translation] "
+body:
+  - type: textarea
+    id: now
+    attributes:
+      label: What does the game show now?
+      description: You can drop a screenshot here.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: How should it read?
+      description: Write the better line, or why this one feels wrong. If it comes from the manga, the anime or a game, please name it.
+  - type: input
+    id: where
+    attributes:
+      label: Where did you see it?
+      placeholder: "Example: an item description, talking to Tonio"
+  - type: input
+    id: version
+    attributes:
+      label: Translation version
+      description: Press F9 in the game. It is next to "English".
+      placeholder: "Example: 2026.12.4"

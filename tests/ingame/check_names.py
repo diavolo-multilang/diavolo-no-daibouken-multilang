@@ -33,6 +33,6 @@ with Game('10', 'names', saves={p.name: p for p in devenv.SAVES.glob('0*.dat')})
     for i in IDS:
         g.write_at(g.base + GIVEN + i * 40, 'ほぞん'.encode('cp932') + b'\0'); g.write_at(g.base + NAMED + i, b'\1')
     items, _ = bag(); check(any('보존' in i for i in items), f'후보에서 고른 이름 ほぞん이 한국어로 나온다: {items}')
-    g.open_window(); g.press('UP', 'ENTER'); g.closed(); items, _ = bag()
+    g.speak('ja'); items, _ = bag()
     check('language: ja' in g.log() and any('ほぞん' in i for i in items), f'F9로 일본어를 고르면 일본어로 나온다: {items}')
 check.done()

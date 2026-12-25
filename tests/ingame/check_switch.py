@@ -1,4 +1,4 @@
-"""언어 전환: 메뉴와 이름표가 바뀌는지, 다시 켜도 남는지, 저장할 수 없는 폴더에서도 되는지"""
+"""언어 전환: 언어마다 메뉴와 이름표가 바뀌는지, 다시 켜도 남는지, 저장할 수 없는 폴더에서도 되는지"""
 import os
 import re
 import stat
@@ -15,10 +15,6 @@ def names(g):
     return tuple(map(int, re.findall(r'(\d+) cells, (\d+) filled, (\d+) changed', g.log())[-1]))
 
 
-def switch(g):
-    g.open_window(); g.press('DOWN', 'ENTER'); g.closed()
-
-
 def difference(a, b):
     a, b = (im.crop((40, 30, 160, 150)).convert('L') for im in (a, b))
     return sum(abs(x - y) > 60 for x, y in zip(a.tobytes(), b.tobytes()))
@@ -28,15 +24,16 @@ def names_and_memory(build):
     with Game(build, 'switch') as g:
         g.start().wait_menu()
         korean = g.shot(f'switch-{build}-ko')
-        t = time.time(); g.open_window(); g.press('DOWN', 'ENTER'); g.closed()
+        t = time.time(); g.speak('ja')
         ok = g.wait(lambda: difference(korean, g.shot()) > 200, 1, 0.02)
         check(ok, f'-{build} 메뉴 글자가 {time.time() - t:.2f}초 만에 바뀐다')
         japanese = g.shot(f'switch-{build}-ja'); cells, filled, changed = names(g)
         check(filled > 2400 and changed == filled, f'-{build} 이름표 → 일본어: {cells}칸 중 글이 있는 {filled}칸, 바뀐 칸 {changed}')
-        switch(g); time.sleep(0.3); cells, filled, changed = names(g)
-        check(changed == filled, f'-{build} 이름표 → 한국어: 글이 있는 {filled}칸, 바뀐 칸 {changed}')
+        for lang, name in (('en', '영어'), ('ko', '한국어')):
+            g.speak(lang); time.sleep(0.3); cells, filled, changed = names(g)
+            check(changed == filled, f'-{build} 이름표 → {name}: 글이 있는 {filled}칸, 바뀐 칸 {changed}')
         check(difference(korean, g.shot()) < 200 < difference(korean, japanese), f'-{build} 다시 한국어 화면으로 돌아온다')
-        switch(g); check(g.quit() == 0, f'-{build} 창을 닫으면 정상으로 끝난다'); g.start().wait_menu()
+        g.speak('ja'); check(g.quit() == 0, f'-{build} 창을 닫으면 정상으로 끝난다'); g.start().wait_menu()
         check('language: ja' in g.log() and difference(japanese, g.shot()) < 200, f'-{build} 다시 켜면 마지막에 고른 일본어로 시작한다')
         check(g.untouched(), f'-{build} 원본 파일이 그대로다')
 
@@ -45,7 +42,7 @@ def read_only(build):
     def prepare(folder):
         ini = folder / 'diavo_lang' / 'settings.ini'; ini.write_text('[loader]\nlanguage=ko\n'); os.chmod(ini, stat.S_IREAD)
     with Game(build, 'readonly', prepare=prepare) as g:
-        g.start().wait_menu(); switch(g)
+        g.start().wait_menu(); g.speak('ja')
         check('language: ja' in g.log() and 'settings.ini cannot be written' in g.log(), '설정을 저장할 수 없어도 바뀌고, 기록에 남는다')
         os.chmod(g.dir / 'diavo_lang' / 'settings.ini', stat.S_IWRITE)
 

@@ -1,6 +1,6 @@
 # language: ko
 # name: 한국어
-# version: 2026.12.3
+# version: 2026.12.4
 # font: hangul.otf
 # size: 100
 # width: 100

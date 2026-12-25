@@ -47,10 +47,10 @@ def load(path=STRINGS):
     return rows
 
 
-def glossary():
-    """이름과 용어 → 한국어. 원문은 전각이고 가운뎃점이 없다"""
-    lines = GLOSSARY.read_text(encoding='utf-8-sig').splitlines()
-    return dict(line.split('\t')[:2] for line in lines[1:] if line)
+def glossary(lang='ko'):
+    """이름과 용어 → 그 언어의 말. 원문은 전각이고 가운뎃점이 없다. 정하지 않은 말은 빼고 돌려준다"""
+    head, *lines = [line.split('\t') for line in GLOSSARY.read_text(encoding='utf-8-sig').splitlines() if line]
+    return {cells[0]: cells[head.index(lang)] for cells in lines if cells[head.index(lang)]}
 
 
 def save(path, rows):

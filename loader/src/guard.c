@@ -10,11 +10,13 @@
 
 typedef int (__cdecl *CopyFn)(char *, size_t, const char *);
 typedef int (__cdecl *DrawFn)(int, int, const char *, unsigned, int, unsigned, int);
+enum { FONT_AT = 47, TITLE_FONT_AT = 108 };                            /* PATTERN_FONT_…의 첫머리에서 글꼴 번호를 적는 변수의 주소까지 */
 typedef struct { char *cell; int key; unsigned size; } Cell;          /* 우리 문장이 들어간 칸 */
 
 static CopyFn real_copy, real_append;
 static DrawFn real_draw;
 static int language, storing;
+static const int *fixed_font, *text_font, *title_font;                /* 게임이 글꼴 번호를 적어 둔 곳. 14 크기의 고정폭과 가변폭, 18 크기의 고정폭 */
 static char *data, *data_end;
 static DWORD main_thread;
 static Cell cells[16384];                                             /* 이름표는 2,542칸이고 나머지는 문장 버퍼다 */
@@ -119,14 +121,26 @@ static int __cdecl on_format(char *dst, size_t size, const char *format, ...) {
     return n;
 }
 
+/* 능력 줄은 상자가 270픽셀인데 고정폭 글꼴은 영문 한 자가 8픽셀이라 33자까지만 들어간다. 바로 위 설명 줄의 글꼴로는 40자쯤 들어간다 */
+int guard_font(int font) { return language && fixed_font && font == *fixed_font ? *text_font : font; }
+
+/* 하이 스코어의 제목은 위쪽 선의 빈틈(91~256)에 놓이는데, 시작하는 자리가 일본어 이름의 폭에 맞춰져 있다. 다른 언어에서는 빈틈의 가운데로 옮긴다 */
+int guard_x(int x, int y, const char *text, int font) {
+    int width = 0;
+    if (!language || !title_font || font != *title_font || y != 5) return x;
+    for (; *text; text++) if (*text & 0x80 && text[1]) { text++; width += 18; } else width += 10;         /* 이 글꼴은 반각 10, 한글 17, 전각 19픽셀이다 */
+    return 173 - width / 2;
+}
+
 static int __cdecl on_draw(int x, int y, const char *text, unsigned color, int font, unsigned edge, int vertical) {
-    return real_draw(x, y, text ? shown(text) : NULL, color, font, edge, vertical);
+    if (text) { text = shown(text); x = guard_x(x, y, text, font); }
+    return real_draw(x, y, text, color, guard_font(font), edge, vertical);
 }
 
 static int __cdecl on_draw_format(int x, int y, unsigned color, int font, const char *format, ...) {
     char line[2048]; va_list args; int cut;                                   /* 원래 함수의 칸도 2048바이트다 */
     va_start(args, format); compose_format(line, sizeof line, shown(format), args, shown, &cut); va_end(args);
-    return real_draw(x, y, line, color, font, 0, 0);
+    return real_draw(x, y, line, color, guard_font(font), 0, 0);
 }
 
 int guard_install(const Image *im) {
@@ -139,6 +153,9 @@ int guard_install(const Image *im) {
     if (MH_Initialize() != MH_OK) return 0;
     if (a != 1 || b != 1 || MH_CreateHook(draw, (void *)on_draw, (void **)&real_draw) != MH_OK || MH_CreateHook(draw_format, (void *)on_draw_format, NULL) != MH_OK)
         log_line("drawing functions not found: some names stay in Japanese");
+    unsigned char *text = image_find(im, PATTERN_FONT_TEXT, &a), *fixed = image_find(im, PATTERN_FONT_FIXED, &b);
+    if (a == 1 && b == 1) { text_font = *(int **)(text + FONT_AT); fixed_font = *(int **)(fixed + FONT_AT); title_font = *(int **)(fixed + TITLE_FONT_AT); }
+    else log_line("fonts not found: long ability lines and titles may leave their box");
     return 1
         && MH_CreateHook(copy, (void *)on_copy, (void **)&real_copy) == MH_OK
         && MH_CreateHook(append, (void *)on_append, (void **)&real_append) == MH_OK

@@ -23,7 +23,8 @@ typedef int (*Copy)(char *, size_t, const char *); typedef int (*Format)(char *,
 static Image im; static unsigned char *base; static Copy cpy, cat; static Format fmt; static int k, ko; static wchar_t logfile[MAX_PATH];
 
 static void finds_each_function_once(void) {
-    const struct { const char *build; unsigned cpy, cat, fmt, text, draw; } known[] = {{"10", 0x31f49f, 0x31fb55, 0x1060, 0x1ae020, 0x1adb70}, {"03", 0x31ca9f, 0x31d156, 0x1060, 0x1ab610, 0x1ab160}};
+    const struct { const char *build; unsigned cpy, cat, fmt, text, draw, fonts, fixed; } known[] = {
+        {"10", 0x31f49f, 0x31fb55, 0x1060, 0x1ae020, 0x1adb70, 0x13ce03, 0x13cf2a}, {"03", 0x31ca9f, 0x31d156, 0x1060, 0x1ab610, 0x1ab160, 0x13a5f3, 0x13a71a}};
     for (int i = 0; i < 2; i++) {
         unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
         CHECK(image_find(&x, PATTERN_STRCPY_S, &n) == m + known[i].cpy); CHECK_INT(n, 1);
@@ -31,6 +32,8 @@ static void finds_each_function_once(void) {
         CHECK(image_find(&x, PATTERN_SPRINTF_S, &n) == m + known[i].fmt); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_DRAW_TEXT, &n) == m + known[i].text); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_DRAW_FORMAT, &n) == m + known[i].draw); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_FONT_TEXT, &n) == m + known[i].fonts); CHECK_INT(n, 1);
+        CHECK(image_find(&x, PATTERN_FONT_FIXED, &n) == m + known[i].fixed); CHECK_INT(n, 1);
     }
     unsigned char *old = map_exe("KR"); Image x; if (old && image_open(&x, old)) CHECK(!guard_install(&x));
 }
@@ -78,6 +81,25 @@ static void data_file_names_change_only_on_the_way_to_the_screen(void) {
     fmt(screen, 40, cell); CHECK_STR(screen, T(L"은색"));                                                  /* 이름을 서식으로 쓰는 곳도 있다 */
     guard_switch(0, &filled, &changed); cpy(screen, 40, cell); CHECK_STR(screen, T(L"銀色")); fmt(screen, 40, "%s", cell); CHECK_STR(screen, T(L"銀色"));
 }
+/* 능력 설명만 고정폭 글꼴로 그린다. 일본어가 아니면 다른 설명과 같은 글꼴로 그린다 */
+static void ability_lines_use_the_narrow_font_in_other_languages(void) {
+    if (!base) return;
+    int filled, changed, *text = (int *)(base + 0xcac1ac), *fixed = (int *)(base + 0xcc63cc); *text = 222; *fixed = 111;
+    guard_switch(ko, &filled, &changed); CHECK_INT(guard_font(111), 222); CHECK_INT(guard_font(222), 222); CHECK_INT(guard_font(7), 7);
+    guard_switch(0, &filled, &changed); CHECK_INT(guard_font(111), 111); CHECK_INT(guard_font(222), 222);
+    *text = *fixed = 0;
+}
+static void high_score_titles_move_to_the_middle(void) {
+    if (!base) return;
+    int filled, changed, *title = (int *)(base + 0xcb7720); *title = 333;
+    guard_switch(ko, &filled, &changed);
+    CHECK_INT(guard_x(130, 5, "Outside the Hotel", 333), 88);                  /* 170픽셀이면 173의 양쪽으로 85씩 */
+    CHECK_INT(guard_x(130, 5, T(L"가나 다"), 333), 141);                       /* 한글은 한 자에 18로 본다 */
+    CHECK_INT(guard_x(130, 90, "Outside the Hotel", 333), 130);                /* 같은 글꼴을 쓰는 다른 자리 */
+    CHECK_INT(guard_x(130, 5, "Outside the Hotel", 7), 130);
+    guard_switch(0, &filled, &changed); CHECK_INT(guard_x(130, 5, "Outside the Hotel", 333), 130);
+    *title = 0;
+}
 static DWORD WINAPI elsewhere(void *cell) { cpy(cell, 40, strings_text(ko, k)); return 0; }
 static void ignores_other_threads(void) {
     if (!base) return;
@@ -88,4 +110,5 @@ static void ignores_other_threads(void) {
 TEST_MAIN(RUN(copies_without_splitting_characters) RUN(appends_without_splitting_characters)
           RUN(finds_each_function_once) RUN(protects_the_functions_inside_the_game) RUN(writes_each_cut_string_once)
           RUN(switches_only_cells_that_still_hold_our_text) RUN(data_file_names_change_only_on_the_way_to_the_screen)
+          RUN(ability_lines_use_the_narrow_font_in_other_languages) RUN(high_score_titles_move_to_the_middle)
           RUN(ignores_other_threads))

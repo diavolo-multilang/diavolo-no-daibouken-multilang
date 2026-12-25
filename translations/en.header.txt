@@ -1,0 +1,15 @@
+# language: en
+# name: English
+# version: 2026.12.4
+# help: ↑↓ Select   Enter Apply   Esc Close
+# original: original
+# name_title: Name
+# name_limit: Up to 20 letters
+# name_help: Enter: OK   Esc: letter grid
+# name_unknown: The game cannot use this character: 
+# menu: Language
+#
+# You can edit this file with Notepad. Each line is "Japanese<tab>English".
+# Do not change the Japanese side. A line is replaced only if it matches the text in the game exactly.
+# %s and %d are places for names and numbers. Keep the same ones in the same order. Write a percent sign as ％ (full-width).
+# Write a line break as \n. A line with a mistake stays in Japanese, and its number is written to log.txt.

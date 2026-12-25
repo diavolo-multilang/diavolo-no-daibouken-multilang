@@ -1,6 +1,7 @@
 import unittest
 
 from common import STRINGS, tsv
+import build
 import check
 import codes
 
@@ -30,8 +31,20 @@ class RepositoryTable(unittest.TestCase):
         self.assertEqual((len(data) - len(causes), len(causes)), (236, 297)); self.assertEqual([r.ja for r in data if not r.ko or not r.limit], [])
 
     def test_the_game_finds_the_part_it_shortens(self):
-        ko = {r.ja: r.ko for r in self.rows}                    # 자리가 좁으면 게임이 이 부분을 이름에서 찾아 S, BB로 바꾼다
-        self.assertIn(ko['ｻｲﾚﾝﾄ'], ko['ｲﾝ･ｱ･ｻｲﾚﾝﾄ･ｳｪｲのDISC']); self.assertIn(ko['ﾎﾞｰﾙﾌﾞﾚｲｶｰ'], ko['ﾎﾞｰﾙﾌﾞﾚｲｶｰ&ｽｷｬﾝのDISC'])
+        for lang in tsv.LANGS:                                  # 자리가 좁으면 게임이 이 부분을 이름에서 찾아 S, BB로 바꾼다
+            with self.subTest(lang):
+                text = {r.ja: getattr(r, lang) for r in self.rows}
+                for part, name in (('ｻｲﾚﾝﾄ', 'ｲﾝ･ｱ･ｻｲﾚﾝﾄ･ｳｪｲのDISC'), ('ﾎﾞｰﾙﾌﾞﾚｲｶｰ', 'ﾎﾞｰﾙﾌﾞﾚｲｶｰ&ｽｷｬﾝのDISC')):
+                    self.assertTrue(text[part]); self.assertIn(text[part], text[name])
+
+    def test_every_language_has_the_same_version(self):         # 묶음의 이름과 F9 창의 버전이 어긋나지 않게
+        made = {lang: build.version((STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8')) for lang in tsv.LANGS}
+        self.assertEqual(len(set(made.values())), 1, made)
+
+    def test_every_language_is_complete(self):
+        left = {'en': ('e435e29c', '8c046350')}                 # 사람이 옮기도록 비워 둔 줄. 게임에는 원문이 나온다
+        self.assertEqual({lang: [r.ja for r in self.rows if r.kind != 'never' and not getattr(r, lang) and r.id not in left.get(lang, ())]
+                          for lang in tsv.LANGS}, {lang: [] for lang in tsv.LANGS})
 
     def test_borrowed_kanji_never_appear_in_the_game(self):
         borrowed = {v.decode('cp932') for v in codes.TABLE.values() if v[0] < 0xF0}

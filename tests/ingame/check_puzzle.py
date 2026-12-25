@@ -30,7 +30,7 @@ def new_folder(build):
         check(open_puzzles(g), f'-{build} 「마소년의 문제」가 열린다')
         made = sorted(p.name for p in g.dir.iterdir() if p.is_dir())
         check(made == ['data', 'diavo_lang', '問題'], f'-{build} 만들어진 폴더: {made}')
-        g.open_window(); g.press('UP', 'ENTER'); g.closed()
+        g.speak('ja')
         check(g.title() == 'ディアボロの大冒険' + VERSION[build] + HINT, f'-{build} 일본어로 바꾼 제목: {g.title()}')
 
 

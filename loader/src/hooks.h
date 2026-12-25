@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "image.h"
 
-int  hooks_install(const Image *im);                                        /* 게임의 GetProcAddress 칸을 바꿔 문자 코드를 일본어로 고정한다. 칸이 없으면 0 */
+int  hooks_install(const Image *im);                                        /* 게임의 GetProcAddress 칸을 바꿔 문자 코드와 고정폭 글꼴을 일본어 윈도우와 같게 한다. 칸이 없으면 0 */
 void hooks_start(void);                                                     /* 글자 그리기와 메시지 처리도 우리를 지나게 한다. 문장을 바꿀 때만 부른다 */
 void hooks_override(const char *api, void *replacement, void **original);   /* 게임이 api를 찾으면 replacement를 준다 */
 void hooks_on_idle(void (*fn)(void));                                       /* 처리할 메시지가 없을 때, 곧 화면을 한 번 그릴 때마다 */

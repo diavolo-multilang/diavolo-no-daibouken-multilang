@@ -49,7 +49,9 @@ def tour(build):
         say((t[45, 100][0], t[45, 40][0]) == ('言語: 日本語', '冒険に出る') and switched(1), '고르면 일본어로 바뀐다')
         say('language=ja' in (g.dir / 'diavo_lang' / 'settings.ini').read_text(), '다음에 켤 때도 쓰도록 적는다')
         g.tap('Z', hold=0.7)
-        say(rows(g)[45, 100][0] == '언어: 한국어' and switched(2), '다시 고르면 한국어로 돌아오고, 누르고 있어도 한 번만 바뀐다')
+        t = rows(g); g.shot(f'menu-{build}-title-en')
+        say((t[45, 100][0], t[45, 40][0]) == ('Language', 'Adventure') and switched(2), '다시 고르면 영어로 바뀌고, 누르고 있어도 한 번만 바뀐다. 상자를 넘지 않게 말만 보인다')
+        g.tap('Z'); say(rows(g)[45, 100][0] == '언어: 한국어' and switched(3), '한 번 더 고르면 한국어로 돌아온다')
         say((g.state(), g.u32(g.addr['cursor'])) == (MENU, 3), '타이틀 메뉴에 그대로 있다')
 
         # ---- 설정 화면 ----
@@ -69,9 +71,11 @@ def tour(build):
         heard = g.effects(lambda: g.tap('UP', 'UP', 'DOWN', 'DOWN', 'UP', 'Z'))
         say(heard == ['이동'] * 5 + ['결정'], f'우리 줄로 들어가고 나오고 고를 때 다른 줄과 같은 소리가 한 번씩 난다 {heard}')
         t = rows(g); panel = side(g.shot(f'menu-{build}-system-ja'))
-        say((t[LEFT, y_of(0)][0], t[LEFT, y_of(OURS)][0], t[RIGHT - 48, y_of(OURS)][0]) == ('ゲームスピード', '言語', '日本語') and switched(3), '고르면 화면 전체가 일본어로 바뀐다')
+        say((t[LEFT, y_of(0)][0], t[LEFT, y_of(OURS)][0], t[RIGHT - 48, y_of(OURS)][0]) == ('ゲームスピード', '言語', '日本語') and switched(4), '고르면 화면 전체가 일본어로 바뀐다')
         g.tap('X', 'X', gap=0.4); say(panel == side(g.shot()) != before, '오른쪽 장비 칸도 바로 일본어로 바뀐다. 메뉴를 닫은 뒤와 같은 모습이다')
-        g.open_settings(); g.tap('Z', hold=0.7); say(rows(g)[LEFT, y_of(OURS)][0] == '언어' and switched(4) and cursor() == OURS, '다시 고르면 한국어로 돌아오고, 누르고 있어도 한 번만 바뀐다')
+        g.open_settings(); g.tap('Z', hold=0.7); t = rows(g); g.shot(f'menu-{build}-system-en')
+        say((t[LEFT, y_of(0)][0], t[LEFT, y_of(OURS)][0], t[RIGHT - 56, y_of(OURS)][0]) == ('Game speed', 'Language', 'English') and switched(5) and cursor() == OURS, '다시 고르면 영어로 바뀌고, 누르고 있어도 한 번만 바뀐다')
+        g.tap('Z'); say(rows(g)[LEFT, y_of(OURS)][0] == '언어' and switched(6), '한 번 더 고르면 한국어로 돌아온다')
 
         g.tap('DOWN', 'Z'); t = rows(g); g.shot(f'menu-{build}-speed'); g.tap('X')
         say(t[LEFT, y_of(OURS)][1] == t[RIGHT - 48, y_of(OURS)][1] == t[LEFT, y_of(0)][1] != white, '게임 속도를 고르는 동안은 다른 줄처럼 회색이다')
@@ -81,28 +85,28 @@ def tour(build):
 
         g.tap('UP', 'X'); closed = (LEFT, y_of(OURS)) not in rows(g); g.tap('Z'); t = rows(g)
         say(closed and cursor() == OURS and t[LEFT, y_of(OURS)][0] == '언어', '취소로 닫힌다. 다시 열면 커서가 「언어」에 남아 있다')
-        g.tap('Z'); say(switched(5) and g.untouched(), '원본 파일은 그대로다')
+        g.tap('Z'); say(switched(7) and g.untouched(), '원본 파일은 그대로다')
 
         # ---- 다시 켜기 ----
-        say(g.quit() == 0, '정상으로 끝난다')
+        code = g.quit(); say(code == 0, f'정상으로 끝난다 (종료 코드 {code})')
         g.start().wait_menu(); say(rows(g)[45, 100][0] == '言語: 日本語', '설정 화면에서 고른 언어로 다시 켜진다')
 
 
 def one_more(build):
     """이용자가 번역 파일을 하나 더 넣었을 때"""
     def add(folder):
-        (folder / 'diavo_lang' / 'en.txt').write_text('# language: en\n# name: English\n冒険に出る\tSet out\nゲームスピード\tGame speed\n', encoding='utf-8')
+        (folder / 'diavo_lang' / 'fr.txt').write_text('# language: fr\n# name: Francais\n冒険に出る\tPartir\nゲームスピード\tVitesse du jeu\n', encoding='utf-8')
         (folder / 'diavo_lang' / 'settings.ini').write_text('[loader]\nlanguage=ja\n')
 
     with Game(build, 'menu-more', prepare=add) as g:
-        g.start().wait_menu(); g.choose(3); t = rows(g)
-        check((t[45, 100][0], t[45, 40][0]) == ('Language', 'Set out'), f'-{build} 번역 파일을 더 넣으면 그 언어로도 바뀐다. 타이틀에서는 상자를 넘지 않게 말만 보인다')
-        g.begin(); g.offline(); g.open_settings(OURS); g.shot(f'menu-{build}-system-en'); seen = []
-        for width in (56, 48, 48):
-            t = rows(g); seen.append((t[LEFT, y_of(0)][0], t[LEFT, y_of(OURS)][0], t.get((RIGHT - width, y_of(OURS)), ('',))[0])); g.tap('Z')
-        check(seen == [('Game speed', 'Language', 'English'), ('게임 속도', '언어', '한국어'), ('ゲームスピード', '言語', '日本語')],
-              f'-{build} 설정 화면에서 세 언어가 차례로 돈다: ' + ' → '.join(v for *_, v in seen))
-        check(g.quit() == 0, f'-{build} 언어가 셋일 때도 정상으로 끝난다')
+        g.start().wait_menu(); g.choose(3); g.tap('Z'); t = rows(g)
+        check((t[45, 100][0], t[45, 40][0]) == ('Language', 'Partir'), f'-{build} 번역 파일을 더 넣으면 그 언어로도 바뀐다. 없는 말은 영어로 보인다')
+        g.begin(); g.offline(); g.open_settings(OURS); seen = []
+        for _ in range(4):
+            t = rows(g); seen.append((t[LEFT, y_of(0)][0], t[LEFT, y_of(OURS)][0], next((v for (x, y), (v, _) in t.items() if y == y_of(OURS) and x > LEFT), ''))); g.tap('Z')
+        check(seen == [('Vitesse du jeu', 'Language', 'Francais'), ('게임 속도', '언어', '한국어'), ('ゲームスピード', '言語', '日本語'), ('Game speed', 'Language', 'English')],
+              f'-{build} 설정 화면에서 네 언어가 차례로 돈다: ' + ' → '.join(v for *_, v in seen))
+        check(g.quit() == 0, f'-{build} 언어가 넷일 때도 정상으로 끝난다')
 
 
 builds = [b for b in ('10', '03') if available(b)]

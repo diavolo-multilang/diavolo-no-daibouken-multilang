@@ -4,7 +4,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from harness import Check, Game, available, japanese_codepage, parallel, white
+from harness import LANGS, Check, Game, available, japanese_codepage, parallel, white
 import analyze
 
 check = Check()
@@ -24,7 +24,8 @@ def no_translation(folder):
 
 
 def empty_translation(folder):
-    (folder / 'diavo_lang' / 'ko.txt').write_text('# language: ko\n# name: 한국어\n', encoding='utf-8')
+    for lang in LANGS[1:]:
+        (folder / 'diavo_lang' / f'{lang}.txt').write_text(f'# language: {lang}\n# name: {lang}\n', encoding='utf-8')
 
 
 def refused(build, slot, prepare, word):

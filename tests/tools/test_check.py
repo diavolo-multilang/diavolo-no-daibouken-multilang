@@ -2,6 +2,7 @@ import unittest
 
 from common import row
 import check
+import screen
 import tsv
 
 
@@ -49,36 +50,74 @@ class Check(unittest.TestCase):
         self.assertEqual(rid, row('開始地点').id); self.assertIn('10', text); self.assertIn('9', text)
 
     def test_warnings(self):
-        self.assertEqual(names(row('%sは倒れた', '%s은(는) 쓰러졌다', limit=20), which=1), ['may-overflow', 'wide'])
-        self.assertEqual(names(row('短い', '짧지 않다'), which=1), ['wide'])
+        self.assertEqual(names(row('%sは倒れた', '%s은(는) 쓰러졌다', limit=20), which=1), ['may-overflow'])
         self.assertEqual(names(row('ゴゴゴゴ', 'ゴ 고고'), which=1), ['kana'])
         self.assertEqual(names(row('さ し す', 'さ し す'), which=1), [])                     # 일부러 그대로 둔 문장
 
     def test_a_particle_mark_counts_as_one_particle(self):      # "을(를)"은 화면에서 한 글자로 줄어든다
-        self.assertEqual(names(row('%sを拾った', '%s을(를) 주웠다.', limit=40), which=1), ['wide'])
-        self.assertEqual(names(row('%sを使った', '%s을(를) 사용했다.', limit=40), which=1), ['may-overflow', 'wide'])
-        self.assertEqual(names(row('%sになった', '%s(으)로 바뀐다', limit=41), which=1), ['wide'])
-        self.assertEqual(names(row('%sになった', '%s(으)로 바뀐다', limit=40), which=1), ['may-overflow', 'wide'])
+        self.assertEqual(names(row('%sを拾った', '%s을(를) 주웠다.', limit=40), which=1), [])
+        self.assertEqual(names(row('%sを使った', '%s을(를) 사용했다.', limit=40), which=1), ['may-overflow'])
+        self.assertEqual(names(row('%sになった', '%s(으)로 바뀐다', limit=41), which=1), [])
+        self.assertEqual(names(row('%sになった', '%s(으)로 바뀐다', limit=40), which=1), ['may-overflow'])
 
     def test_the_note_tells_which_names_come_in(self):
         def warned(note):
             return names(row('%sに', '%s에게 달라붙었다!', limit=40, note=note), which=1)
-        self.assertEqual(warned(''), ['may-overflow', 'wide'])                               # 모르면 가장 긴 아이템 이름으로 본다
-        self.assertEqual(warned('%s: 적 이름'), ['wide'])
-        self.assertEqual(warned('%s: 색 이름'), ['wide'])
+        self.assertEqual(warned(''), ['may-overflow'])                                       # 모르면 가장 긴 아이템 이름으로 본다
+        self.assertEqual(warned('%s: 적 이름'), [])
+        self.assertEqual(warned('%s: 색 이름'), [])
 
     def test_names_follow_the_glossary(self):
         terms = {'ディアボロ': '디아볼로', 'キングクリムゾン': '킹 크림슨', 'レクイエム': '레퀴엠', 'ラット': '랫', '波紋': '파문'}
         def missing(ja, ko, **more):
-            return [w[2] for w in check.run([row(ja, ko, **more)], terms)[1] if w[1] == 'term']
+            return [w[2] for w in check.run([row(ja, ko, **more)], {'ko': terms})[1] if w[1] == 'term']
         self.assertIn('디아볼로', missing('ﾃﾞｨｱﾎﾞﾛのDISC', '디아보로 DISC')[0])                # 반각 가타카나도 같은 이름이다
         self.assertEqual(missing('ｷﾝｸﾞ･ｸﾘﾑｿﾞﾝとキングクリムゾン', '킹 크림슨과 킹 크림슨'), [])   # 가운뎃점은 있어도 없어도 된다
         self.assertEqual(len(missing('キング・クリムゾン・レクイエム', '킹크림슨 진혼곡')), 2)   # 띄어쓰기도 용어표와 같아야 한다
         self.assertEqual(missing('プラットホーム', '승강장'), [])                               # 다른 낱말의 일부
         self.assertEqual(missing('波紋疾走', '오버드라이브', note='용어: 기술 이름은 오버드라이브'), [])
 
+    def test_english_names_follow_the_glossary(self):
+        terms = {'キラークイーン': 'Killer Queen', '罠': 'trap'}
+        def missing(ja, en, **more):
+            return [w[2] for w in check.run([row(ja, en=en, **more)], {'ko': {'罠': '함정'}, 'en': terms})[1] if w[1] == 'term']
+        self.assertIn('Killer Queen', missing('ｷﾗｰｸｲｰﾝのDISC', 'Deadly Queen DISC')[0])
+        self.assertEqual(missing('罠だ！', 'TRAP!'), [])                                       # 문장의 처음이나 외치는 말에서는 대문자로 쓴다
+        self.assertEqual(missing('罠だ！', 'Watch out!', note='term: the line has no room'), [])
+        self.assertEqual(len(missing('罠だ！', 'Watch out!', note='용어: 한국어만의 이유')), 1)
+
+    def test_english_uses_only_plain_letters(self):
+        def wrong(en):
+            return names(row('あ', en=en))
+        self.assertEqual([wrong(en) for en in ('Café', '“Hi”', 'It’s', 'Wait…', '가', 'Ａ', 'a\\b', 'tab\there')], [['character']] * 8)      # 게임에 없거나 전각으로 벌어지고, 역슬래시는 ¥로 보인다
+        self.assertEqual([wrong(en) for en in ("It's 50％ off! ♪", '☆ "Hi" ~ (x) → 1/2', 'two\nlines')], [[]] * 3)
+
+    def test_text_must_fit_its_place_on_the_screen(self):
+        def wide(ko, font, room, ja='最高記録'):
+            r = row(ja, ko)
+            return [e[1:] for e in check.run([r], {}, {r.id: [screen.Place('창', font, room)]})[0]]
+        self.assertEqual(wide('가 나', 13, 39), [])                                          # 15 + 9 + 15픽셀
+        (name, text), = wide('가 나', 13, 38)
+        self.assertEqual(name, 'too-wide'); self.assertIn('창', text); self.assertIn('39', text); self.assertIn('38', text)
+        self.assertEqual([len(wide('%d점', 13, room, '%d点')) for room in (42, 41)], [0, 1])     # 수는 세 자리로 본다
+        self.assertEqual([len(wide('%s을(를)', 13, room, '%sを')) for room in (15, 14)], [0, 1])  # 이름은 길이를 모르므로 빼고, 조사는 하나만 센다
+
+    def test_a_text_without_a_place_must_fit_the_message_window(self):
+        def wide(ko, **more):
+            return names(row('あ', ko, **more))
+        self.assertEqual((wide('가' * 19, limit=40), wide('가' * 21)), ([], ['too-wide']))           # 글꼴 3으로 312픽셀
+        self.assertEqual((wide('W' * 22, limit=40), wide('W' * 22, limit=30)), ([], ['too-wide']))       # 칸이 20이나 30바이트면 이름이다: 285픽셀
+        self.assertEqual(wide('가' * 20 + '\n' + '가' * 20), [])                                    # 줄마다 따로 잰다
+
+    def test_a_cause_of_death_is_measured_with_the_word_around_it(self):
+        cause, frame = row('餓死して', '굶어서', limit=40), row('%s死亡', '%s 사망', limit=50)
+        def wide(room):
+            return [e[1] for e in check.run([cause, frame], {}, {cause.id: [screen.Place('사망 목록', 13, room)]})[0]]
+        self.assertEqual((wide(84), wide(83)), ([], ['too-wide']))                            # 굶어서 45 + 빈칸 9 + 사망 30
+
     def test_glossary_file(self):
-        self.assertEqual(tsv.glossary()['ディアボロ'], '디아볼로')
+        self.assertEqual((tsv.glossary()['ディアボロ'], tsv.glossary('en')['ディアボロ']), ('디아볼로', 'Diavolo'))
+        self.assertNotIn('', tsv.glossary('en').values())                                     # 영어를 정하지 않은 말은 견주지 않는다
 
 
 if __name__ == '__main__':

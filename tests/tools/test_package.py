@@ -1,4 +1,5 @@
 import hashlib
+import re
 import tempfile
 import unittest
 import zipfile
@@ -8,7 +9,10 @@ import common
 import package
 from common import row
 
-FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/hangul.otf', 'diavo_lang/README.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt'}
+FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/hangul.otf', 'diavo_lang/README.txt', 'diavo_lang/README-en.txt',
+         'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt'}
+READMES = {'README.txt': ('F9', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
+           'README-en.txt': ('F9', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
 
 
 class Package(unittest.TestCase):
@@ -24,15 +28,27 @@ class Package(unittest.TestCase):
     def test_is_named_after_the_translation(self):
         self.assertRegex(self.zip.name, r'^diavolo-multilang-2026\.\d+\.\d+\.zip$')
 
-    def test_readme_is_filled_in_and_opens_in_notepad(self):
-        with zipfile.ZipFile(self.zip) as z:
-            raw = z.read('diavo_lang/README.txt')
-        text = raw.decode('utf-8-sig')
-        self.assertTrue(raw.startswith(b'\xef\xbb\xbf') and text.count('\n') == text.count('\r\n'))
-        self.assertNotIn('{', text)
-        self.assertIn(self.zip.stem.split('-')[-1], text)
-        for word in ('F9', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'):
-            self.assertIn(word, text)
+    def test_readmes_are_filled_in_and_open_in_notepad(self):
+        for name, words in READMES.items():
+            with self.subTest(name):
+                with zipfile.ZipFile(self.zip) as z:
+                    raw = z.read(f'diavo_lang/{name}')
+                text = raw.decode('utf-8-sig')
+                self.assertTrue(raw.startswith(b'\xef\xbb\xbf') and text.count('\n') == text.count('\r\n'))
+                self.assertNotIn('{', text)
+                self.assertIn(self.zip.stem.split('-')[-1], text)
+                self.assertEqual([w for w in words if w not in text], [])
+
+    def test_every_language_has_the_same_version_and_labels(self):
+        """F9 창과 안내문에 버전이 하나로 나온다. 빠진 문구는 로더가 영어로 채우므로, 한국어 파일에서 빠지면 영어가 섞인다"""
+        labels = {}
+        for lang in ('ko', 'en'):
+            with zipfile.ZipFile(self.zip) as z:
+                text = z.read(f'diavo_lang/{lang}.txt').decode('utf-8-sig')
+            labels[lang] = dict(re.findall(r'^# (\w+): ([^\r\n]+)', text, re.M))
+            self.assertEqual((labels[lang]['language'], labels[lang]['version']), (lang, self.zip.stem.split('-')[-1]))
+        fitting = {'font', 'size', 'width', 'shift'}              # 글꼴 맞추기. 게임의 글꼴로 나오는 언어에는 없다
+        self.assertEqual(set(labels['ko']) - fitting, set(labels['en']) - fitting)
 
     def test_same_sources_give_the_same_file(self):
         first = hashlib.sha256(self.zip.read_bytes()).hexdigest()

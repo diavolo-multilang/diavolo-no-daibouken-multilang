@@ -1,6 +1,7 @@
 #include "hooks.h"
 #include "glyph.h"
 #include <string.h>
+#include <wchar.h>
 
 static struct { const char *api; void *replacement, **original; } table[32];
 static int count;
@@ -23,6 +24,17 @@ static FARPROC WINAPI get_proc_address(HMODULE module, LPCSTR name) {
 
 /* 한국어 윈도우는 949를 돌려줘 게임이 일본어를 한국어로 읽는다 */
 static UINT WINAPI japanese_codepage(void) { return 932; }
+
+/* 게임은 고정폭 글꼴을 「MS ゴシック」이라고 적었는데 그런 이름은 없다(진짜 이름은 전각 ＭＳ). 없는 이름이면 윈도우가 알아서 고르고,
+   한국어 윈도우는 굴림체를 준다. 그 글꼴은 줄 간격이 있어 DxLib이 한 단계 더 크게 만들고, 글이 상자 밖으로 나간다 */
+typedef HFONT (WINAPI *FontFn)(int, int, int, int, int, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, LPCWSTR);
+static FontFn real_font;
+
+static HFONT WINAPI create_font(int height, int width, int escapement, int orientation, int weight, DWORD italic, DWORD underline, DWORD strike,
+                                DWORD charset, DWORD precision, DWORD clip, DWORD quality, DWORD pitch, LPCWSTR name) {
+    if (name && !wcscmp(name, L"MS ゴシック")) name = L"ＭＳ ゴシック";
+    return real_font(height, width, escapement, orientation, weight, italic, underline, strike, charset, precision, clip, quality, pitch, name);
+}
 
 /* ---- 메시지 처리 ----
    DxLib은 화면을 그릴 때마다 메시지가 있는지 엿보고, 있으면 하나씩 꺼낸다.
@@ -52,6 +64,7 @@ int hooks_install(const Image *im) {
     void **slot = image_import(im, "KERNEL32.dll", "GetProcAddress"), *ours = (void *)get_proc_address;
     if (!slot) return 0;
     hooks_override("GetOEMCP", (void *)japanese_codepage, NULL);
+    hooks_override("CreateFontW", (void *)create_font, (void **)&real_font);
     find = *slot;
     return image_poke(slot, &ours, sizeof ours);
 }

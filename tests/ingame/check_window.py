@@ -44,10 +44,11 @@ with Game('10', f'window-{os.getpid()}') as g:
     g.open_window(); g.shot('window-ja', LANG_WINDOW); g.press('ENTER')
     check(g.closed() and text(g) == '冒険に出る'.encode('cp932'), '처음 선택은 지금 언어다')
     g.open_window(); g.press('DOWN', 'Z')
-    check(g.closed() and text(g) == korean, '아래로 넘어가면 처음으로 돌아오고, 게임처럼 Z로도 고른다')
+    check(g.closed() and text(g) == b'Adventure', '아래로 넘어가면 처음으로 돌아오고, 게임처럼 Z로도 고른다')
+    g.open_window(); g.shot('window-en', LANG_WINDOW); g.press('ESC'); g.closed()
 
     g.open_window(); h = g.window(LANG_WINDOW)
-    row = 1; x, y = 60, 44 + 28 * row + 10                    # 둘째 줄 가운데쯤
+    row = 2; x, y = 60, 44 + 28 * row + 10                    # 셋째 줄 가운데쯤
     u32.PostMessageW(h, 0x200, 0, y << 16 | x); u32.PostMessageW(h, 0x201, 1, y << 16 | x); u32.PostMessageW(h, 0x202, 0, y << 16 | x)
     check(g.closed() and text(g) == '冒険に出る'.encode('cp932'), '마우스로 누르면 바뀐다')
     check(g.alive() and g.state() == state, '게임은 메뉴 그대로 살아 있다')

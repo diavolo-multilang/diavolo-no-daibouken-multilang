@@ -25,7 +25,7 @@ class Player:
 
     def tap(self, *names):
         for n in names:
-            self.keys.append(n); self.g.tap(n, hold=0.03, gap=0.03)
+            self.keys.append(n); self.g.tap(n, hold=0.03, gap=0.03, sure=False)
 
     def switch(self, place):
         """F9로 다음 언어를 고른다"""

@@ -18,7 +18,7 @@ with Game('10', 'death', saves={p.name: p for p in devenv.SAVES.glob('0*.dat')})
     g.write_at(g.base + HP, struct.pack('<i', 1)); g.write_at(g.base + FOOD, bytes(4)); end = time.time() + 40
 
     def look(*keys):
-        seen.update((t[4], 1) for t in g.texts(0.1, lambda: g.tap(*keys, hold=0.04, gap=0.08)) if t[4].strip())
+        seen.update((t[4], 1) for t in g.texts(0.1, lambda: g.tap(*keys, hold=0.04, gap=0.08, sure=False)) if t[4].strip())
     while time.time() < end and not any('재기불능' in t for t in seen):
         look('LEFT', 'RIGHT')
     check(any('재기불능' in t for t in seen), '배가 고픈 채로 걸으면 쓰러진다')

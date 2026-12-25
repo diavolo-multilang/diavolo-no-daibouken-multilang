@@ -1,0 +1,54 @@
+# Diavolo no Daibouken: multi-language translation
+
+[한국어](README.md)
+
+This project adds a language selection to **ディアボロの大冒険 0.16** (Diavolo no Daibouken, "Diavolo's Great Adventure"), a free JoJo's Bizarre Adventure roguelike made by fans. The original Japanese game stays as it is, and you can switch between English, Korean and Japanese while the game is running.
+
+It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` are never changed, and they are not in this repository or in the download.
+
+5,294 of the 5,296 lines are in English; the other two are shown in Japanese. The text was made with AI, directly from the Japanese. Names and terms follow the English version of JoJo's Bizarre Adventure: All-Star Battle R, but Stands keep their original names (`Killer Queen`, not a changed name). No person has checked every line yet, so please tell us when something reads wrong.
+
+## How to use
+
+1. Download the zip file from [Releases](../../releases).
+2. Put `winmm.dll` and the `diavo_lang` folder from it next to `diavo.exe` of the original Japanese game.
+3. Start the game and choose "Language" on the title menu. During the game, open A → Setup → System → Language, or press F9.
+
+It does not work with a `diavo.exe` that was already patched. Moving save files, naming items and removing the translation are explained in the [player guide](docs/README-player-en.txt).
+
+Text that is part of a picture stays in Japanese: dungeon names, the title logo and sound effects.
+
+## Feedback
+
+Please report awkward lines and errors in [Issues](../../issues/new/choose). A screenshot and `diavo_lang\log.txt` help a lot. `log.txt` does not contain folder paths or your user name.
+
+## Fixing the translation
+
+All text is in one file, [`translations/strings.tsv`](translations/strings.tsv). You can edit it on GitHub without installing anything.
+
+1. Open the file and press the pencil button (Edit this file).
+2. Find the line with Ctrl+F and change the `en` column. The columns are separated by tab characters, so do not delete the tabs. Leave `id` and `ja` as they are.
+3. Press "Commit changes" to make a pull request.
+
+A pull request is checked automatically. If a line is too long for its place or a `%s` is missing, you get a red mark and the reason for each line. Do not save the file with Excel; it changes quotation marks and lines that start with `=`.
+
+The rules for style, length and names are in the [translation guide](docs/translation-guide-en.md) and the [glossary](translations/glossary.tsv).
+
+To see a change in the game first, edit `diavo_lang\en.txt` in your game folder with Notepad and start the game again. Then make the same change in `strings.tsv`.
+
+## Adding another language
+
+A language is one text file in the `diavo_lang` folder. Copy `en.txt` under another name, change `language` and `name` in its first two lines, and translate the lines. It then appears in the F9 window and in the game's "Language" row. Letters that the game cannot draw, such as `é` or `ü`, do not work yet. If you want to add a language to this repository, please open an issue first, because the table needs a new column.
+
+## How it works
+
+The game loads `winmm.dll` from its own folder first. This DLL points the game to the translated lines, adds the "Language" rows, and shows the F9 window and the window for naming items. Sound still goes to the real `winmm.dll` of Windows. If it does not know the `diavo.exe` it finds, it changes nothing and tells you why.
+
+Building and testing are described in [README.md](README.md#만들기와-시험) (in Korean); the commands there are the same for every language.
+
+## License
+
+- Code made in this repository: [Unlicense](LICENSE). Anyone may use, change and share it without conditions.
+- `assets/hangul.otf`: part of Noto Sans CJK KR, SIL Open Font License 1.1 (`assets/OFL.txt`)
+- `loader/third_party/minhook`: MinHook, BSD 2-Clause License
+- The game and its Japanese text belong to their authors.

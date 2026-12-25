@@ -29,6 +29,20 @@ static void other_functions_are_the_real_ones(void) {
 static void the_game_thinks_the_system_is_japanese(void) {
     CHECK_INT(((UINT (WINAPI *)(void))lookup(kernel, "GetOEMCP"))(), 932);
 }
+/* 게임이 적어 둔 「MS ゴシック」은 없는 이름이다. 일본어 윈도우만 ＭＳ ゴシック을 주고, 다른 윈도우는 더 넓은 글꼴을 준다 */
+typedef HFONT (WINAPI *CreateFn)(int, int, int, int, int, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, LPCWSTR);
+static const wchar_t *face(CreateFn create, const wchar_t *name) {
+    static wchar_t out[2][LF_FACESIZE]; static int turn; wchar_t *got = out[turn ^= 1]; HDC dc = CreateCompatibleDC(NULL);
+    HGDIOBJ old = SelectObject(dc, create(16, 0, 0, 0, 1000, 0, 0, 0, DEFAULT_CHARSET, 0, 0, NONANTIALIASED_QUALITY, FIXED_PITCH, name));
+    GetTextFaceW(dc, LF_FACESIZE, got); DeleteObject(SelectObject(dc, old)); DeleteDC(dc); return got;
+}
+static void the_game_gets_the_fixed_width_font_it_means(void) {
+    CreateFn ours = (CreateFn)lookup(gdi, "CreateFontW"), theirs = (CreateFn)real(gdi, "CreateFontW");
+    CHECK(!wcscmp(face(ours, L"MS ゴシック"), face(theirs, L"ＭＳ ゴシック")));
+    CHECK(!wcscmp(face(ours, L"ＭＳ Ｐゴシック"), face(theirs, L"ＭＳ Ｐゴシック")));
+    CHECK(!wcscmp(face(ours, L"Arial"), L"Arial"));
+    CHECK(!wcscmp(face(ours, NULL), face(theirs, NULL)));
+}
 static void nothing_else_changes_until_we_start(void) {        /* 쓸 수 없는 실행 파일이면 여기까지만 한다 */
     CHECK(lookup(gdi, "GetGlyphOutlineW") == real(gdi, "GetGlyphOutlineW"));
     HMODULE user = LoadLibraryW(L"user32.dll"); CHECK(lookup(user, "PeekMessageW") == real(user, "PeekMessageW"));
@@ -65,5 +79,6 @@ static void catches_its_key_on_the_first_press_only(void) {
     PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F8, 1); CHECK_INT(pump(), -VK_F8); CHECK_INT(keys, 1);      /* 다른 키는 그대로 */
 }
 TEST_MAIN(RUN(installs_into_the_import_table) RUN(other_functions_are_the_real_ones) RUN(the_game_thinks_the_system_is_japanese)
+          RUN(the_game_gets_the_fixed_width_font_it_means)
           RUN(nothing_else_changes_until_we_start) RUN(glyphs_go_through_us) RUN(new_replacements_can_be_added)
           RUN(calls_back_once_per_frame) RUN(catches_its_key_on_the_first_press_only))

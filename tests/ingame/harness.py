@@ -26,10 +26,15 @@ import devenv
 DIST = ROOT / 'build' / 'dist'
 SHOTS = ROOT / 'build' / 'shots'
 SOURCES = devenv.GAMES
+LANGS = ['ja', *sorted(p.name.split('.')[0] for p in (ROOT / 'translations').glob('*.header.txt'))]      # 로더가 언어를 늘어놓는 차례
 # 시험 도구만 쓰는 위치 (RVA). 로더는 이런 고정 위치를 쓰지 않는다.
+# bag: 가방의 기록(60바이트씩, 1번부터), items: 든 물건 수, known: 물건마다 확인되었는지, causes: 겪은 사망 원인의 번호(2바이트씩, 1번부터),
+# factors: 칭호마다 얻었는지, cause_page·factor_page: 두 목록에서 보고 있는 쪽
 ADDR = {
-    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c, draw=0x1ae020, naming=0x101cc0, setting=0xcb7727, place=0xc263ac, play=0x18f400, effects=0xc25f40),
-    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210, draw=0x1ab610, naming=0xff930, setting=0xcb3243, place=0xc223ac, play=0x18ca00, effects=0xc21f40),
+    '10': dict(read_keys=0x137ce0, get_keys=0x1bdd30, active=0x1a61c0, state=0xcb6e3c, cursor=0xd241ec, puzzles=0xd241c8, puzzle_names=0xcb1830, codepage=0x205a91, connect=0x430228, mci=0x43020c, draw=0x1ae020, naming=0x101cc0, setting=0xcb7727, place=0xc263ac, play=0x18f400, effects=0xc25f40,
+               bag=0xc35850, items=0xc194c8, known=0xcd3970, causes=0xcc51c8, cause_page=0xcb6e1c, factors=0xc3a1f0, factor_page=0xcab540),
+    '03': dict(read_keys=0x135580, get_keys=0x1bb320, active=0x1a37c0, state=0xcb2958, cursor=0xd1fd34, puzzles=0xd1fd0c, puzzle_names=0xcad034, codepage=0x2030c1, connect=0x42d22c, mci=0x42d210, draw=0x1ab610, naming=0xff930, setting=0xcb3243, place=0xc223ac, play=0x18ca00, effects=0xc21f40,
+               bag=0xc31850, items=0xc154c8, known=0xccf488, causes=0xcc0ce8, cause_page=0xcb293c, factors=0xc361f0, factor_page=0xca7064),
 }
 ADDR['kr'] = ADDR['10']
 KEY = dict(F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
@@ -145,12 +150,13 @@ class Game:
         return self
 
     def _install_keys(self):
-        """게임이 키를 읽는 호출 하나를 바꿔, 진짜 키에 시험용 키를 더하고 읽은 횟수를 센다"""
+        """게임이 키를 읽는 호출 하나를 바꿔, 진짜 키에 시험용 키를 더하고 읽은 횟수를 센다.
+        시험용 키는 한 바이트에 하나씩이다. 적힌 수만큼 읽는 동안 눌려 있고, 255면 지울 때까지 눌려 있다"""
         a = self.addr; self.inj = k32.VirtualAllocEx(self.pi.process, None, 0x1000, 0x3000, 0x40)
         stub, count = self.inj + 0x200, self.inj + 0x400
         code = (bytes.fromhex('8b442404 50 e8') + struct.pack('<i', self.base + a['get_keys'] - (stub + 10))
                 + bytes.fromhex('83c404 56 57 51 8b7c2410 be') + struct.pack('<I', self.inj)
-                + bytes.fromhex('b900010000 8a06 0807 46 47 49 75f7 59 5f 5e ff05') + struct.pack('<I', count) + bytes.fromhex('31c0 c3'))
+                + bytes.fromhex('b900010000 8a06 84c0 7409 c60701 3cff 7402 fe0e 46 47 49 75ec 59 5f 5e ff05') + struct.pack('<I', count) + bytes.fromhex('31c0 c3'))
         self.write_at(stub, code)
         site = self.base + a['read_keys'] + 0x1b
         assert self.read_at(site, 1) == b'\xe8'
@@ -251,6 +257,7 @@ class Game:
         return self.u32(self.addr['state'])
 
     def frames(self):
+        """게임이 키를 읽은 횟수. 게임이 움직이는 동안 늘어난다"""
         return struct.unpack('<I', self.read_at(self.inj + 0x400, 4))[0]
 
     # ---- 창 ----
@@ -307,15 +314,17 @@ class Game:
         return [] if now == want else [va + i for i in range(size) if now[i] != want[i] and va + i not in ours]
 
     # ---- 게임 함수 부르기 ----
-    def call(self, rva):
-        """주 스레드가 다음에 키를 읽을 때 인자 없는 게임 함수 하나를 한 번 부르게 한다"""
+    def call(self, rva, word, value):
+        """주 스레드가 다음에 키를 읽을 때, word에 2바이트 값을 적고 바로 이어서 인자 없는 게임 함수 하나를 한 번 부르게 한다.
+        값을 밖에서 미리 적으면 부르기 전에 게임이 다시 적어 버릴 때가 있다"""
         room, flag, stub = self.inj + 0x600, self.inj + 0x6f0, self.inj + 0x200; first = self.read_at(stub, 5)
         if first[0] != 0xe9:
             rel = lambda to, at: struct.pack('<i', to - (at + 4))
-            code = b'\x83\x3d' + struct.pack('<I', flag) + b'\x00\x74\x11\xc7\x05' + struct.pack('<II', flag, 0) + b'\x60\xe8'     # cmp [flag], 0; je; mov [flag], 0; pushad; call
+            code = b'\x83\x3d' + struct.pack('<I', flag) + b'\x00\x74\x1d\xc7\x05' + struct.pack('<II', flag, 0) + b'\x60'          # cmp [flag], 0; je; mov [flag], 0; pushad
+            code += b'\x66\xa1' + struct.pack('<I', flag + 4) + b'\x66\xa3' + struct.pack('<I', self.base + word) + b'\xe8'       # mov ax, [flag + 4]; mov [word], ax; call
             code += rel(self.base + rva, room + len(code)) + b'\x61' + first + b'\xe9'
             self.write_at(room, code + rel(stub + 5, room + len(code))); self.write_at(stub, b'\xe9' + rel(room, stub + 1))
-        self.write_at(flag, b'\1\0\0\0')
+        self.write_at(flag + 4, struct.pack('<H', value)); self.write_at(flag, b'\1\0\0\0')
 
     # ---- 화면에 그리는 글 ----
     def texts(self, seconds=0.3, meanwhile=None):
@@ -326,7 +335,7 @@ class Game:
         self.write_at(self.ring - 4, bytes(4))
         if meanwhile:
             meanwhile()
-        time.sleep(seconds)
+        n = self.frames(); time.sleep(seconds); self.wait(lambda: self.frames() > n + 1, 2, 0.01)   # PC가 바쁘면 그동안 한 장면도 다 그리지 못한다
         count = min(struct.unpack('<I', self.read_at(self.ring - 4, 4))[0], 4096); data = self.read_at(self.ring, count * 128); out = {}
         for i in range(0, len(data), 128):
             x, y, colour, font = struct.unpack_from('<iiIi', data, i); raw = data[i + 16:i + 128].split(b'\0')[0]
@@ -366,10 +375,17 @@ class Game:
         self.write_at(site + 1, struct.pack('<i', room - (site + 5)))
 
     # ---- 조작 ----
-    def tap(self, *names, hold=0.06, gap=0.25):
+    def tap(self, *names, hold=0.06, gap=0.25, sure=True):
+        """키를 차례로 누른다. 게임이 딱 한 번 읽는 동안만 눌러서, PC가 바빠도 놓치거나 두 번 먹히지 않는다.
+        길게 누를 때와 sure를 끌 때는 hold초 동안 누른다. 대사가 나오는 동안에는 게임이 키를 드문드문 읽으므로, 거듭 누르는 곳에서는 sure를 끈다"""
         for n in names:
-            self.write_at(self.inj + KEY[n], b'\x01'); time.sleep(hold)
-            self.write_at(self.inj + KEY[n], b'\x00'); time.sleep(gap)
+            key = self.inj + KEY[n]; once = sure and hold < 0.3; end = time.time() + 1
+            self.write_at(key, b'\1' if once else b'\xff'); time.sleep(hold)
+            while once and time.time() < end and self.alive() and self.read_at(key, 1) != b'\0':
+                time.sleep(0.005)
+            if self.alive():
+                self.write_at(key, b'\0')
+            time.sleep(gap)
 
     def post_key(self, vk, cls=None, repeat=False):
         h = self.window(cls)
@@ -387,6 +403,11 @@ class Game:
         for n in names:
             if self.window(LANG_WINDOW):
                 self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
+
+    def speak(self, lang):
+        """언어 창에서 그 언어를 고른다"""
+        now = re.findall(r'language: (\w+)', self.log())[-1]; self.open_window()
+        self.press(*['DOWN'] * ((LANGS.index(lang) - LANGS.index(now)) % len(LANGS)), 'ENTER'); return self.closed()
 
     def closed(self, timeout=3):
         """언어 창이 닫히고 게임이 다시 움직이기 시작할 때까지"""
@@ -443,7 +464,7 @@ class Game:
         while not self.playing():
             if time.time() - t > timeout:
                 raise AssertionError('조작할 수 있는 곳까지 가지 못했다')
-            self.tap('Z', hold=0.04, gap=0.06)
+            self.tap('Z', hold=0.04, gap=0.06, sure=False)
         time.sleep(0.5); return self
 
     def open_settings(self, row=None):
