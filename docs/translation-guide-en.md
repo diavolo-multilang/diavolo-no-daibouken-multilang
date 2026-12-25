@@ -71,6 +71,7 @@ A quotation that continues on the next row is closed on its last row only.
 - **Causes of death**: words that fit after "Died": `bitten by Nukesaku`. The game shows `Died bitten by Nukesaku`. The death list also puts a number in front, so there is less space.
 - **Names of items, traps, places and titles**: every important word starts with a capital letter.
 - **Shouts** are stretched by repeating letters: `Dieeeeeeeeee!!`
+- Use `!` and `?` where the original has them. A shout that the original stretches with `ッ` or `―` may end with `!` too.
 - **Characters who speak in katakana** (the Pistols, Marilyn Manson) speak in capital letters: `LET'S MEET AGAIN!`
 - Translate the meaning, not the order of the Japanese words. Never leave out numbers or conditions in a description.
 
@@ -79,7 +80,7 @@ A quotation that continues on the next row is closed on its last row only.
 Use the names in `translations/glossary.tsv`. The `source` column says where they come from.
 
 - `ASBR`: the English version of JoJo's Bizarre Adventure: All-Star Battle R. It comes first. Stands keep the names of the original work (`Killer Queen`, `Sticky Fingers`), not the changed names of some English versions.
-- `관례`: not in ASBR; the spelling most readers use.
+- `관례`: not in ASBR; the spelling most readers use. For names, that is usually the title of the page in the [JoJo wiki](https://jojowiki.com/).
 - `게임`: only in this game.
 
 If a line has to differ from the glossary, write the reason in `note`, starting with `term:`. Otherwise the checker reports it. If you change a term, change the glossary and every line that uses it.
@@ -101,7 +102,7 @@ If a line has to differ from the glossary, write the reason in `note`, starting 
 | モンスターハウス | monster house | 倉庫 | storage |
 | ヤバイもの | Dangerous Thing | ビン | jar |
 | 共鳴 | resonance | 再起不能 | retired |
-| 究極生命体 | Ultimate Life Form | 漆黒 | pitch-black |
+| 究極生命体 | Ultimate Thing | 漆黒 | pitch-black |
 
 Where there is no room for "enemy", "foe" is fine.
 

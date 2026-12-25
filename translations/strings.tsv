@@ -5,7 +5,7 @@ d646c042	自分の撃った弾丸が脳天に命中！	자신이 쏜 탄환이 �
 89cee5ee	%dのダメージを喰らった。	%d의 피해를 입었다.	You took %d damage.	40	text	imported	
 eab4ecaf	マギ――――ッ！	마기이이이잇!	Magiiiiii!	40	text	imported	
 086baa26	やっぱりわたし！	역시 나였지!	It's me after all!	40	text	imported	
-a1b4fa3e	わたし　わたし　わたし　わたし	나야 나야 나야 나라고	Me!  Me!  Me!  Me!	40	text	imported	
+a1b4fa3e	わたし　わたし　わたし　わたし	나야 나야 나야 나야	Me  Me  Me  Me	40	text	edited	
 9549b827	ムギ―――ッ！	무기이이잇!	Mugiiiii!	40	text	imported	
 083d5a9c	ハアァアアアアアア―――	하아아아아아아아아!	Haaaaaaaaaaaah...	40	text	imported	
 c73bd510	まんまとだまされおったな	감쪽같이 속아 넘어갔구나.	You fell for it completely,	40	text	imported	
@@ -48,8 +48,8 @@ b2687f3d	ﾃﾞｨｱﾎﾞﾛは何者かに	디아볼로는 정체불명의 �
 a4339a59	%dのダメージ！	%d의 피해!	for %d damage!	40	text	imported	
 1bb83e68	ダメージを与えられなかった！	피해를 입히지 못했다!	but dealt no damage!	40	text	imported	
 8a43e423	%dの養分を吸収した。	양분을 %d만큼 흡수했다.	Absorbed %d worth of nutrients.	40	text	edited	
-9667f96d	何者かをやっつけた	정체불명의 무언가를 쓰러뜨렸다.	Defeated someone!	40	text	imported	
-5c95d8d8	%sをやっつけた	%s을(를) 쓰러뜨렸다.	Defeated %s!	40	text	imported	%s: 적 이름
+9667f96d	何者かをやっつけた	정체불명의 무언가를 쓰러뜨렸다.	Defeated someone.	40	text	imported	
+5c95d8d8	%sをやっつけた	%s을(를) 쓰러뜨렸다.	Defeated %s.	40	text	imported	%s: 적 이름
 88f91be2	%dの経験値を手に入れた	경험치 %d을(를) 얻었다.	Gained %d EXP.	40	text	imported	
 3d67a9c4	なんと%sが	놀랍게도 %s이(가)	Well, well! %s	40	text	edited	%s: 적 이름
 0ffbc549	起き上がり親子になりたそうに	일어나 자식이 되고 싶은 듯이	got up, wanting to be your family,		text	edited	
@@ -74,8 +74,8 @@ d62598ee	重くして能力を封じた！	무겁게 만들어 능력을 봉인�
 cd520af2	能力を封じて凍らせた！	능력을 봉인하고 얼렸다!	ability is sealed, and it's frozen!	40	text	imported	
 9a206b43	攻撃を封じて凍らせた！	공격을 봉인하고 얼렸다!	attack is sealed, and it's frozen!	40	text	imported	
 57f16e18	%sを凍らせた！	%s을(를) 얼렸다!	Froze %s!	40	text	imported	
-46b85db6	「オラオラオラオラオラオラオラオラ」	「오라오라오라오라오라오라오라오라」	"Ora ora ora ora ora ora ora ora!"	40	text	imported	
-f5d0e525	「オラオララオラオラオラオオラオラ」	「오라오라라오라오라오라오오라오라」	"Ora orara ora ora ora oora ora!"	40	text	edited	
+46b85db6	「オラオラオラオラオラオラオラオラ」	「오라오라오라오라오라오라오라오라」	"Ora ora ora ora ora ora ora ora"	40	text	imported	
+f5d0e525	「オラオララオラオラオラオオラオラ」	「오라오라라오라오라오라오오라오라」	"Ora orara ora ora ora oora ora"	40	text	edited	
 d924b59a	使いすぎて壊れてしまった。	너무 많이 써서 부서져 버렸다.	broke from overuse.	40	text	imported	
 967dec84	射撃DISCを装備していないぞ	사격 DISC를 장비하고 있지 않다.	You have no Shooting DISC equipped.	40	text	edited	
 e9c6578e	ｻｰﾚｰ「うぐあぁ！」	살레「으그아악!」	Sale: "Ughaah!"	40	text	imported	
@@ -117,12 +117,12 @@ be3dc70a	吉良『今だッ』！	키라『지금이다!』	Kira: 'NOW!'	40	text
 36438742	「Ｓ・Ｈ・Ｉ・Ｔ！」	「S・H・I・T!」	"S.H.I.T!"	40	text	imported	
 4cc261a8	吉良のバイツァダストを防いだ！	키라의 바이츠 더 더스트를 막아 냈다!	Blocked Kira's Bites the Dust!	40	text	imported	
 bdaaa64d	吉良「…………な………	키라「…뭐…	Kira: "......Wha......	40	text	edited	
-4aa0a5d5	このクソカスどもがァ――ッ！！」	이 개자식들이이이!!」	you damned pieces of scuuuum!!"	40	text	imported	
+4aa0a5d5	このクソカスどもがァ――ッ！！」	이 쓰레기 같은 놈들이이이!!」	you damned pieces of scuuuum!!"	40	text	edited	
 16a09c35	『ザ・ワールド』！	『더 월드』!	'The World'!	40	text	imported	
 81dff38c	『ｽﾀｰﾌﾟﾗﾁﾅ･ｻﾞ･ﾜｰﾙﾄﾞ』！	『스타 플래티나 더 월드』!	'Star Platinum: The World'!	40	text	edited	
 e2e32119	ﾃﾞｨｱﾎﾞﾛ「そしてやれやれ	디아볼로「그리고… 이거야 원.	Diavolo: "Good grief... looks like	40	text	edited	
 dce72d3b	　　　　　間に合ったぜ……」	　　　　늦지 않았군…」	          I made it in time..."	40	text	edited	
-ff9c3028	「フ…フハ…　フハハハハハハハハハ	「후… 후하… 후하하하하하하!	"Heh... hahah... Hahahahahahaha!	40	text	imported	
+ff9c3028	「フ…フハ…　フハハハハハハハハハ	「후… 후하… 후하하하하하하	"Heh... hahah... Hahahahahahaha	40	text	edited	
 26e19d98	　　戻ったぞ…」	　　돌아왔다…」	    I'm back..."	40	text	imported	
 0591909e	「いっしょに行こうよォ～～ッ」	「같이 가자아아!」	"Let's go togetherrrr!"	40	text	imported	
 3b7c9e35	%dのﾀﾞﾒｰｼﾞを喰らった	%d의 피해를 입었다.	You took %d damage.	40	text	imported	
@@ -203,9 +203,9 @@ a0b10c29	「おれの名はペイジ」	「내 이름은 페이지.」	"My name 
 0c6f199a	「おれの名はジョーンズ」	「내 이름은 존스.」	"My name is Jones"	40	text	imported	
 5935c535	「プラント」	「플랜트.」	"Plant"	40	text	imported	
 0a7feeb0	「おれの名はプラント」	「내 이름은 플랜트.」	"My name is Plant"	40	text	imported	
-0c9a73e4	「ボーンナム」	「본햄.」	"Bonham"	40	text	imported	
-e23869cc	「おれの名はボーンナム」	「내 이름은 본햄.」	"My name is Bonham"	40	text	imported	
-0415773d	「血管針攻撃！！！」	「혈관침 공격!!!」	"Blood Vessel Needle Attack!!!"	40	text	edited	
+0c9a73e4	「ボーンナム」	「본햄.」	"Bornnam"	40	text	imported	
+e23869cc	「おれの名はボーンナム」	「내 이름은 본햄.」	"My name is Bornnam"	40	text	imported	
+0415773d	「血管針攻撃！！！」	「혈관침 공격!!!」	"Needle Vein Strike!!!"	40	text	edited	
 9c743a89	やっつけたｱｸｱ･ﾈｯｸﾚｽは	쓰러뜨린 아쿠아 네클리스는	The Aqua Necklace you defeated	40	text	imported	
 709e0b08	念写したヤツだったようだ。	염사한 녀석이었던 모양이다.	was apparently just a spirit photo.	40	text	edited	
 d07285da	やっつけたDIOは	쓰러뜨린 DIO는	The DIO you defeated	40	text	imported	
@@ -227,7 +227,7 @@ e376b0b8	なにを　お探しかね？	무얼 찾으시는가?	What are you loo
 158611f0	%dG で引き取りマス	%dG에 사들이겠습니다.	in the shop for %dG.	40	text	edited	
 f71b5849	お買い物金額の合計は	사시는 물건은 모두 합쳐	The total for your purchase	40	text	edited	
 06b44d47	%dG になりマス	%dG입니다.	comes to %dG.	40	text	edited	
-a98058fd	ありがとうございました	감사합니다.	Thank you very much!	40	text	imported	
+a98058fd	ありがとうございました	감사합니다.	Thank you very much.	40	text	imported	
 1d6617ca	お金が足りませんヨ！	돈이 모자라는군요!	You do not have enough money!	40	text	edited	
 56f4aca4	…おまえ｢パーマン｣知らねーのか？	…너 「퍼맨」도 모르냐?	...You don't know "Perman"?	40	text	edited	
 32b7c090	この人形の｢スタンド｣の名は	이 인형의 「스탠드」 이름은	This doll's "Stand" is called	40	text	imported	
@@ -247,8 +247,8 @@ ccebc017	　アギッ　アギッ　アギィィ―――ッ	　아깃　아깃�
 f8395e13	ウケッウケッウケッ	우켁 우켁 우켁!	Uke! Uke! Uke!	40	text	imported	
 a4dfc26b	ケケケケケケ――――――ッ	케케케케케케에에엣!	Kekekekekekekeeeeee!	40	text	imported	
 b5a1cb9e	ガルルルルーッ	크르르르르!	Grrrrrrrrrr!	40	text	imported	
-1b2970ed	キュルキュルキュルキュル	큐르큐르큐르큐르!	Kyurukyurukyurukyuru	40	text	imported	
-e246e0e2	ギャルギャルギャルギャル	갸르갸르갸르갸르!	Gyarugyarugyarugyaru	40	text	imported	
+1b2970ed	キュルキュルキュルキュル	큐르큐르큐르큐르	Kyurukyurukyurukyuru	40	text	edited	
+e246e0e2	ギャルギャルギャルギャル	갸르갸르갸르갸르	Gyarugyarugyarugyaru	40	text	edited	
 ee67d91d	ギャアアアアアアア―――ス	갸아아아아아아앗!	Gyaaaaaaaaaaaaaas	40	text	imported	
 4b594212	ギィヤアァ―――――ス	기이야아아아앗!	Giyaaaaaaaaaaas	40	text	imported	
 5f5a4ff4	おれぁ おせっかい焼きのｽﾋﾟｰﾄﾞﾜｺﾞﾝ！	나는 참견하기 좋아하는 스피드왜건!	I'm Speedwagon, the busybody!	40	text	edited	
@@ -288,19 +288,19 @@ c450b02c	ｳｹﾛｵｵｵﾌﾊﾎｯ！	우케로오오오후하홋!	Ukeroooo
 9de79cab	ﾖｰﾖｰﾏｯ「わたしが おくつを磨きましょう」	요요마「제가 구두를 닦아 드리죠.」	Yo-Yo Ma: "Let me polish your shoes."	40	text	edited	칸에 맞게 줄임
 c8e3d4cf	ﾖｰﾖｰﾏｯ「マンガお読みになられますか」	요요마「만화책 읽으시겠습니까?」	Yo-Yo Ma: "Care to read a comic?"	40	text	imported	
 60f07a09	ﾖｰﾖｰﾏｯ「マッチ棒パズルやります？」	요요마「성냥개비 퍼즐 하시겠습니까?」	Yo-Yo Ma: "Fancy a match puzzle?"	40	text	imported	
-2f755fae	ﾖｰﾖｰﾏｯ「黄色い花はヘビイチゴ」	요요마「노란 꽃은 뱀딸기.」	Yo-Yo Ma: "Yellow means snakeberry."	40	text	imported	
+2f755fae	ﾖｰﾖｰﾏｯ「黄色い花はヘビイチゴ」	요요마「노란 꽃은 뱀딸기.」	Yo-Yo Ma: "Yellow flower? Snakeberry."	40	text	imported	
 de60ed69	ﾖｰﾖｰﾏｯ「だんな様あああ～」	요요마「주인니이이임~」	Yo-Yo Ma: "Masterrrrrr!"	40	text	imported	
 5de86429	ﾖｰﾖｰﾏｯ「お逃げになりますか？」	요요마「도망치시겠습니까?」	Yo-Yo Ma: "Will you be fleeing?"	40	text	imported	
 f42d03c2	ﾖｰﾖｰﾏｯ「おっしゃるとおりに いたします」	요요마「말씀하신 대로 하겠습니다.」	Yo-Yo Ma: "As you wish, sir."	40	text	imported	
 e0e43087	ﾖｰﾖｰﾏｯ「のっかりてぇ―のっかりてェ―」	요요마「올라타고 싶어~ 올라타고 싶어~」	Yo-Yo Ma: "Wanna climb on, climb on!"	40	text	imported	
 b18fa895	サヴェジガーデン作戦だ！	새비지 가든 작전이다!	Operation Savage Garden!	40	text	imported	
-68e6d695	アイテムを倉庫に送りますか？	아이템을 창고로 보낼까?	Send an item to storage?	40	text	imported	
+68e6d695	アイテムを倉庫に送りますか？	아이템을 창고로 보내시겠습니까?	Send an item to storage?	40	text	edited	
 b8f36722	鮮血のｼｬﾎﾞﾝが浮かんでいる…	선혈의 비눗방울이 떠 있다…	A bubble of fresh blood is floating...	40	text	imported	
 e05f2d7b	中には何も入っていないようだ。	안에는 아무것도 없는 모양이다.	There seems to be nothing inside.	40	text	imported	
-945810c3	何か入れますか？	무언가 넣을까?	Put something in?		text	imported	
+945810c3	何か入れますか？	무언가 넣으시겠습니까?	Put something in?		text	edited	
 9db69946	%sが	%s이(가)	%s	40	text	imported	
 13bde540	入っているようだ。	들어 있는 모양이다.	seems to be inside.		text	imported	
-5b2ac533	取り出しますか？	꺼낼까?	Take it out?		text	imported	
+5b2ac533	取り出しますか？	꺼내시겠습니까?	Take it out?		text	edited	
 712aa32d	さて、どうしたものかな…	자, 이걸 어쩐다…	Now, what to do...	40	text	imported	
 9670d881	ん？何か用かい？	응? 무슨 일이지?	Hm? Did you want something?	40	text	imported	
 74adb151	用も無いのに話しかけないで欲しいな…	볼일도 없이 말 걸지 않았으면 좋겠군…	Please don't talk to me if you don't.	40	text	edited	
@@ -351,7 +351,7 @@ c64b648d	【ピンクダークの少年】だね」	【핑크 다크 소년】�
 eef155d0	間田「ｺﾐｯｸｽを読んで	하자마다「만화책을 읽어서	Hazamada: "When you power up	40	text	imported	
 70477b59	装備DISCを強化した時に、	장비 DISC를 강화할 때	an equip DISC by reading a comic,	40	text	imported	
 41f3d28f	間田「まれに、いつもの３倍	하자마다「드물게 평소의 3배만큼	Hazamada: "once in a while it gets	40	text	imported	
-8f5e5795	強化されることがあるぞ」	강화되는 경우도 있어.」	powered up 3 times as much!"	40	text	imported	
+8f5e5795	強化されることがあるぞ」	강화되는 경우도 있어.」	powered up 3 times as much."	40	text	imported	
 f5c8a013	間田「【ヤバイもの】も、	하자마다「【위험한 물건】도	Hazamada: "[Dangerous things] can	40	text	imported	
 4f1881d3	ｺﾐｯｸｽで回数を増やせるぜ」	만화책으로 사용 횟수를 늘릴 수 있어.」	gain uses from comics as well."	40	text	imported	
 67a7ae82	間田「当然、関連のある部の	하자마다「당연히 관련 있는 부의	Hazamada: "Of course, it has to be	40	text	imported	
@@ -368,7 +368,7 @@ aa1ddf8c	ｺﾐｯｸｽで呪いを解くことができる」	만화책으로 
 2f4e94f0	漫画の資料が入っているらしい」	만화 자료가 들어 있다더라.」	full of reference for his comics."	40	text	imported	
 2fff4aeb	間田「自分の漫画の原稿も入ってたり	하자마다「자신이 그린 만화 원고도	Hazamada: "I wonder if there are	40	text	imported	
 69c9cfd8	するのかなぁ～」	들어 있으려나~」	manuscripts of his in there too..."	40	text	imported	
-964de8ab	ﾔｸ中の少年がフラフラと歩いている。	약에 취한 소년이 비틀거리며 걷고 있다.	A boy on drugs is staggering around.	40	text	imported	
+964de8ab	ﾔｸ中の少年がフラフラと歩いている。	마약 중독 소년이 비틀거리며 걷고 있다.	A boy on drugs is staggering around.	40	text	edited	
 9afdb8e8	ﾛｯｺ･ﾊﾞﾛｯｺ所長	로코 바로코 소장	Warden Loccobarocco:	40	text	imported	
 e92a2049	「『鉄の牢獄』に挑戦してみますか？」	「『철의 감옥』에 도전하시겠습니까?」	"Care to take on the 'Iron Prison'?"	40	text	edited	
 f5d4798a	「私はｸﾞﾘｰﾝ･ﾄﾞﾙﾌｨﾝ･ｽﾄﾘｰﾄ刑務所の	「저는 그린 돌핀 스트리트 교도소의	"I am Loccobarocco, warden of	40	text	edited	term: on a neighbouring line
@@ -410,7 +410,7 @@ eb2cf442	　　　　　　受け取ってくれたまえ」	　　　　받아 
 3b551df1	・・・・・・・	………	.......	40	text	imported	
 7dd28eaa	ｳﾞｧﾚﾝﾀｲﾝ大統領「ヴァレンタイン」	밸런타인 대통령「밸런타인.」	President Valentine: "Valentine"	40	text	edited	
 568552a2	ﾃﾞｨｱﾎﾞﾛ「チョコ」	디아볼로「초코.」	Diavolo: "Chocolate"	40	text	imported	
-8145dc7e	「どジャアァぁぁぁ～～ン」	「짜자아아아아아~안」	"Dojyaaaaaaa~~n!"	40	text	edited	
+8145dc7e	「どジャアァぁぁぁ～～ン」	「짜자아아아아아~안」	"Taaah daaah!"	40	text	edited	
 904f9907	「早く戻ってきてくれッ	「어서 돌아와 줘!	"Come back quick!	40	text	imported	
 4c0e52cc	D-10階段にいる――――ッ」	D-10 계단에 있어어엇!」	I'm on the D-10 staaaaairs!"	40	text	imported	term: stretched for a shout
 162e431b	しかし、誰も現れなかった…	하지만 아무도 나타나지 않았다…	But nobody appeared...	40	text	imported	
@@ -444,7 +444,7 @@ d96197a5	残像ﾁｬﾘｵｯﾂは消えた。	잔상 채리엇이 사라졌�
 a186d1df	サーフィスは人形に戻った。	서피스는 인형으로 돌아갔다.	Surface turned back into a doll.	40	text	imported	
 d562633a	ﾃﾞｨｱﾎﾞﾛは動けるようになった	디아볼로는 움직일 수 있게 됐다.	Diavolo can move again.	40	text	imported	
 47c8da6c	…痺れていて動けない。	…마비되어 움직일 수 없다.	...You're numb and can't move.	40	text	imported	
-e2516d32	極寒地にすむエスキモーはよお！	극한의 땅에 사는 에스키모는 말이야!	Folks up in the frozen north, see!	40	text	edited	
+e2516d32	極寒地にすむエスキモーはよお！	극한의 땅에 사는 에스키모는 말이야!	Eskimos up in the frozen north, see!	40	text	edited	
 5ef0b154	凍傷にかかった時！	동상에 걸렸을 때!	When they got frostbite!	40	text	imported	
 1d4fa666	アザラシの肉の体内に入って	물범의 몸속에 들어가	They'd crawl inside a seal's body	40	text	imported	
 6c60adb2	治していたぜ！	치료를 하더라고!	and heal it right up!	40	text	edited	
@@ -462,7 +462,7 @@ a7711c39	…眠くて何もできない。	…졸려서 아무것도 할 수 없
 c3271fc6	動けるようになった。	다시 움직일 수 있게 됐다.	You can move again.	40	text	imported	
 1d3356c2	特に何も無いようだ	딱히 아무것도 없는 듯하다.	There's nothing special here.	40	text	imported	
 580d9109	足元にジッパーが付いている。	발밑에 지퍼가 달려 있다.	There's a zipper at your feet.	40	text	imported	
-0b9e78e0	持ち物全てをジッパーに捨てますか？	소지품을 전부 지퍼 속에 버릴까?	Dump everything into the zipper?	40	text	imported	
+0b9e78e0	持ち物全てをジッパーに捨てますか？	소지품을 전부 지퍼에 버리시겠습니까?	Dump everything into the zipper?	40	text	edited	
 7f066f7d	捨てられるものがない。	버릴 물건이 없다.	You have nothing to dump.	40	text	imported	
 3d899b06	全て捨てた。	전부 버렸다.	You dumped everything.	40	text	imported	
 4031cea5	亀はアイテムを養分として	거북이는 아이템을 양분 삼아	The turtle fed on the item	40	text	imported	
@@ -482,7 +482,7 @@ a551021e	波紋使いからダメージを多く喰らうぞ	파문술사에게 
 6242decc	変な物を念写してﾐﾆﾏｯﾌﾟが見えないぞ	이상한 것이 염사되어 미니맵이 보이지 않는다.	A strange spirit photo hides the minimap	70	text	edited	
 842a4778	アイテムが朽ちるぞ	아이템이 부식된다.	Your items rot away	70	text	imported	
 9d10628b	時間の経過が早いぞ	시간이 빨리 흐른다.	Time passes quickly	70	text	edited	
-09c45cd4	お腹が減らないぞ	배가 고프지 않다.	You don't get hungry	70	text	imported	
+09c45cd4	お腹が減らないぞ	배가 고파지지 않는다.	You don't get hungry	70	text	edited	
 0d2ea53e	体の動きが速いぞ	몸놀림이 빨라져 있다.	You move fast	70	text	imported	
 06d23e7b	敵の位置がわかるぞ	적의 위치를 알 수 있다.	You know where enemies are	70	text	imported	
 9404bf72	ﾋﾞﾝの回数が減らないぞ	병의 사용 횟수가 줄지 않는다.	Jars don't lose uses	70	text	imported	
@@ -540,7 +540,7 @@ e3d62d5f	共鳴で罠にかからないぞ	공명으로 함정에 걸리지 않�
 4a9ebb3e	共鳴で精神力が３上がっているぞ	공명으로 정신력이 3 증가했다.	Resonance raises spirit by 3	70	text	imported	
 9c20f2fa	共鳴で防御力が２上がっているぞ	공명으로 방어력이 2 증가했다.	Resonance raises defense by 2	70	text	imported	
 d5c5d3da	共鳴で攻撃力が２上がっているぞ	공명으로 공격력이 2 증가했다.	Resonance raises attack by 2	70	text	imported	
-600059e7	共鳴で透明なものが見えるぞ	공명으로 투명한 존재가 보인다.	Resonance reveals invisible things	70	text	imported	
+600059e7	共鳴で透明なものが見えるぞ	공명으로 투명한 것이 보인다.	Resonance reveals invisible things	70	text	edited	
 7cd78a40	ｼﾞｪｲﾙﾊｳｽﾛｯｸの罠にかからないぞ	제일 하우스 록의 함정에 걸리지 않는다.	Jail House Lock traps don't affect you	70	text	imported	
 624f76fc	共鳴で防御力が３上がっているぞ	공명으로 방어력이 3 증가했다.	Resonance raises defense by 3	70	text	imported	
 93e52382	共鳴でカエルの回復量が増してるぞ	공명으로 개구리의 회복량이 늘어난다.	Resonance makes frogs heal more	70	text	imported	
@@ -557,7 +557,7 @@ c7f6f2fd	時間停止攻撃を防ぐぞ	시간 정지 공격을 막는다.	Block
 a7092e8f	DIOが近くにいても階段を降りられるぞ	DIO가 가까이 있어도 계단을 내려갈 수 있다.	Can take stairs even with DIO nearby	70	text	imported	
 9b24d5b4	老化攻撃を防ぐぞ	노화 공격을 막는다.	Blocks aging attacks	70	text	imported	
 8b19504e	冷凍攻撃を防ぐぞ	냉동 공격을 막는다.	Blocks freezing attacks	70	text	imported	
-cc68d304	裏返り攻撃を防ぐぞ	몸을 뒤집는 공격을 막는다.	Blocks inside-out attacks	70	text	imported	
+cc68d304	裏返り攻撃を防ぐぞ	뒤집기 공격을 막는다.	Blocks inside-out attacks	70	text	edited	
 9dbc7c7e	波紋を流されないぞ	파문이 흘러들지 않는다.	Hamon can't be run through you	70	text	edited	
 e543d4af	親父の写真に閉じ込められないぞ	아버지의 사진에 갇히지 않는다.	Kira's father can't trap you in photos	70	text	imported	
 3ad3d174	爆弾を見分けられるぞ	폭탄을 구별할 수 있다.	You can tell which items are bombs	70	text	imported	
@@ -565,7 +565,7 @@ e543d4af	親父の写真に閉じ込められないぞ	아버지의 사진에 �
 1b994c84	火炎による特殊攻撃を防ぐぞ	화염 특수 공격을 막는다.	Blocks special fire attacks	70	text	imported	
 e9aea648	ﾛｰﾄﾞﾛｰﾗｰの罠のﾀﾞﾒｰｼﾞを半減するぞ	로드롤러 함정의 피해를 절반으로 줄인다.	Halves damage from steamroller traps	70	text	imported	
 9a839c84	ﾄｰｷﾝｸﾞﾍｯﾄﾞの罠を防ぐぞ	토킹 헤드의 함정을 막는다.	Blocks Talking Head traps	70	text	imported	
-18b1bcbb	歯をクラゲに変えられるぞ	이를 해파리로 바꿀 수 있다.	You can turn teeth into jellyfish	70	text	edited	
+18b1bcbb	歯をクラゲに変えられるぞ	이빨을 해파리로 바꿀 수 있다.	You can turn teeth into jellyfish	70	text	edited	
 7d4d1a8d	無差別乱射のﾀﾞﾒｰｼﾞを抑えるぞ	무차별 난사 피해를 줄인다.	Reduces damage from random firing	70	text	imported	
 a4455f58	投擲の威力が上がるぞ	던지기 공격의 위력이 증가한다.	Thrown items hit harder	70	text	imported	
 674b6008	アイテムのカエル化を防ぐぞ	아이템이 개구리로 변하는 것을 막는다.	Keeps items from turning into frogs	70	text	imported	
@@ -579,7 +579,7 @@ d6994172	ﾎﾜｲﾄｽﾈｲｸの罠でF･Fが優先的に外されるぞ	�
 7b18308a	カツアゲに負けない自信がつくぞ	삥뜯기에 지지 않을 자신이 생긴다.	You feel you won't lose to a shakedown	70	text	edited	
 6e64896e	殺人ｳｲﾙｽのﾀﾞﾒｰｼﾞを半減するぞ	살인 바이러스의 피해를 절반으로 줄인다.	Halves damage from the homicidal virus	70	text	imported	
 51b5d8dd	敵のﾗﾊﾞｰｽﾞがｳｼﾞｭｳｼﾞｭ増えないぞ	적의 러버즈가 우글우글 불어나지 않는다.	Enemy Lovers won't swarm and multiply	70	text	imported	
-f7d7900d	ネズミ捕りの罠を回避できるぞ	쥐덫 함정을 피할 수 있다.	You can avoid mousetraps	70	text	imported	
+f7d7900d	ネズミ捕りの罠を回避できるぞ	쥐덫 함정을 피할 수 있다.	You can avoid rat traps	70	text	imported	
 6f0df7ab	落とし穴に落ちないぞ	구멍 함정에 떨어지지 않는다.	You won't fall into pitfalls	70	text	edited	
 be6ce04c	ﾍﾌﾞﾝｽﾞﾄﾞｱｰの罠を書き換えるぞ	헤븐즈 도어의 함정을 고쳐 쓸 수 있다.	You rewrite Heaven's Door traps	70	text	edited	
 1fa8db73	ﾛｯｽﾞによる攻撃を防ぐぞ	로드의 공격을 막는다.	Blocks attacks by Rods	70	text	edited	
@@ -587,15 +587,15 @@ edaa6032	ﾜｲｱｰﾄﾞの罠で自分が釣られるぞ	와이어드의 함
 9cd9de1f	ハーブで爪の再生が早くなるぞ	허브로 손톱이 더 빨리 재생된다.	Herbs make your nails grow back faster	70	text	imported	
 3b23379a	敵に『捨てた罪』をかぶせるぞ	적에게 『버린 죄』를 뒤집어씌운다.	Enemies bear your 'discarded sins'	70	text	imported	
 14fdc903	変身している敵が多くなる世界だぞ	변신 중인 적이 많아지는 세계다.	A world where more foes are in disguise	70	text	imported	
-4845574a	ホテルの外へ出ますか？	호텔 밖으로 나갈까?	Go outside the hotel?	40	text	imported	
-383415b6	どちらに行きますか？	어디로 갈까?	Which way will you go?	40	text	imported	
-6f3e9a52	ホテルへ戻りますか？	호텔로 돌아갈까?	Return to the hotel?	40	text	imported	
-713c88cb	レクイエムの大迷宮へ向かいますか？	레퀴엠의 대미궁으로 향할까?	Head for Requiem's Labyrinth?	40	text	imported	
+4845574a	ホテルの外へ出ますか？	호텔 밖으로 나가시겠습니까?	Go outside the hotel?	40	text	edited	
+383415b6	どちらに行きますか？	어디로 가시겠습니까?	Which way will you go?	40	text	edited	
+6f3e9a52	ホテルへ戻りますか？	호텔로 돌아가시겠습니까?	Return to the hotel?	40	text	edited	
+713c88cb	レクイエムの大迷宮へ向かいますか？	레퀴엠의 대미궁으로 향하시겠습니까?	Head for Requiem's Labyrinth?	40	text	edited	
 5ab546a4	アイテムを持っていくことはできません	아이템을 가져갈 수 없습니다.	You cannot bring items with you.	40	text	imported	
 2f2fc3d7	バーに入った	바에 들어왔다.	Entered the bar.	40	text	imported	
 b4112c41	ホテルに戻った	호텔로 돌아왔다.	Returned to the hotel.	40	text	imported	
 3a0ba338	セーブして終了します。	저장하고 종료합니다.	The game will now save and close.	40	text	imported	
-8f3f9f73	今回の冒険を諦めますか？	이번 모험을 포기할까?	Give up on this adventure?	40	text	imported	
+8f3f9f73	今回の冒険を諦めますか？	이번 모험을 포기하시겠습니까?	Give up on this adventure?	40	text	edited	
 2bb91a6b	諦めるならば「Y」キーを押してください	포기하려면 「Y」 키를 누르세요.	If so, press the "Y" key.	40	text	imported	
 b3a31e05	確認のため「＠」キーを押してください	확인하려면 「`」 키(1 왼쪽)를 누르세요.	Press "`" (left of 1) or "@" to confirm	40	text	edited	게임은 VK_OEM_3 키를 읽는다. 일본어 자판에서는 ＠, 한국어·영어 자판에서는 숫자 1 왼쪽의 ` 키다
 a31de2fd	%sの装備DISCは	%s 장비 DISC는	The %s equip DISC	40	text	edited	%s: 색 이름
@@ -603,7 +603,7 @@ a31de2fd	%sの装備DISCは	%s 장비 DISC는	The %s equip DISC	40	text	edited	%
 5ac44054	朽ち果ててしまった…	완전히 부식되어 버렸다…	has rotted away...	40	text	imported	
 21a7723e	ｸﾞﾘｰﾝ･ﾃﾞｨが同じ部屋にいるぞ	그린 디가 같은 방에 있다.	Green Day is in the same room.	40	text	edited	
 677f54ab	このままでは降りられないぞ	이대로는 아래로 내려갈 수 없다.	You can't go down like this.	40	text	imported	
-a884658c	「ありのまま起こったことを話すぜ！」	「방금 일어난 일을 있는 그대로 말하지!	"I'm telling you just what happened!"	40	text	edited	
+a884658c	「ありのまま起こったことを話すぜ！」	「일어났던 일을 있는 그대로 말하지!」	"I'm telling you just what happened!"	40	text	edited	
 6e91a225	「おれは階段を降りたと思ったら	「나는 계단을 내려간 줄 알았는데	"I thought I was going downstairs,	40	text	edited	
 23c0a6e0	　いつの間にか上っていた」	　어느새 올라와 있었어.」	 but before I knew it, I'd gone up."	40	text	edited	
 f6f89817	「おれは階段を上ったと思ったら	「나는 계단을 올라간 줄 알았는데	"I thought I was going upstairs,	40	text	edited	
@@ -611,7 +611,7 @@ f6f89817	「おれは階段を上ったと思ったら	「나는 계단을 올�
 83b72a8a	掴まれていて降りられない！	붙잡혀서 내려갈 수 없다!	You're being held and can't go down!	40	text	imported	
 ddefd699	掴まれていて上れない！	붙잡혀서 올라갈 수 없다!	You're being held and can't go up!	40	text	imported	
 31dd4d45	「おんぶして。　　ねっ！」	「업어 줘. 응?」	"Give me a piggyback ride.  'Kay!"	40	text	imported	
-af57413a	「よくやるなあ～～っ！　　ねッ！」	「참 잘한다아아! 응?」	"You sure keep at iiiit!  'Kay!"	40	text	imported	
+af57413a	「よくやるなあ～～っ！　　ねッ！」	「잘도 하는구나아아! 응?」	"You're pretty good at thaaat!  'Kay!"	40	text	edited	
 277a66cc	「危ないよ　そんな風に歩いちゃあ！」	「위험해. 그렇게 걸어 다니면!」	"Walking like that is dangerous!"	40	text	imported	
 09a4881d	「必ず背中を見られるよ。　　ねっ！」	「반드시 등을 보이고 말걸. 응?」	"Someone WILL see your back.  'Kay!"	40	text	edited	칸에 맞게 줄임
 3290b970	「ﾎﾟｺﾁﾝまで干からびさせて死ぬねっ！」	「고추까지 바싹 말라서 죽어. 응?」	"You'll die, dried up to your weenie!"	40	text	edited	
@@ -643,7 +643,7 @@ acf0194a	吸血鬼ハウスだ！	흡혈귀 하우스다!	It's a vampire house!	
 2cadb4db	杜王町ハウスだ！	모리오초 하우스다!	It's a Morioh house!	40	text	imported	
 22d7d0e3	水族館だ！	수족관이다!	It's the Aquarium!	40	text	imported	
 5fa957f1	ファイトクラブだッ！	파이트 클럽이다!	It's a fight club!	40	text	imported	
-f9e0463b	西戸ハウスだ！	니시도 하우스다!	It's a Nishido house!	40	text	imported	
+f9e0463b	西戸ハウスだ！	사이코 하우스다!	It's a Saiko house!	40	text	edited	
 4fe8cbb5	パッショーネだ！	파시오네다!	It's Passione!	40	text	imported	
 3ed8e75c	隠しハウスだ！	숨겨진 하우스다!	It's a hidden house!	40	text	imported	
 e3b8b31b	注意せよ！ この階は	주의하라! 이 층은	Beware! This floor is	40	text	imported	
@@ -652,7 +652,7 @@ e3b8b31b	注意せよ！ この階は	주의하라! 이 층은	Beware! This floo
 da2397c2	「ウンガロ」によって守られている！	「웅가로」가 지키고 있다!	guarded by "Ungalo"!	40	text	imported	
 daeaa288	「承太郎」によって守られている！	「죠타로」가 지키고 있다!	guarded by "Jotaro"!	40	text	imported	
 85197868	「ﾐｭｰﾐｭｰ」によって守られている！	「뮤뮤」가 지키고 있다!	guarded by "Miu Miu"!	40	text	imported	
-affb7e92	「魂の掃除屋」によって守られている！	「영혼의 청소부」가 지키고 있다!	guarded by the "Soul Sweeper"!	40	text	imported	
+affb7e92	「魂の掃除屋」によって守られている！	「영혼의 청소부」가 지키고 있다!	guarded by the "Spirit Cleanser"!	40	text	imported	
 5cd53be1	「虹村形兆」によって守られている！	「니지무라 케이초」가 지키고 있다!	guarded by "Keicho Nijimura"!	40	text	imported	
 aac2bcf2	「チリペッパー」によって守られている！	「칠리 페퍼」가 지키고 있다!	guarded by "Chili Pepper"!	40	text	imported	
 4e1ab258	「吉良吉影」によって守られている！	「키라 요시카게」가 지키고 있다!	guarded by "Yoshikage Kira"!	40	text	imported	
@@ -662,11 +662,11 @@ c8c1cc79	広大な砂漠だ！	드넓은 사막이다!	It's a vast desert!	40	te
 fb6c552b	幻覚の迷宮だ！	환각의 미궁이다!	It's a maze of illusions!	40	text	imported	
 d137af8a	「エンポリオ」によって守られている！	「엠포리오」가 지키고 있다!	guarded by "Emporio"!	40	text	imported	
 83906ae9	「このヘアースタイルが	「이 헤어스타일이	"You saying this hairdo of mine	40	text	imported	
-f4d1293f	　チンケな髪だとォ？」	　볼품없는 머리라고오?	  is cheap-looking, huhhh?"	40	text	edited	
-d93e074e	　サザエさんみてェーだとォ？」	　사자에상 같다고오?	  looks like Sazae-san's, huhhh?"	40	text	edited	
-636ff228	　くだらねーだとォ？」	　시시하다고오?	  is stupid, huhhh?"	40	text	edited	
+f4d1293f	　チンケな髪だとォ？」	　볼품없는 머리라고오?」	  is cheap-looking, huhhh?"	40	text	edited	
+d93e074e	　サザエさんみてェーだとォ？」	　사자에상 같다고오?」	  looks like Sazae-san's, huhhh?"	40	text	edited	
+636ff228	　くだらねーだとォ？」	　시시하다고오?」	  is stupid, huhhh?"	40	text	edited	
 403f4695	　古くさいセンスだとォ？」	　센스가 구닥다리라고오?」	  is old-fashioned, huhhh?"	40	text	edited	
-20454857	「たしかに聞いたぞ	「똑똑히 들었다고!	"I heard you loud and clear,	40	text	imported	
+20454857	「たしかに聞いたぞ	「똑똑히 들었다고	"I heard you loud and clear,	40	text	edited	
 b6821b68	　コラ―――――――ッ！」	　이 자식아아아아!」	  you baaaaaaaastard!"	40	text	edited	
 64ee7637	「どこ隠れやがったあ――――	「어디 숨었냐아아아!	"Where'd you hiiiiiiide,	40	text	imported	
 764dc83f	　スッタコがぁ～～～～ッ」	　이 멍청한 자식아아아!」	  you dumbaaaaaaass!"	40	text	imported	
@@ -717,7 +717,7 @@ a368d1eb	ﾍﾟｯｼ「大物釣り上げたァ――――ッ！！」	페시�
 f1f19519	承太郎「おれが時を止めた･･････	죠타로「내가 시간을 멈췄다…	Jotaro: "I stopped time......	40	text	edited	
 e3ca35d6	やれやれだぜ･･･」	이거야 원…」	Good grief..."	40	text	edited	
 d4addb08	「どんな気分だ？動けねえのに	「기분이 어떠냐? 움직이지 못하는데	"How does it feel? Not being able to	40	text	edited	
-5a64827f	背後に立たれる気分はよ？	등 뒤에 누가 서 있는 기분은?」	move with someone right behind you?"	40	text	edited	
+5a64827f	背後に立たれる気分はよ？	등 뒤에 누가 서 있는 기분은?」	move with someone right behind you?"	40	text	edited	괄호: 앞줄에서 연 말을 닫는다
 30c2a47c	ﾏﾘﾘﾝﾏﾝｿﾝ「また 会オウ！」	마릴린 맨슨「또 보자!」	Marilyn Manson: "LET'S MEET AGAIN!"	40	text	edited	
 221b9684	ﾏﾘﾘﾝﾏﾝｿﾝ「店ノ売リ物ヲ持ッテイルナ？」	마릴린 맨슨「가게 물건을 갖고 있군?」	Marilyn Manson: "GOT SHOP GOODS?"	40	text	imported	
 0d44643a	ﾏﾘﾘﾝﾏﾝｿﾝ「マダ持ッテイルナ？」	마릴린 맨슨「아직도 갖고 있군?」	Marilyn Manson: "STILL HAVE SOME?"	40	text	imported	
@@ -747,7 +747,7 @@ d0098381	ﾃﾞｨｱﾎﾞﾛの精神をｸﾞｰで押し切ったぞッ！�
 0c8de32f	　　勝ったぞざまあみろッ！」	　　　이겼다! 꼴좋다!」	  I won! Serves you right!"	40	text	imported	
 fd19faf4	「満足かい？	「만족했어?	"Satisfied now?	40	text	imported	
 f0724985	それじゃあな………」	그럼 잘 있어…」	Well then, so long........."	40	text	edited	
-4c73ff5a	なんと奪われたｽﾀﾝﾄﾞｴﾈﾙｷﾞｰが帰ってきた!	빼앗긴 스탠드 에너지가 돌아왔다!	The stolen Stand energy came back!	40	text	edited	
+4c73ff5a	なんと奪われたｽﾀﾝﾄﾞｴﾈﾙｷﾞｰが帰ってきた!	놀랍게도 뺏긴 스탠드 에너지가 돌아왔다!	Wow! The stolen Stand energy is back!	40	text	edited	
 5ff51040	大柳賢「うおおおおおおおおおおお」	오오야나기 켄「우오오오오오오오!」	Ken Oyanagi: "Uooooooooooooooooh"	40	text	imported	
 ec6ca322	「なにィ――――――ッ！？	「뭐어어어엇?!	"Whaaaaaaaaaaat!?	40	text	edited	
 fbfac4b6	　　あいこだ・・・・・・・・・」	　　비겼잖아…」	  It's a tie........."	40	text	edited	
@@ -949,7 +949,7 @@ a12cb4f1	置く	놓기	Drop		text	imported
 9060a06d	メモ	메모	Memo		text	imported	
 d54d12f9	名前	이름	Name		text	imported	
 f6c2c8d0	説明	설명	Info		text	imported	
-f260122a	何かわからんが発動	뭔진 몰라도 발동	Dunno, but invoke!		text	edited	
+f260122a	何かわからんが発動	뭔진 몰라도 발동	Dunno, but invoke		text	edited	
 0b93be76	全角カナ　消す　やめる　履歴　決定	직접 입력　삭제　취소　기록　확인	Type it   Del   Quit    Log   OK		text	edited	
 52fa16d8	あ い う え お　　　は ひ ふ へ ほ				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
 abb79454	か き く け こ　　　ま み む め も				never		이름 입력 글자판. 언어별 글자판은 따로 만든다
@@ -1062,7 +1062,7 @@ e6ee750e	ウェザーは無意識にカタツムリを呼んだ	웨더는 무의
 556a4e78	しかしスタンドを出せなかった…	하지만 스탠드를 꺼내지 못했다…	But no Stand came out...	40	text	imported	
 b16bb4ae	心を動かすだけで	마음을 움직이는 것만으로	Just by moving the heart,	40	text	imported	
 832421bf	「人間を小さく出来る」この能力！	「인간을 작게 만들 수 있는」 이 능력!	this power can "make people small"!	40	text	imported	
-2a5e08bb	なんと装備DISCの効果で	그런데 장비 DISC의 효과로	Thanks to your equip DISC,	40	text	imported	
+2a5e08bb	なんと装備DISCの効果で	놀랍게도 장비 DISC의 효과로	Whoa! Thanks to your equip DISC,	40	text	edited	
 d5bd6377	小さくならなかった！	작아지지 않았다!	you didn't shrink!	40	text	imported	
 fb9f7332	なんとディアボロは縮んでしまった！	놀랍게도 디아볼로의 몸이 줄어들었다!	Incredibly, Diavolo shrank!	40	text	imported	
 9cc1c463	康一「たいへんなんだ…	코이치「큰일 났어…	Koichi: "Big trouble...	40	text	imported	
@@ -1089,11 +1089,11 @@ d465ab7e	心から言っとらんなあああーーー	진심으로 하는 말�
 90e5a8f9	「ブキャアア――ッ」	「부갸아아앗!」	"Bugyaaaaaah!"	40	text	imported	
 fb5853a6	なんと%sは	놀랍게도 %s은(는)	Whoa! %s	40	text	imported	
 4e73f990	ﾊｲﾌﾟﾘｴｽﾃｽだった！	하이 프리스티스였다!	was High Priestess!	40	text	imported	
-257bee0f	ﾘｷｴﾙ「行けロッズどもォ	리키엘「가라, 로드들이여!	Rikiel: "Go, Roooods!	40	text	edited	term: stretched for a shout
-b3a1925a	　　オオオオオオオオオオオ」	　　　오오오오오오오오!」	    Ooooooooooooooooh!"	40	text	imported	
+257bee0f	ﾘｷｴﾙ「行けロッズどもォ	리키엘「가라, 로드들이여어	Rikiel: "Go, Roooods!	40	text	edited	term: stretched for a shout
+b3a1925a	　　オオオオオオオオオオオ」	　　　어어어어어어어어어어어!」	    Ooooooooooooooooh!"	40	text	edited	
 5a2deab1	ﾘｷｴﾙ「オレは『アポロ11号』	리키엘「나는 『아폴로 11호』	Rikiel: "I am 'Apollo 11',	40	text	imported	
 326f2def	　　なんだァーーーーッ！」	　　　그 자체다아아앗!」	    that's what I aaaaaam!"	40	text	imported	
-16220375	ﾘｷｴﾙ「オレの心は『ｱﾎﾟﾛ11号』だ	리키엘「내 마음은 『아폴로 11호』다!	Rikiel: "My heart is 'Apollo 11'.	40	text	imported	
+16220375	ﾘｷｴﾙ「オレの心は『ｱﾎﾟﾛ11号』だ	리키엘「내 마음은 『아폴로 11호』다.	Rikiel: "My heart is 'Apollo 11'.	40	text	edited	
 cb4f9008	オレはお前の上を行く・・・」	난 너보다 앞서 나간다…」	I'll soar above you..."	40	text	imported	
 4d9d553a	ﾘｷｴﾙ「くらえッ！	리키엘「받아라!	Rikiel: "Take this!	40	text	imported	
 3c4a1f60	　　狙いはついたぁああ」	　　　조준은 끝났다아아!」	    I've got you in my siiights!"	40	text	imported	
@@ -1128,7 +1128,7 @@ c715bca1	ﾘｿﾞｯﾄ「こんな近くまで突っ込んで	리조토「이�
 8aaefa67	　　　　来たのは　お前が初めてだ…」	　　　　　온 건 네가 처음이다…」	         charge in this close..."	40	text	imported	
 cf889fec	ﾘｿﾞｯﾄ「なぜわかったのか？	리조토「어떻게 알았지?	Risotto: "How did you know?	40	text	imported	
 81ab6eef	　　　　興味が湧く」	　　　　　흥미가 생기는군.」	         That piques my interest."	40	text	imported	
-02888f34	ﾘｿﾞｯﾄ「『磁力』を使っている…	리조토「『자력』을 이용하고 있군…	Risotto: "I'm using 'magnetism'...	40	text	imported	
+02888f34	ﾘｿﾞｯﾄ「『磁力』を使っている…	리조토「『자력』을 쓰고 있다…	Risotto: "I'm using 'magnetism'...	40	text	edited	
 358b3813	　　　　『当たり』だ…」	　　　　　『정답』이다…」	         That's 'correct'..."	40	text	imported	
 d742bb6a	ﾘｿﾞｯﾄ「さてと…	리조토「자, 그럼…	Risotto: "Now then...	40	text	imported	
 eab21ca6	　　　オレはこれからどうすべきかな…」	　　　　이제 난 어떻게 해야 하지…」	        What should I do next..."	40	text	imported	
@@ -1203,7 +1203,7 @@ a7a52463	ｴﾝﾎﾟﾘｵは純粋酸素を大量に集めた！	엠포리오�
 d3706afb	酸素が細胞組織を破壊している！	산소가 세포 조직을 파괴하고 있다!	The oxygen is destroying cell tissue!	40	text	imported	
 1457e755	ﾖｰﾖｰﾏｯの謎の攻撃を喰らった！	요요마의 정체불명 공격을 당했다!	Hit by Yo-Yo Ma's mystery attack!	40	text	imported	
 e61a2626	ウワハハハハハハーッ！！	우와하하하하하핫!!	Uwahahahahahahaaaah!!	40	text	imported	
-5ae1ae46	西戸の嘲笑は	니시도의 비웃음은	Nishido's sneer	40	text	imported	
+5ae1ae46	西戸の嘲笑は	사이코의 비웃음은	Saiko's sneer	40	text	edited	
 2db40d1e	ﾃﾞｨｱﾎﾞﾛを恐怖で呪縛した！	디아볼로를 공포로 속박했다!	bound Diavolo with fear!	40	text	imported	
 a1da0645	ぼくをチェーンで殴る気だッ！	나를 쇠사슬로 때리려는 거지!	He means to hit me with a chain!	40	text	imported	
 47e402bf	ｸﾞﾚｲﾄﾌﾙﾃﾞｯﾄﾞの老化攻撃だ！	그레이트풀 데드의 노화 공격이다!	Grateful Dead's aging attack!	40	text	imported	
@@ -1343,10 +1343,10 @@ acea080a	ﾗﾝｸﾞ･ﾗﾝｸﾞﾗｰは無重力を作り出した！	랭 
 f7d2d77f	思うように動けなくなってしまった！	마음대로 움직일 수 없게 됐다!	You can't move the way you want!	40	text	imported	
 4703236b	くらってくたばれ	이거나 먹고 뒈져라	Take this and die!	40	text	edited	
 c879a70b	「怪焔王」の流法！！	「괴염왕」의 모드!!	The "Burning King" Mode!!	40	text	edited	
-4ca5ed4c	ブルりんにつかまった！	블루링에게 붙잡혔다!	Bullkins caught you!	40	text	imported	
+4ca5ed4c	ブルりんにつかまった！	블루링에게 붙잡혔다!	Brutokins caught you!	40	text	imported	
 b68ee90e	ｶｰｽﾞに	카즈에게	Kars stole your	40	text	imported	
 f397df32	赤石つき石仮面を盗まれた！	적석 박힌 돌가면을 도둑맞았다!	Red Stone-studded Stone Mask!	40	text	edited	
-aea64c97	なんとｶｰｽﾞは究極生命体になった！	놀랍게도 카즈가 궁극생명체가 됐다!	Kars became the Ultimate Life Form!	40	text	edited	
+aea64c97	なんとｶｰｽﾞは究極生命体になった！	놀랍게도 카즈가 궁극생명체가 됐다!	Whoa! Kars became the Ultimate Thing!	40	text	edited	
 f1ee763a	ハーミットパープルが絡みついた！	허밋 퍼플이 몸에 감겼다!	Hermit Purple wrapped around you!	40	text	imported	
 c5ca340a	「決断は済ませた・・・	「결단은 마쳤다…	"I've made my decision...	40	text	edited	
 57892b7a	　　　　それに賭ける！」	　　　　　거기에 걸어보겠어!」	        I'll bet on it!"	40	text	edited	
@@ -1379,7 +1379,7 @@ aed95c82	吉影や…	요시카게야…	Oh, Yoshikage...	40	text	imported
 8b0d79e1	今、髪の毛一本を「爆弾」に変えた	방금 머리털 하나를 「폭탄」으로 바꿨다.	I just turned one hair into a "bomb".	40	text	edited	
 085afb83	死んでもらうッ！死ね！小僧ッ！	죽어 줘야겠어! 죽어라, 꼬맹이!	You will die! Die, brat!	40	text	imported	
 09a18735	川尻浩作に	카와지리 코사쿠에게	Kosaku Kawajiri	40	text	imported	
-cebcdcf4	何者かに	정체불명의 무언가에게	Someone	40	text	imported	
+cebcdcf4	何者かに	누군가에게	Someone	40	text	edited	
 940b0407	%d Gを盗まれた！	%dG를 도둑맞았다!	stole %d G from you!	40	text	imported	
 d09d4fbc	「エコーズ ３ FREEZE ！」	「에코즈 3 FREEZE!」	"Echoes 3 FREEZE!"	40	text	imported	
 f0bed484	「くらわせろ	「갈겨버려	"Let him have it,	40	text	edited	
@@ -1400,7 +1400,7 @@ a2b86ae3	「とどめが来たぞォ―――ッ！」	「마무리 공격이 �
 b18670c5	「ｱｰｽ･ｳｨﾝﾄﾞ･ｱﾝﾄﾞ･ﾌｧｲﾔｰ」！！	「어스 윈드 앤 파이어」!!	"Earth Wind and Fire"!!	40	text	edited	
 948bb590	「プラネット・ウェイブス」！！	「플래닛 웨이브스」!!	"Planet Waves"!!	40	text	imported	
 1cc9a1aa	隕石が直撃した！	운석이 직격했다!	A meteor hit you directly!	40	text	imported	
-df0afa90	「ｳｵｰﾑ ﾊﾞﾙﾊﾞﾙﾊﾞﾙﾊﾞﾙﾊﾞﾙ」	「우오옴 바르바르바르바르바르」	"Uooom! Baru baru baru baru baru"	40	text	edited	
+df0afa90	「ｳｵｰﾑ ﾊﾞﾙﾊﾞﾙﾊﾞﾙﾊﾞﾙﾊﾞﾙ」	「우오옴 바르바르바르바르바르」	"Uooom baru baru baru baru baru"	40	text	edited	
 bfcb6a8f	ﾊﾞｵｰ･ﾒﾙﾃｯﾃﾞｨﾝ･ﾊﾟﾙﾑ･ﾌｪﾉﾒﾉﾝ	바오 멜티딘 팜 페노메논	Baoh Meltedin Palm Phenomenon	40	text	edited	
 9ba9ed2c	溶かされてしまった！	녹아 버렸다!	was melted!	40	text	imported	
 32ab3178	動作がノロくなってしまった！	움직임이 느려졌다!	Your movements became sluggish!	40	text	imported	
@@ -1435,7 +1435,7 @@ bafde6eb	ｼﾋﾞﾙ･ｳｫｰのDISCは	시빌 워 DISC는	The Civil War DIS
 9b156a80	ﾃﾞｨｱﾎﾞﾛ「おまえには 死んだことを	디아볼로「네게는 죽음을	Diavolo: "The time to regret the fact	40	text	edited	
 06c9431b	　　　後悔する時間をも…	　　　후회할 시간조차도…	         that you're dead...	40	text	edited	
 da3de773	ﾃﾞｨｱﾎﾞﾛ「与えんッ！！	디아볼로「주지 않겠다!!	Diavolo: "I won't give you even that!!	40	text	imported	
-9d7063c1	ﾃﾞｨｱﾎﾞﾛ「えっ」	디아볼로「뭐?	Diavolo: "Huh?"	40	text	imported	
+9d7063c1	ﾃﾞｨｱﾎﾞﾛ「えっ」	디아볼로「뭐?」	Diavolo: "Huh?"	40	text	edited	
 e40eff0a	ﾃﾞｨｱﾎﾞﾛ「オッ…オレはッ！	디아볼로「나, 나는!	Diavolo: "I...I'm...!	40	text	imported	
 52c196e2	初めから何も動いていないッ！！」	처음부터 아무것도 움직이지 않았어!!」	I haven't moved at all!!"	40	text	imported	
 2ac18c10	ｼﾞｮﾙﾉ「無駄アァァァァ！！」	죠르노「무다아아아아!!」	Giorno: "Mudaaaaaaaa!!"	40	text	imported	
@@ -1468,7 +1468,7 @@ ed5d38f5	透明状態ではなくなった	투명 상태가 풀렸다.	You are n
 7293dca6	鈍足状態が治った	둔화 상태가 회복됐다.	You're no longer slowed.	40	text	imported	
 70be376d	変身が解除された	변신이 풀렸다.	The transformation wore off.	40	text	imported	
 50397f66	意識が…　ヤバクなって来た…	의식이… 위험해지고 있어…	I'm... starting to black out...	40	text	imported	
-cc857d66	ﾋﾟｽﾄﾙｽﾞ「早く【ジッパー】デ	피스톨즈「빨리 【지퍼】로	Pistols: "QUICK! USE THE [ZIPPER] TO	40	text	imported	
+cc857d66	ﾋﾟｽﾄﾙｽﾞ「早く【ジッパー】デ	피스톨즈「빨리 【지퍼】로	Pistols: "QUICK, USE THE [ZIPPER] TO	40	text	imported	
 d85f397a	　　　　体ヲ元ニ戻スンダ――――ッ！」	　　　　몸을 원래대로 돌려놔!!」	PUT YOUR BODY BACK TOGETHERRR!"	40	text	imported	
 2dcc799f	元通りくっついた	원래대로 다시 붙었다.	It stuck back together as before	40	text	imported	
 2cc2ebfc	盲目状態が治った	실명 상태가 회복됐다.	Your blindness wore off.	40	text	imported	
@@ -1503,7 +1503,7 @@ bd956475	手に入れたと聞く」	얻었다고 들었다.」	obtained 'happin
 7893532e	ﾃﾞｨｱﾎﾞﾛ「ここならば…	디아볼로「이곳이라면…	Diavolo: "In this place...	40	text	imported	
 32efbeb0	このおれにも救いがあるに違いない！」	나에게도 분명 구원이 있을 거야!」	there must be salvation even for me!"	40	text	imported	
 b7434283	ﾃﾞｨｱﾎﾞﾛ「ここが『屋敷幽霊』・・・」	디아볼로「여기가 『저택 유령』인가…」	Diavolo: "So, the 'Ghost Mansion'..."	40	text	imported	
-719da388	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「旧陸軍将校の	데드맨즈 키라「옛 일본 육군 장교의	Dead Man's Kira: "They say it was	40	text	imported	
+719da388	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「旧陸軍将校の	데드맨즈 키라「옛 육군 장교의	Dead Man's Kira: "They say it was	40	text	edited	
 dee5a273	屋敷だそうだ」	저택이라고 하더군.」	a former army officer's mansion."	40	text	imported	
 36bbb718	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「『標的』が	데드맨즈 키라「『표적』이	Dead Man's Kira: "I don't know what	40	text	imported	
 af857a47	何かはわからないが」	무엇인지는 모르겠지만…」	the 'target' is, but"	40	text	imported	
@@ -1514,7 +1514,7 @@ cf85012d	一つ言っておくが」	한 가지 말해 두겠어.」	let me tell
 3f7e8389	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「ここでは俺がやられても	데드맨즈 키라「여기서는 내가 당해도	Dead Man's Kira: "If I go down here,	40	text	imported	
 580d780e	ｹﾞｰﾑｵｰﾊﾞｰなので気をつけてくれ」	게임 오버니까 주의해 줘.」	it's game over too, so be careful."	40	text	imported	
 b5177c61	ﾃﾞｨｱﾎﾞﾛ「いたたた…」	디아볼로「아야야…」	Diavolo: "Ow ow ow..."	40	text	imported	
-fac286bd	ﾃﾞｨｱﾎﾞﾛ「ここはいつもの…」	디아볼로「여기는 언제나 그…」	Diavolo: "This is the usual..."	40	text	imported	
+fac286bd	ﾃﾞｨｱﾎﾞﾛ「ここはいつもの…」	디아볼로「여기는 늘 오던…」	Diavolo: "This is the usual..."	40	text	edited	
 ae3245fe	ﾃﾞｨｱﾎﾞﾛ「さっきのホテル、いや墓場にも	디아볼로「아까 호텔에도, 아니 묘지에도	Diavolo: "That hotel, no, graveyard	40	text	imported	
 f768effd	　手がかりになるものはなかった」	　단서가 될 만한 건 없었다.」	 didn't hold any clues either."	40	text	imported	
 0d4f93db	ﾃﾞｨｱﾎﾞﾛ「そして、結局はこの場所へ	디아볼로「그런데 결국 이곳으로	Diavolo: "And in the end, I always	40	text	imported	
@@ -1523,7 +1523,7 @@ e8a12e07	ﾃﾞｨｱﾎﾞﾛ「あの老婆は別の場所を探せと	디아�
 e04e05ab	　言っていたが、他に行ける場所は…」	　했지만, 더 갈 만한 곳이…」	 elsewhere, but where else is there..."	40	text	imported	
 5335925c	ﾃﾞｨｱﾎﾞﾛ「ハッ？！」	디아볼로「헉?!」	Diavolo: "Huh?!"	40	text	imported	
 5a1b375b	ﾃﾞｨｱﾎﾞﾛ「そこの階段は…	디아볼로「저 계단은…	Diavolo: "Those stairs...	40	text	imported	
-953dacbd	　いつからそこにあった？？」	　언제부터 저기 있었지?」	 since when were they there??"	40	text	imported	
+953dacbd	　いつからそこにあった？？」	　언제부터 저기 있었지??」	 since when were they there??"	40	text	edited	
 94195fe2	ﾃﾞｨｱﾎﾞﾛ「怪しいのは その中か？」	디아볼로「수상한 건 저 안인가?」	Diavolo: "Suspicious... in there?"	40	text	edited	
 5151e801	ﾃﾞｨｱﾎﾞﾛ「うう…こ、今度はどこだ…？」	디아볼로「으윽… 이, 이번엔 어디야…?」	Diavolo: "Ugh... Wh-Where now...?"	40	text	imported	
 4d4da526	…またこのホテルか？	…또 이 호텔인가?	...This hotel again?	40	text	imported	
@@ -1535,16 +1535,16 @@ b45be7c4	ﾃﾞｨｱﾎﾞﾛ「？」	디아볼로「?」	Diavolo: "?"	40	text
 964bc16d	露伴「まて――ッ！」	로한「기다려!」	Rohan: "Waaaait!"	40	text	imported	
 ffb9742b	露伴「くそッ！あと一歩のところで…」	로한「젠장! 한 걸음만 더 갔으면…」	Rohan: "Damn! I was one step away..."	40	text	imported	
 fe8a7599	ﾃﾞｨｱﾎﾞﾛ「？？？」	디아볼로「???」	Diavolo: "???"	40	text	edited	
-5a17cd0b	???「え～と光丸ﾃﾞﾊﾟｰﾄですが･･･	???「저~ 미츠마루 백화점인데요…	???: "Umm, Hikarimaru Dept. Store...	40	text	edited	
+5a17cd0b	???「え～と光丸ﾃﾞﾊﾟｰﾄですが･･･	???「저~ 미츠마루 백화점인데요…	???: "Umm, Mitsumaru Dept. Store...	40	text	edited	
 b61aad0c	　　　　　　お届け物ですゥーッ」	　　　　　　배달 왔습니다!」	            Deliveryyyy!"	40	text	imported	
 bb0f03ca	ﾃﾞｨｱﾎﾞﾛ「はい･･･？どなたですって？」	디아볼로「네…? 누구시라고요?」	Diavolo: "Yes...? Who did you say?"	40	text	imported	
 de775b69	???「お荷物ですぅー	???「택배입니다아	???: "A packaaaage	40	text	edited	
-0f95c5bb	　　　　　　　光丸ﾃﾞﾊﾟｰﾄから･･･」	　　　　　　　미츠마루 백화점에서요…」	      from Hikarimaru Dept. Store..."	40	text	imported	
+0f95c5bb	　　　　　　　光丸ﾃﾞﾊﾟｰﾄから･･･」	　　　　　　　미츠마루 백화점에서요…」	      from Mitsumaru Dept. Store..."	40	text	imported	
 b4391fc0	???「受領書にｻｲﾝか印鑑	???「수령증에 서명이나 도장을	???: "Could I get a signature	40	text	imported	
 4a95662e	　　　　をいただけますか？」	　　　　찍어 주시겠어요?」	      or a seal on the receipt?"	40	text	imported	
 8a0e0aa2	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「『標的』は	데드맨즈 키라「『표적』이	Dead Man's Kira: "The 'target'	40	text	imported	
 c97a7577	　　　　　　　外出中だと？」	　　　　　　　외출 중이라고?」	                is out, you say?"	40	text	imported	
-2349b33c	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「あの女坊主･･･」	데드맨즈 키라「그 여자 승려…」	Dead Man's Kira: "That nun..."	40	text	imported	
+2349b33c	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「あの女坊主･･･」	데드맨즈 키라「그 여자 승려…」	Dead Man's Kira: "That female monk..."	40	text	imported	
 4d470dde	「この屋敷の『卵』のことを	「이 저택의 『알』에 대해	"Did she send me here 'not knowing'	40	text	imported	
 86caa39e	『知らずに』依頼したというのか？」	『모르고』 의뢰했다는 건가?」	about the 'egg' in this mansion?"	40	text	imported	
 bf7f8543	「この近所で56人近くが	「이 근처에서 56명 가까이가	"You said nearly 56 people around here	40	text	imported	
@@ -1555,7 +1555,7 @@ fcab8ab4	　　　　『誤り』があれば…」	　　　　『오류』가 
 bab1e933	「覚悟するんだな･･･	「각오해 두라고…	"prepare yourself...	40	text	imported	
 545390b2	聖人ぶりやがって･･･････」	성인군자인 척이나 하고…」	playing the saint like that......."	40	text	imported	
 2dbebc2d	ﾃﾞｨｱﾎﾞﾛ「････なんだこの看板は？」	디아볼로「…뭐야, 이 간판은?」	Diavolo: "....What's with this sign?"	40	text	imported	
-577daa08	「『愛と出会うメイクいたします』？」	「『사랑을 만나는 화장해 드립니다』?」	"'Makeup that lets you find love'?"	40	text	edited	
+577daa08	「『愛と出会うメイクいたします』？」	「『사랑을 만나는 화장 해 드립니다』?」	"'Makeup that lets you find love'?"	40	text	edited	
 62fb385a	「エステか･･････	「에스테틱 숍인가…	"A beauty salon......	40	text	imported	
 1722caeb	駅より徒歩2分･･････」	역에서 도보 2분…」	2 minutes' walk from the station......"	40	text	imported	
 eb521b70	「行ってみるか･･･」	「한번 가 볼까…」	"Maybe I'll stop by..."	40	text	imported	
@@ -1565,8 +1565,8 @@ d70312a5	ああっ」	아앗!」	aah!"	40	text	imported
 25b56e18	なんて幸せッ！」	정말 행복해!」	I'm so happy!"	40	text	imported	
 a0c04f71	「なんて幸せなのッ！	「정말 행복해!	"How happy I am!	40	text	imported	
 4c47860d	こんなうれしい事って初めて！」	이렇게 기쁜 건 처음이야!」	I've never felt such joy before!"	40	text	imported	
-704098b2	辻彩「『暗い美人より明るいブス』…	츠지 아야「『슬픈 미인보다 밝은 추녀』	Aya Tsuji: "'Better a cheerful plain	40	text	edited	
-c37e2d04	……のほうがましってことね～～～」	…가 그나마 낫다는 거죠오~」	  girl than a gloomy beauty', huhhh..."	40	text	edited	
+704098b2	辻彩「『暗い美人より明るいブス』…	츠지 아야「『어두운 미인보다	Aya Tsuji: "'Better a cheerful plain	40	text	edited	괄호: 두 줄에 걸쳐 묶는다
+c37e2d04	……のほうがましってことね～～～」	밝은 추녀』…가 그나마 낫다는 거죠오~」	  girl than a gloomy beauty', huhhh..."	40	text	edited	괄호: 두 줄에 걸쳐 묶는다
 31f714e6	辻彩「おはいりなさい……	츠지 아야「들어오세요…	Aya Tsuji: "Do come in......	40	text	imported	
 4b4d368b	興味をお持ちならば……」	흥미가 있으시다면요…」	if you are interested......"	40	text	imported	
 447578a7	辻彩「わたしの名前は 辻彩…	츠지 아야「제 이름은 츠지 아야…	Aya Tsuji: "My name is Aya Tsuji...	40	text	imported	
@@ -1583,7 +1583,7 @@ e6a95a57	　　　　住所をおねがいね～～～」	　　　　주소를 
 13e8611e	きめたわけじゃあないんですけど」	결정한 건 아닙니다만.」	that I'm 'doing it' yet, though."	40	text	imported	
 5ae932f5	辻彩「ﾃﾞｨｱﾎﾞﾛさん あなたの場合は	츠지 아야「디아볼로 씨는	Aya Tsuji: "Mr. Diavolo, in your case	40	text	imported	
 3af5e9e8	目と眉の形がよくないわね～～～～～」	눈과 눈썹 모양이 좋지 않네요오~」	the eyes and brows are all wrooong..."	40	text	imported	
-713faf5d	辻彩「この形では部下は………」	츠지 아야「이 모양으로는 부하들이…	Aya Tsuji: "With these, your men......"	40	text	imported	
+713faf5d	辻彩「この形では部下は………」	츠지 아야「이 모양으로는 부하들이…」	Aya Tsuji: "With these, your men......"	40	text	edited	
 3d6deace	辻彩「幹部にすればするほど	츠지 아야「간부로 올려 줄수록	Aya Tsuji: "The more you make capos,	40	text	imported	
 50521b33	　　裏切っていくのよね～～～～」	　　배신해 버린답니다아~」	  the more they betray youuuu."	40	text	imported	
 c4b23e64	辻彩「違いまして？	츠지 아야「그렇지 않나요?	Aya Tsuji: "Am I wrong?	40	text	imported	
@@ -1602,7 +1602,7 @@ a28b5e04	動いちゃだめよ～～～」	움직이시면 안 돼요오~」	and
 230be73b	　　　　　　　　これであなたは	　　　　　　　　이제 당신은	                    Now you have	40	text	imported	
 9a94bbcb	『部下に好かれる』顔になったのよ…	『부하에게 사랑받는』 얼굴이 됐답니다…	a face 'your men will like'..."	40	text	edited	
 991fd160	ﾃﾞｨｱﾎﾞﾛ「何でまたここに	디아볼로「왜 또 여기로	Diavolo: "Why do I keep falling	40	text	imported	
-bcd8d28c	　落ちてくるんだ？？」	　떨어지는 거야?!」	 back down here??"	40	text	imported	
+bcd8d28c	　落ちてくるんだ？？」	　떨어지는 거야??」	 back down here??"	40	text	edited	
 4efa8800	電気のエネルギーが散っている！	전기의 에너지가 흩어지고 있다!	The electric energy is scattering!	40	text	imported	
 f4eb2c5b	ディアボロは思った…	디아볼로는 생각했다…	Diavolo thought...	40	text	imported	
 88b11337	幸福と言うのはこういうことだ…	행복이란 이런 것이다…	So this is what happiness means...	40	text	edited	
@@ -1611,7 +1611,7 @@ f9ba0423	そうなるべきだったところに…	그렇게 됐어야 할 곳�
 c7e7e751	ただ元に…	그저 원래대로…	merely, to how it was...	40	text	edited	
 bdc2c514	ｴﾝﾔ婆「うぽわあ―――ッ！！」	엔야 할멈「우포와아아앗!!」	Enyaba: "Upowaaaaaaaaah!!"	40	text	imported	
 2314aca2	ｴﾝﾔ婆「う…　うそじゃ	엔야 할멈「거… 거짓말이야.	Enyaba: "N...  No, it can't be	40	text	imported	
-7d2f5a27	このわしが　こんなこと……」	이 늙은 내가 이런 일을…」	That I, of all people......"	40	text	imported	
+7d2f5a27	このわしが　こんなこと……」	이 내가 이런 일을…」	That I, of all people......"	40	text	edited	
 8cf33857	ｴﾝﾔ婆「しかし…おまえが求める物など	엔야 할멈「하지만… 네가 찾는 것은	Enyaba: "But... what you're after	40	text	imported	
 f49cc032	こんなところにはないッ！」	이런 곳에 없다!」	is nowhere in a place like this!"	40	text	imported	
 8a559158	ｴﾝﾔ婆「せいぜい他の場所を	엔야 할멈「어디 다른 곳이나	Enyaba: "Go on and search	40	text	imported	
@@ -1620,23 +1620,23 @@ c11403c2	ｼﾞｮﾙﾉ「うぐッ！！」	죠르노「으윽!!」	Giorno: "U
 b1b61f4b	ｼﾞｮﾙﾉ「ば…ばかな…	죠르노「마… 말도 안 돼…	Giorno: "Im...impossible...	40	text	imported	
 3bed0070	こんなことが…」	이럴 수가…」	This can't be..."	40	text	imported	
 90d1968b	ｼﾞｮﾙﾉ「G･E･ﾚｸｲｴﾑの能力を使えば、	죠르노「G.E. 레퀴엠의 능력을 쓰면	Giorno: "With G.E. Requiem's power,	40	text	imported	
-8143f84b	その終わりのない状態を」	그 끝없는 상태를	that endless state of yours"	40	text	imported	
+8143f84b	その終わりのない状態を」	그 끝없는 상태를」	that endless state of yours"	40	text	edited	
 0ca647ee	ｼﾞｮﾙﾉ「解除する事はできるだろう…。	죠르노「풀 수는 있겠지…	Giorno: "could be undone, I suppose..."	40	text	imported	
-17bcd672	ｼﾞｮﾙﾉ「…しかしボス」	죠르노「…하지만 보스.	Giorno: "...But, Boss"	40	text	imported	
+17bcd672	ｼﾞｮﾙﾉ「…しかしボス」	죠르노「…하지만 보스.」	Giorno: "...But, Boss"	40	text	edited	
 dde2632e	ｼﾞｮﾙﾉ「はたしてそれで、	죠르노「그렇다고 정말	Giorno: "Could you really	40	text	imported	
 9d5cdf3b	勝利したと言えるかな…？」	승리했다고 할 수 있을까…?」	call that a victory...?"	40	text	imported	
 c30fbb2a	ｳﾝｶﾞﾛ「ウッガァ―――ッ！！」	웅가로「우가아아악!!」	Ungalo: "Uggaaaaaah!!"	40	text	imported	
 8a10bc0f	ｳﾝｶﾞﾛ「オ…オレのスタンド	웅가로「내… 내 스탠드…	Ungalo: "M...My Stand,	40	text	imported	
 ae551ca2	【ﾎﾞﾍﾐｱﾝﾗﾌﾟｿﾃﾞｨｰ】…」	【보헤미안 랩소디】…」	[Bohemian Rhapsody]..."	40	text	edited	
 40cca322	ｳﾝｶﾞﾛ「この能力で、ダンジョン内を	웅가로「이 능력으로 던전 안을	Ungalo: "With this power, I thought	40	text	imported	term: on a neighbouring line
-de5fdae1	ジョジョのキャラクターで」	죠죠의 등장인물들로	I'd fill up the whole dungeon"	40	text	imported	term: on a neighbouring line
+de5fdae1	ジョジョのキャラクターで」	죠죠의 등장인물들로」	I'd fill up the whole dungeon"	40	text	edited	term: on a neighbouring line
 9b3409ed	ｳﾝｶﾞﾛ「埋め尽くしてやろうと	웅가로「가득 채우려고	Ungalo: "with JoJo characters,	40	text	imported	
 3f01348b	思っていたのによォ～～」	했는데에에~」	but look at it nowwww"	40	text	imported	
 d209e722	ｳﾝｶﾞﾛ「もうこの世界には…	웅가로「이 세상엔 이제…	Ungalo: "In this world...	40	text	imported	
 a918fbd2	希望も何もねえッ…」	희망이고 뭐고 없어…」	there's no hope or anything left..."	40	text	imported	
 83fa4f46	承太郎「･･･」	죠타로「…」	Jotaro: "..."	40	text	imported	
 2474325c	ﾐｭｰﾐｭｰ「うわああああああ」	뮤뮤「으아아아아아!」	Miu Miu: "Uwaaaaaaaaah"	40	text	imported	
-c9922aeb	魂の掃除屋「チクバアァァァァァ！」	영혼의 청소부「치크바아아아앗!」	Soul Sweeper: "Chikubaaaaaaaa!"	40	text	imported	
+c9922aeb	魂の掃除屋「チクバアァァァァァ！」	영혼의 청소부「치크바아아아앗!」	Spirit Cleanser: "Chikubaaaaaaaa!"	40	text	imported	
 24522027	地球儀が置いてある。	지구본이 놓여 있다.	There is a globe here.	40	text	imported	
 382dabd0	地球儀がすごい速度で回転している。	지구본이 엄청난 속도로 돌고 있다.	The globe is spinning incredibly fast.	40	text	imported	
 9478cc08	ベッドの上に本が置いてある。	침대 위에 책이 놓여 있다.	A book is lying on the bed.	40	text	imported	
@@ -1644,33 +1644,33 @@ c9922aeb	魂の掃除屋「チクバアァァァァァ！」	영혼의 청소부
 1bbd0358	壁に写真や資料が貼り付いている。	벽에 사진과 자료가 붙어 있다.	Photos and documents cover the wall.	40	text	imported	
 9dec6f87	ベッドの下で何か動いている気配がする。	침대 밑에서 뭔가 움직이는 기척이 난다.	You sense movement under the bed.	40	text	edited	
 083a6c1c	グッド！	굿!	Good!	40	text	imported	
-e8d8bc00	よろしく頼むよ。	잘 부탁하네.	I'm counting on you.	40	text	imported	
-236dc130	この岸部露伴が頭下げて	이 키시베 로한이 머리까지 숙이며	I, Rohan Kishibe, bow my head	40	text	imported	
+e8d8bc00	よろしく頼むよ。	잘 부탁해.	I'm counting on you.	40	text	edited	
+236dc130	この岸部露伴が頭下げて	이 키시베 로한이 머리를 숙이며	I, Rohan Kishibe, bow my head	40	text	edited	
 9e46e363	頼んでるのに…	부탁하고 있는데…	to ask you this, and yet...	40	text	imported	
 f24194a1	ふぅ～～ん	흐으음~	Hmmmmm	40	text	imported	
 889a3b6d	そうかい！	그렇단 말이지!	Is that so!	40	text	imported	
-495786f7	君は、ちょいと深い所まで行って	자네는 좀 깊은 곳까지 갔다가	So you refuse to just go down	40	text	imported	
+495786f7	君は、ちょいと深い所まで行って	너는 좀 깊은 곳까지 갔다가	So you refuse to just go down	40	text	edited	
 4cb5d961	帰ってくるだけのことを断るのか…	돌아오기만 하면 되는 걸 거절하는 건가…	a little way and come back...	40	text	edited	
-ca714190	念のためもう一度聞くが、	혹시 모르니 다시 한번 묻겠네.	Just to be sure, I'll ask once more.	40	text	imported	
+ca714190	念のためもう一度聞くが、	혹시 모르니 다시 한번 묻겠는데,	Just to be sure, I'll ask once more.	40	text	edited	
 6f1b6fe1	露伴に「ﾎﾞﾍﾐｱﾝ･ﾗﾌﾟｿﾃﾞｨのDISC」を	로한에게 「보헤미안 랩소디 DISC」를	Show the "Bohemian Rhapsody DISC"	40	text	imported	term: on a neighbouring line
-e47ec9bb	見せてあげますか？	보여 주겠는가?	to Rohan?	40	text	imported	
-fb78bda8	おおっ！君が持っているのは	오오! 자네가 가지고 있는 건	Ohh! What you've got there is	40	text	imported	
+e47ec9bb	見せてあげますか？	보여 주시겠습니까?	to Rohan?	40	text	edited	
+fb78bda8	おおっ！君が持っているのは	오오! 네가 가지고 있는 건	Ohh! What you've got there is	40	text	edited	
 02130ef7	「ﾎﾞﾍﾐｱﾝ･ﾗﾌﾟｿﾃﾞｨのDISC」！！	「보헤미안 랩소디 DISC」!!	the "Bohemian Rhapsody DISC"!!	40	text	imported	
 a005e293	よし、お礼に…	좋아, 보답으로…	All right, as thanks...	40	text	imported	
-9ac8e3b0	君が主役のマンガを描いてやろう	자네가 주인공인 만화를 그려 주지.	I'll draw a comic starring you.	40	text	imported	
+9ac8e3b0	君が主役のマンガを描いてやろう	네가 주인공인 만화를 그려 주지.	I'll draw a comic starring you.	40	text	edited	
 c7893df8	なになに、組織のボスだった頃の	뭐라고? 조직의 보스였을 때	What's that? You want me to draw you	40	text	imported	
 34d9bba7	絶頂だった自分を描いて欲しい？	절정에 달한 자신을 그려 달라고?	at your peak as the gang's boss?	40	text	edited	
 0ade9a91	ちょっと待っててくれよ。	잠깐 기다려 봐.	Wait just a moment.	40	text	imported	
 4513fd4b	ズババッ！	촤좌악!	Zubaba!	40	text	edited	
 9857590f	ジャキィン！　シュバッ！	차키잉! 슈왓!	Shakiin!  Shubaa!	40	text	edited	
-37fd288d	できたぜ。	완성했네.	Done.	40	text	imported	
+37fd288d	できたぜ。	다 됐어.	Done.	40	text	edited	
 a268ac38	タイトル？タイトルは	제목? 제목은	The title? The title is...	40	text	imported	
 4d04d6cb	別に決めてないな…	딱히 정하지 않았는데…	I haven't really decided on one...	40	text	imported	
 a5e13606	このシュトロハイムが	이 슈트로하임이	I, Stroheim, shall be	40	text	imported	
 9bd4bdcd	名づけ親(ｺﾞｯﾄﾞﾌｧｰｻﾞｰ)になってやるッ！	대부(갓파더)가 되어 이름을 지어 주마!	its godfather and name it!	40	text	edited	
 b0864803	そうだな…不思議のダンジョンに	그래… 이상한 던전에	Let's see... A name that means	40	text	imported	term: on a neighbouring line
-fb0c25fd	挑戦するディアボロ！という意味の	도전하는 디아볼로라는 뜻으로	Diavolo takes on a mystery dungeon!	40	text	imported	
-f88a234d	ディアボロの大冒険！というのは	『디아볼로의 대모험』은	Diavolo's Great Adventure!	40	text	imported	
+fb0c25fd	挑戦するディアボロ！という意味の	도전하는 디아볼로!라는 뜻의	Diavolo takes on a mystery dungeon!	40	text	edited	
+f88a234d	ディアボロの大冒険！というのは	디아볼로의 대모험!이라는 건	Diavolo's Great Adventure!	40	text	edited	
 1912204f	どうかな！？	어떤가?!	How does that sound!?	40	text	imported	
 b7244776	「ボヘミアン・ラプソディ！」	「보헤미안 랩소디!」	"Bohemian Rhapsody!"	40	text	imported	
 34f93080	こうしてﾃﾞｨｱﾎﾞﾛは、露伴の描いた漫画を	이렇게 디아볼로는 로한이 그린 만화를	Thus Diavolo made Rohan's comic real	40	text	imported	
@@ -1681,8 +1681,8 @@ b7244776	「ボヘミアン・ラプソディ！」	「보헤미안 랩소디!�
 9c06af43	　　　　　　　　　　　完	　　　　　　　　　　　끝	               The End	40	text	imported	
 f2aeec5b	ｱﾅｽｲ「なんだそいつは！？	안나수이「저 녀석은 뭐야?!	Anasui: "What is that thing!?	40	text	edited	
 56781ce8	ウ･･･ウェザー･･････！？	웨… 웨더…?!	W...Weather......!?"	40	text	imported	
-d6b2d159	ｳｪｻﾞｰ「このｺﾞｯﾎに　大マジだぜ･･･	웨더「이 고흐에게 진심으로 부탁해서…	Weather: "I mean it... I had this Gogh	40	text	edited	
-76de2a14	今･･･ﾋｰﾛｰを創って描いてもらった･･･」	방금… 히어로를 만들어 그리게 했어…」	draw a hero that I just made up..."	40	text	edited	
+d6b2d159	ｳｪｻﾞｰ「このｺﾞｯﾎに　大マジだぜ･･･	웨더「이 고흐에게… 난 아주 진지해…	Weather: "I mean it... I had this Gogh	40	text	edited	
+76de2a14	今･･･ﾋｰﾛｰを創って描いてもらった･･･」	방금… 히어로를 만들어 그리게 했어…」	draw a brand-new hero just now..."	40	text	edited	
 e2f20514	ｳｪｻﾞｰ「このヒーローには	웨더「이 히어로에게는	Weather: "And this hero	40	text	imported	
 1c79905b	　　　　　　　　　　【能力】がある!!	　　　　　　　　　　【능력】이 있다!!	                has an [ability]!!"	40	text	imported	
 35bb75b2	ｳｪｻﾞｰ「全ての【ﾌｧﾝﾀｼﾞｰ･ﾋｰﾛｰ】	웨더「모든 【판타지 히어로】를	Weather: "The ability to put every	40	text	imported	
@@ -1775,7 +1775,7 @@ b7256ddf	それには必要なものがある」	그러려면 필요한 것이 �
 74b591b0	「ホワイトスネイク」	「화이트스네이크」	"Whitesnake"	40	text	edited	
 287c8753	「４つのカブト虫」	「네 마리의 장수풍뎅이」	"Four beetles"	40	text	edited	
 cbad2e95	そして	그리고	And	40	text	imported	
-3f13474f	「親友DIOの骨」	「친구 DIO의 뼈」	"the bone of my dear friend DIO"	40	text	edited	
+3f13474f	「親友DIOの骨」	「친우 DIO의 뼈」	"the bone of my dear friend DIO"	40	text	edited	
 5783fc46	ﾌﾟｯﾁ神父「【一巡後の世界】に	푸치 신부「【일순 후의 세계】에	Father Pucci: "Will you challenge	40	text	imported	
 a05eec2c	　　　　挑戦してみるか？」	　　　　도전해 보겠는가?」	             the [Reset World]?"	40	text	imported	
 303e3c4b	DIO「それは【ﾒｲﾄﾞ･ｲﾝ･ﾍﾌﾞﾝのDISC】！	DIO「그건 【메이드 인 헤븐 DISC】!	DIO: "The [Made in Heaven DISC]!	40	text	imported	
@@ -1784,7 +1784,7 @@ a05eec2c	　　　　挑戦してみるか？」	　　　　도전해 보겠는
 3b7721fe	天国への扉は開かれたぞ！」	천국으로 가는 문이 열렸다!」	the door to heaven is open!"	40	text	imported	
 82504043	【一巡後の世界】に行けるようになった！	【일순 후의 세계】에 갈 수 있게 됐다!	You can now go to the [Reset World]!	40	text	imported	
 23704207	DIO「この先へは	DIO「이 앞은	DIO: "My dear friend Pucci	40	text	imported	
-1984cd65	親友ﾌﾟｯﾁが導いてくれるだろう」	친구 푸치가 안내해 줄 것이다.」	will guide you from here on."	40	text	imported	term: on a neighbouring line
+1984cd65	親友ﾌﾟｯﾁが導いてくれるだろう」	친우 푸치가 이끌어 줄 것이다.」	will guide you from here on."	40	text	edited	term: on a neighbouring line
 682952d4	DIO「そうそう…	DIO「참, 그리고…	DIO: "Ah, yes...	40	text	imported	
 f414e322	ひとつ忠告しておこう」	한 가지 충고해 두지.」	let me give you a word of advice."	40	text	imported	
 0ae09466	DIO「我々は【天国に行く方法】を	DIO「우리는 【천국으로 가는 방법】을	DIO: "We are searching for	40	text	edited	
@@ -1862,8 +1862,8 @@ a736f475	　わたしが見えている！！」	　나를 볼 수 있어!!」	 
 9f7c3a31	???「わたしの名前は『吉良吉影』	???「내 이름은 『키라 요시카게』.	???: "My name is 'Yoshikage Kira'.	40	text	imported	
 024427e1	　いつ･･･なぜ私が死んだのかは	　언제… 왜 죽었는지는	      When... and why I died,	40	text	imported	
 4b2b8535	どうしても思い出せない」	도저히 기억나지 않아.」	I just cannot remember."	40	text	imported	
-f4204c6d	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「いま　ある人の依頼で	데드맨즈 키라「지금 어떤 사람의부탁으로	Dead Man's Kira: "I've been asked to	40	text	imported	
-a248bda4	『屋敷幽霊』を調べている」	데드맨즈 키라「지금 누군가의 의뢰로	look into the 'Ghost Mansion'."	40	text	edited	
+f4204c6d	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「いま　ある人の依頼で	데드맨즈 키라「지금 어떤 사람의 의뢰로	Dead Man's Kira: "I've been asked to	40	text	edited	
+a248bda4	『屋敷幽霊』を調べている」	『저택 유령』을 조사하고 있어.」	look into the 'Ghost Mansion'."	40	text	edited	
 170e8645	ﾃﾞｯﾄﾞﾏﾝｽﾞ吉良「良かったら	데드맨즈 키라「괜찮다면	Dead Man's Kira: "If you like,	40	text	imported	
 e334fb54	君も一緒に調べてみるかい？」	자네도 함께 조사해 보겠나?」	would you look into it with me?"	40	text	imported	
 2c726dec	うう…このキズは…急所だ…！	으윽… 이 상처는… 급소야…!	Urgh... this wound... it's vital...!		text	imported	
@@ -1900,7 +1900,7 @@ df15fbd2	(うるせーな、犬の俺に聞くな！)	(시끄러워, 개인 나�
 1c52086e	(あと%dくらいで	(앞으로 %d 정도면	(About %d more	40	text	imported	
 e5c824f4	もっと強くなれる気がするぜ！)	더 강해질 수 있을 것 같아!)	 and I feel I could get stronger!)		text	imported	
 352ff6c2	(おれの強さはこれが限界だ！)	(내 힘은 이게 한계다!)	(This is as strong as I get!)	40	text	imported	
-ec4fa740	や…やった、やっつけたぞ	해… 해냈어, 쓰러뜨렸다!	D...Did it, I beat it!	40	text	imported	
+ec4fa740	や…やった、やっつけたぞ	해… 해냈어, 쓰러뜨렸다.	D...Did it, I beat it.	40	text	edited	
 694ec334	%sめ…	%s 녀석…	Take that, %s...	40	text	edited	
 7aa797bb	かかってきやがれ	어디 덤벼 봐라,	Bring it on,	40	text	edited	
 f330f58c	%sめ！	%s 녀석!	%s!	40	text	edited	
@@ -1958,12 +1958,12 @@ bebea80d	回復してくれよォ～	좀 회복시켜 줘요오~	Heal meeee, ple
 6643547c	本当に行くのかい？	정말 가실 거예요?	Are we really going?	40	text	imported	
 7225a70d	ブッ殺してやるッ！！	쳐 죽여 주마!!	I'll kill you!!	40	text	edited	
 593c9dfc	もっと強くなれるよ兄貴ィッ！	더 강해질 수 있을 거예요, 형님!	and I can get stronger, Brooo!		text	imported	
-69138c58	俺の強さはこれが限界だァ～	내 힘은 여기까지예요오~	This is as strong as I gettttt	40	text	imported	
+69138c58	俺の強さはこれが限界だァ～	제 힘은 여기까지예요오~	This is as strong as I gettttt	40	text	edited	
 82e6a9ea	｢ブッ殺した｣！	「쳐 죽였다」!	was "killed"!	40	text	edited	
 e31bef9b	俺でも何とか	저라도 어떻게든	Even I somehow managed	40	text	edited	
 fe8486d0	%sを倒せたぜ！	%s을(를) 쓰러뜨렸어요!	to beat %s!	40	text	imported	%s: 적 이름
-e8c60236	落ちてくだけるのはウヒャハハハ	떨어져서 박살 나는 건 우햐하하!	The one to fall and shatter, uhyahaha,		text	imported	
-7e1cc1f6	俺だぁぁーーーッ！！！	바로 나다아아!!	is meeeeeeeee!!!		text	imported	
+e8c60236	落ちてくだけるのはウヒャハハハ	떨어져서 박살 나는 건 우햐하하하	The one to fall and shatter, uhyahaha,		text	edited	
+7e1cc1f6	俺だぁぁーーーッ！！！	바로 나다아아―!!!	is meeeeeeeee!!!		text	edited	
 aeba83a3	ガブッ…負けた…のか…	으윽… 내가… 진 건가…	Gah... I lost... did I...		text	imported	
 e13117e2	俺は死ぬ…死ぬのか…	나는 죽어… 죽는 건가…	I'm dying... I'm going to die...		text	imported	
 76870f6e	栄光は…俺にある…！	영광은… 내게 있다…!	Glory... is mine...!	40	text	edited	
@@ -1978,7 +1978,7 @@ a05bc000	もっと強くなれるぜ！	더 강해질 수 있어!	and I can get 
 60b48906	%sをやっちまった～♪	%s을(를) 해치웠다~♪	Took care of %s♪	40	text	imported	%s: 적 이름
 a45a7ac6	でも思ったよりたいしたことないな	하지만 생각보다 별거 아니군.	Not as tough as I thought, though	40	text	imported	
 8fdbd052	これで俺に向かってマンモーニだなんて	이제 나한테 대고 맘모니라고	Now there isn't a single soul left	40	text	edited	term: on a neighbouring line
-ccad599e	言えるヤツは　誰一人いねー…	말할 놈은 아무도 없어…	who can call me a mama's boy...	40	text	edited	
+ccad599e	言えるヤツは　誰一人いねー…	말할 놈은 아무도 없어…	who can call me a mammoni...	40	text	edited	
 32332e00	心臓えぐりとってやったぜ…	심장을 도려내 버렸어…	heart... I gouged it right out...	40	text	imported	
 8430ea30	「あ･･･う･･････う･･･	「아… 으… 으…	"Ah... uh...... uh...	40	text	imported	
 e68f1435	　　　う･･････うぐあ･･･」	　　　으… 으아악…」	        uh...... urgah..."	40	text	imported	
@@ -1988,12 +1988,12 @@ e68f1435	　　　う･･････うぐあ･･･」	　　　으… 으
 596daead	「特殊な行動ができ　　　　　」	「특수 행동을 할 수 　　　　」	"You        do special actions"	40	text	edited	
 bc400916	「特殊な行動ができ”る”。」	「특수 행동을 할 수 “있”다.」	"You 'CAN' do special actions."	40	text	edited	
 97958ac7	ﾃﾞｨｱﾎﾞﾛ「なっ！　なにッ！	디아볼로「뭐, 뭐야!	Diavolo: "Wha!  What!	40	text	imported	
-b1285b05	こ…小僧！？　いったい！？	이… 꼬맹이?! 대체 어떻게?!」	K...Kid!?  What on earth!?"	40	text	imported	
+b1285b05	こ…小僧！？　いったい！？	이… 꼬맹이?! 대체 어떻게?!」	K...Kid!?  What on earth!?"	40	text	imported	괄호: 앞줄에서 연 말을 닫는다
 544bf5a8	大柳賢「ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰの	오오야나기 켄「헤븐즈 도어의	Ken Oyanagi: "I can control	40	text	imported	term: on a neighbouring line
 69f40905	　　　　1/3を動かせるんだ！！」	　　　　3분의 1을 움직일 수 있거든!!」	           1/3 of Heaven's Door!!"	40	text	imported	
 df81e3e0	大柳賢「これで今…	오오야나기 켄「그래서 방금…	Ken Oyanagi: "And just now...	40	text	imported	
 3e500135	　　　文字を書き変えたんだ！」	　　　글자를 바꿔 쓴 거야!」	             I rewrote the text!"	40	text	imported	
-8c565590	ﾃﾞｨｱﾎﾞﾛ「なんだってェ～～～？」	디아볼로「뭐라고오오?!」	Diavolo: "Whaaaaaat?"	40	text	imported	
+8c565590	ﾃﾞｨｱﾎﾞﾛ「なんだってェ～～～？」	디아볼로「뭐라고오오~~~?」	Diavolo: "Whaaaaaat?"	40	text	edited	
 d036d7a7	ﾄﾆｵ「露伴先生　友人として	토니오「로한 선생님, 친구로서	Tonio: "Mr. Rohan, as a friend, I	40	text	imported	
 4af6d0d8	お願いしたいことがあるのですが」	부탁드리고 싶은 게 있습니다.」	have something to ask of you."	40	text	imported	
 1f0baa57	ﾄﾆｵ「一緒に杜王海岸に『鮑』を採りに	토니오「함께 모리오 해안으로 『전복』을	Tonio: "Would you come with me to the	40	text	imported	term: on a neighbouring line
@@ -2001,7 +2001,7 @@ d036d7a7	ﾄﾆｵ「露伴先生　友人として	토니오「로한 선생님
 7d8a5fce	ﾄﾆｵ「『鮑』の中でも	토니오「『전복』 중에서도	Tonio: "Among 'abalone', the black	40	text	imported	
 191d17a0	ｸﾛｱﾜﾋﾞはｲﾀﾘｱにはなく…	흑전복은 이탈리아에는 없고…	abalone isn't found in Italy...	40	text	edited	
 b65235bf	ここの海岸―――杜王町の	이 해안, 그러니까 모리오초의	The ones gathered on this coast, at	40	text	imported	term: on a neighbouring line
-e55e2546	『ﾋｮｳｶﾞﾗ列岩』という場所で	『표범무늬 암초』라는 곳에서	Morioh's 'Leopard Rocks',	40	text	imported	
+e55e2546	『ﾋｮｳｶﾞﾗ列岩』という場所で	『표범무늬 암초』라는 곳에서	Morioh's 'Hyogara Rocks',	40	text	imported	
 d26f40b0	採れるｸﾛｱﾜﾋﾞは世界中の	잡히는 흑전복은 세계 어느 곳에서도	are special 'abalone' that exist	40	text	edited	
 3b245a2b	どこにもない特別な『鮑』です」	찾을 수 없는 특별한 『전복』입니다.」	nowhere else in the world."	40	text	imported	
 e6caf1d0	露伴「普段ﾄﾆｵさんがﾚｽﾄﾗﾝの	로한「평소 토니오 씨가 식당의	Rohan: "I don't know where you usually	40	text	imported	term: on a neighbouring line
@@ -2020,18 +2020,18 @@ bdc3c6ea	『違法』ってことだろうッ！？」	『불법』이란 소리
 c23ef34e	夜行くのであなたは	밤에 갈 테니 선생님은	We go at night, so all you need to do	40	text	imported	
 ee4bfde7	電灯を照らしてくれるだけでいい」	손전등만 비춰 주시면 됩니다.」	is shine a light."	40	text	imported	
 3db5864f	露伴「ﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱ	로한「저기저기저기저기저기저기저기저기	Rohan: "Come on come on come on	40	text	edited	
-9157f7a6	ﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱ」	저기저기저기저기저기저기저기저기저기」	come on come on come on come on	40	text	edited	
+9157f7a6	ﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱﾅｱ」	저기저기저기저기저기저기저기저기저기」	come on come on come on come on"	40	text	edited	
 3ac05bc1	露伴「ライトを照らすだけだって	로한「손전등만 비춘다 해도	Rohan: "Just shine a light, you say?	40	text	imported	
 f4a72a8b	………………	………………	..................	40	text	edited	
 1fc41dd9	僕は健全な少年少女のために	나는 건전한 소년 소녀를 위해	I draw comics for wholesome boys	40	text	imported	
 6326bdb8	漫画を書いてる人間なんだぜ……	만화를 그리는 사람이야…	and girls, you know......	40	text	imported	
-ffcaba2e	社会的に少しは有名なんだ	사회적으로 조금은 유명하고!	I'm even somewhat famous	40	text	imported	
+ffcaba2e	社会的に少しは有名なんだ	사회적으로 조금은 유명하다고.	I'm even somewhat famous	40	text	edited	
 8f176dd1	しかも！　鮑は稚貝を海に放して	게다가! 전복은 어린 것을 바다에 풀어	What's more! From releasing the young	40	text	imported	
 0fc17bbb	成長して収穫できるまで	자라서 수확할 수 있을 때까지	until they're grown enough to harvest,	40	text	imported	
 c382e977	５年以上と書いてあるッ	5년 넘게 걸린다고 쓰여 있어!	it says it takes over 5 years!	40	text	imported	
 95695633	育てている漁師たちの	그걸 기르는 어부들의	I can't begin to imagine the daily	40	text	imported	
 08b2c479	日々のご苦労は想像できない！！	고생은 상상도 못 한다고!!	toil of the fishermen who raise them!!	40	text	imported	
-9045a228	ﾄﾆｵ「『密漁』をします	토니오「『밀렵』을 하겠습니다.」	Tonio: "We are going to 'poach'.	40	text	edited	
+9045a228	ﾄﾆｵ「『密漁』をします	토니오「『밀어』를 하겠습니다.」	Tonio: "We are going to 'poach'.	40	text	edited	괄호: 원문이 닫지 않은 말을 닫는다
 2cfbe8cc	露伴「だから気に入った」	로한「그래서 마음에 들었어.」	Rohan: "That is why I like it"	40	text	imported	
 a5a2587c	　　　ベネ	　　　베네	        Bene	40	text	imported	
 63b6f720	ﾄﾆｵ「良し」	토니오「좋습니다.」	Tonio: "Good"	40	text	imported	
@@ -2061,7 +2061,7 @@ b3aa8ab3	植物	식물	Plant	50	text	imported
 14e2796b	死体	시체	Corpse	50	text	imported	
 9ba9dc86	岩	바위	Rock	20	text	imported	
 2f0913ed	人形	인형	Doll	50	text	imported	
-6174f9d4	仁左右衛門の怨念	진자에몬의 원념	Nizaemon's grudge	50	text	imported	
+6174f9d4	仁左右衛門の怨念	니자에몬의 원념	Nizaemon's grudge	50	text	edited	
 f6bfdc29	来訪者	방문자	Visitor	50	text	imported	
 0a5cc407	・味方	・아군	, ally		text	imported	
 d1a40f0f	・杜王町住人	・모리오초 주민	, Morioh citizen		text	imported	
@@ -2069,7 +2069,7 @@ d2acb999	・ｷﾞｬﾝｸﾞ	・갱단	, gangster		text	imported
 d5bd0ec2	・裏切り者	・배신자	, traitor		text	imported	
 6faa8b7f	・ｼﾞｮｰｽﾀｰ	・죠스타	, Joestar		text	imported	
 8224d57b	・囚人	・죄수	, inmate		text	imported	
-058cda12	・暗殺ﾁｰﾑ	・암살팀	, hitman team		text	imported	
+058cda12	・暗殺ﾁｰﾑ	・암살팀	, La Squadra		text	imported	
 923767eb	・九柱神	・이집트 9영신	, Egypt 9 Gods		text	imported	
 005ec142	・波紋使い	・파문술사	, Hamon user		text	edited	
 b4ab9d85	・殺人鬼	・살인귀	, killer		text	edited	
@@ -2112,7 +2112,7 @@ e0093210	%sのDISCを使った	%s DISC를 사용했다.	Used the %s DISC		text	e
 bfd3e181	%sを食べた	%s을(를) 먹었다.	Ate %s	40	text	imported	
 b41714b9	%sを飲んだ	%s을(를) 마셨다.	Drank %s	40	text	imported	
 d7955435	%sを読んだ	%s을(를) 읽었다.	Read %s	40	text	imported	
-2f1d7e0f	どのスタンドを研究しますか？	어느 스탠드를 연구하겠습니까?	Which Stand will you study?	40	text	imported	
+2f1d7e0f	どのスタンドを研究しますか？	어느 스탠드를 연구하시겠습니까?	Which Stand will you study?	40	text	edited	
 0a3852f5	なんと%sのDISCは	놀랍게도 %s DISC는	Whoa! The %s DISC		text	edited	%s: 색 이름
 a40e27d6	☆%sだった！	☆%s(이)었다!	was ☆%s!		text	edited	
 bdd5cca3	%sだった！	%s(이)었다!	was %s!		text	edited	
@@ -2242,7 +2242,7 @@ f9c8a24f	ビンの中を押した。	병 안을 눌렀다.	You pressed inside th
 bd5fbac6	何かが飛び出そうになったが	무언가 튀어나올 듯했지만	Something almost popped out, but	40	text	imported	
 28cb3eb1	出てこなかった。	나오지 않았다.	it never came out.	40	text	imported	
 23f80a90	ランドセルを押した。	책가방을 눌렀다.	You pressed the school bag.		text	imported	
-a5f6e983	ギャ――ス！	꺄아악!	Gyaaaaas!	40	text	imported	
+a5f6e983	ギャ――ス！	캬아악!	Gyaaaaas!	40	text	edited	
 abf8ad9c	サーフィス人形を押した。	서피스 인형을 눌렀다.	You pressed the Surface doll.		text	imported	
 f256e1a4	十分なスペースがないため	충분한 공간이 없어	There wasn't enough space,	40	text	imported	
 1c059ae8	うまくいかなかった。	제대로 되지 않았다.	so it didn't work.	40	text	imported	
@@ -2322,7 +2322,7 @@ dd99648f	送ることができない。	보낼 수 없다.	can't be sent.	40	tex
 ca657f8f	この「絵」は邪悪でッ！	이 「그림」은 사악하고!	This "picture" is evil!	40	text	edited	
 5eb2d3a1	強すぎるッ！	너무나 강력해!	And way too strong!	40	text	edited	
 12188cb1	「死んでいる」　「死人」だ･･･	「죽어 있어」 「죽은 사람」이야…	"Dead"... It's a "dead man"...	40	text	edited	
-2b7a3635	ページに何も描くこともできない	페이지에 아무것도 그릴 수 없어.	You can't write anything on its pages.	40	text	edited	
+2b7a3635	ページに何も描くこともできない	페이지에 아무것도 그릴 수 없어.	You can't draw anything on its pages.	40	text	edited	
 12b058d8	プランクトンを詰めた。	플랑크톤을 채웠다.	was filled with plankton.	40	text	imported	
 c6923032	傷が少し癒えたようだ。	상처가 조금 나은 모양이다.	wounds seem to have healed a little.	40	text	edited	
 8d76ef02	傷がだいぶ癒えたようだ。	상처가 꽤 나은 모양이다.	wounds seem to have healed a lot.	40	text	edited	
@@ -2381,7 +2381,7 @@ c27b2f41	ﾗﾊﾞｰｿｰﾙはレベルが上がった！	러버 소울의 �
 49fd7111	空中で溶かすのはわけない	공중에서 녹이는 건 일도 아니다.	is no trouble at all.		text	imported	
 11005fa3	ウェザーに届く寸前で燃え尽きた。	웨더에게 닿기 직전에 타 버렸다.	It burned up right before Weather.		text	imported	
 67558b1c	ジェントリー・ウィープス！	젠틀리 위프스!	Gently Weeps!	40	text	imported	
-15a48221	氷の塊を喰らった！	얼음덩어리를 맞았다!	You were hit by a chunk of ice	40	text	imported	
+15a48221	氷の塊を喰らった！	얼음덩어리를 맞았다!	You were hit by a chunk of ice!	40	text	imported	
 ea2abdd4	ﾁﾘﾍﾟｯﾊﾟｰは海水に散って消えた…	칠리 페퍼는 바닷물에 흩어져 사라졌다…	Chili Pepper scattered into the sea...	40	text	imported	
 2a84568a	送ることはできない。	보낼 수 없다.	can't be sent.	40	text	imported	
 97c5d798	サヴェジガーデンはアイテムを持って	새비지 가든은 아이템을 들고	Savage Garden took the item	40	text	imported	
@@ -2443,7 +2443,7 @@ d46c4f38	どれを倉庫に送りますか？	어떤 물건을 창고로 보내�
 547d1867	回数が減らなくなったぞ！	사용 횟수가 줄지 않게 됐다!	no longer costs any uses!	40	text	imported	
 d1c5d025	しかし、何も起こらなかった･･･	하지만 아무 일도 일어나지 않았다…	But nothing happened...	40	text	imported	
 1ad1cac3	ディアボロを中心に重力が変わる！	디아볼로를 중심으로 중력이 변한다!	Gravity shifts around Diavolo!	40	text	imported	
-6414fe7c	重力はわたしの肉体に対し	중력이 내 몸에 대해서만	Gravity falls in reverse	40	text	imported	
+6414fe7c	重力はわたしの肉体に対し	중력은 내 육체에 대해	Gravity falls in reverse	40	text	edited	
 ab8699eb	逆転して落ちるッ！	뒤집혀서 떨어진다!	with respect to my body!	40	text	imported	
 2ecf1695	ｵﾒｪらは もうこの磁界の中じゃあ	너희는 이미 이 자기장 속에서는	Inside this magnetic field, nothin'	40	text	imported	
 92d3d109	なにやっても無駄なんだよｫｵｵｵｵｵ	무슨 짓을 해도 소용없다고오오!	you guys do is gonna maaaaaatter!	40	text	imported	
@@ -2453,7 +2453,7 @@ c5fbc5dd	体力が完全に回復した。	체력이 완전히 회복됐다.	You
 e23db066	%sを回復した。	%s을(를) 회복했다.	%s.	40	text	imported	
 2a2e4b44	スイませェん……	죄송합니다아…	Sooorryyyy......	40	text	edited	
 d02a91b5	『黄金の回転』	『황금의 회전』	'Golden Spin'	40	text	edited	
-913b5805	『新しい道』へ行くぞ	『새로운 길』로 간다.	I'm heading down a 'new path'!	40	text	edited	
+913b5805	『新しい道』へ行くぞ	『새로운 길』로 간다.	I'm heading down a 'new path'.	40	text	edited	
 eab1dc93	なんとﾀｽｸact2のDISCは	놀랍게도 터스크 ACT 2 DISC는	Whoa! The Tusk Act 2 DISC	50	text	edited	
 df395fd8	ﾀｽｸact3のDISCになった！	터스크 ACT 3 DISC가 됐다!	became the Tusk Act 3 DISC!	50	text	edited	
 9a325642	過去に捨て去ってきた罪が	과거에 버리고 온 죄가	The sins cast away in the past	40	text	edited	
@@ -2534,11 +2534,11 @@ c8b3fa16	　　　　「おんぶして…」	　　　　「업어 줘…」	  
 0980a94e	「ぼくの能力は人に囁くだけ」	「내 능력은 사람에게 속삭이는 것뿐.」	"All I can do is whisper to people."	40	text	edited	
 e4fe2f15	　　「ね？」「誰か助け呼ぶの？」	　　「응?」「누구 도와줄 사람 부르게?」	    "See?" "Gonna call for help?"	40	text	edited	
 3de452a1	「イヒヒ！」　「ねっ！」	「이히히!」 「응?」	"Hee hee!" "Right!"	40	text	imported	
-5b8168a9	　　　「イヒヒヒヒ」	　　　「이히히히히!」	      "Hee hee hee hee."	40	text	imported	
+5b8168a9	　　　「イヒヒヒヒ」	　　　「이히히히히」	      "Hee hee hee hee."	40	text	edited	
 659450d1	「ポコチンまで干からびさせて	「고추까지 바싹 말라비틀어져	"The one who'll die dried up right	40	text	edited	
 01d9776f	　　死ぬのはおまえだッ！」	　　죽는 건 네놈이다!」	    down to the wiener is you!"	40	text	edited	
 ebcc8ff5	「どこへ行こうとも…	「어디로 가든…	"No matter where you go...	40	text	imported	
-ba701c30	　　疲れるだけだよ」」	　　지치기만 할 뿐이야.」	    you'll only get tired."	40	text	imported	
+ba701c30	　　疲れるだけだよ」」	　　지치기만 할 뿐이야.」	    you'll only get tired."	40	text	imported	괄호: 원문은 닫는 괄호가 두 개다
 772cbfba	「疲労とダメージで	「피로와 피해가 쌓여	"Will you collapse first from	40	text	imported	term: on a neighbouring line
 94491295	　　ぶっ倒れるのが先か」	　　쓰러지는 게 먼저일까?」	    fatigue and damage..."	40	text	imported	
 4ccd187e	「精神がまいっちまって	「정신이 무너져서	"...or will your mind give out	40	text	imported	
@@ -2613,7 +2613,7 @@ c4ec6b50	　毎朝一杯の尿療法」	　매일 아침 한 잔의 오줌 요�
 323c562d	　わしは輝いておったんじゃあああああ」	　나는 빛나고 있었단 말이다아아아!」	 I was shiiiiiiiiniiing!"	40	text	edited	
 17a03ecc	「教祖復活じゃああああああ	「교주 부활이다아아아아아	"Your guru is baaaaaaaaaack!	40	text	edited	
 de410835	　あああああああああああああ」	　아아아아아아아아아아!」	 Aaaaaaaaaaaaaaaaaaaah!"	40	text	edited	
-b0d69903	「完璧なる【守りの方角】	「완벽한 【수호의 방위】	"The perfect [direction of defense]!	40	text	edited	
+b0d69903	「完璧なる【守りの方角】	「완벽한 【수호의 방위】	"The perfect [direction of defense].	40	text	edited	
 0f3b8c8a	これで極めたって事じゃよのオオ！」	이걸로 극에 달했다는 게지이이!」	I've mastered it now, haven't I!"	40	text	edited	
 679ed3da	「【筋肉】は信用できない	「【근육】은 믿을 수 없다.	"[Muscle] can't be trusted.	40	text	edited	
 33a32168	　ライフルは【骨】でささえる」	　라이플은 【뼈】로 받친다.」	 A rifle is supported by [bone]."	40	text	edited	
@@ -2697,7 +2697,7 @@ b56f92d8	「あっ！　こりゃたまらん！	「앗! 이거 못 참겠네!	"
 beb07d0f	「うわあああああ	「으아아아아아	"Waaaaaaaaah!	40	text	edited	
 38ef896a	　はっ　腹が空いていくうよぉ～～っ」	　배, 배가 고파진다아아아~!」	 I-I'm getting so hungryyyyy!"	40	text	edited	
 89892056	兄貴ィ～～　もう駄目だァ～～	형니임~~ 이제 틀렸어요오~~	Broooo, I'm done foooor...	40	text	edited	
-7e5be3b1	おれはもう「マンモーニ」じゃねえッ！	난 이제 「맘모니」가 아니야!	I'm not a "mama's boy" anymore!	40	text	edited	
+7e5be3b1	おれはもう「マンモーニ」じゃねえッ！	난 이제 「맘모니」가 아니야!	I'm not a "mammoni" anymore!	40	text	edited	
 d48d79bf	ディアボロはレベルが上がった！	디아볼로의 레벨이 올랐다!	Diavolo leveled up!	50	text	imported	
 220505ef	何かのｱｲﾃﾑが爆弾になったかも…	어떤 아이템이 폭탄이 됐을지도…	Some item may have become a bomb...	40	text	edited	
 06fa3338	う～む　どうだったかな……？	으음, 어떻게 됐더라…?	Hmmm... Now how was it again...?	50	text	imported	
@@ -2730,7 +2730,7 @@ ac58d57f	なにも起こらなかった･･･	아무 일도 일어나지 않�
 ddf77c2f	山吹き色の波紋疾走！！	선라이트 옐로 오버드라이브!!	Sunlight Yellow Overdrive!!	40	text	imported	용어: 공식 표기가 선라이트 옐로 오버드라이브 / term: official name of the attack
 32e4053a	これが運命なら	이것이 운명이라면	If this be fate,	40	text	imported	
 87e18092	　　あるがまま受け入れよう！	　　있는 그대로 받아들이는 수밖에!	    I shall accept it as it is!	40	text	edited	
-14dcd24d	波紋のツボの容量が増えた！	파문 항아리의 용량이 늘었다!	Hamon Pressure Point's capacity rose!	50	text	imported	
+14dcd24d	波紋のツボの容量が増えた！	파문의 경혈 용량이 늘었다!	Hamon Pressure Point's capacity rose!	50	text	edited	
 63feff6f	グエッ！	우웩!	Blegh!	50	text	imported	
 a6fa8730	ひどいダメージを受けた！	심한 피해를 입었다!	You took terrible damage!	50	text	imported	
 27e337ed	グエエエエッ！	으에에엑!	Bleeegh!	50	text	imported	
@@ -2740,7 +2740,7 @@ a6fa8730	ひどいダメージを受けた！	심한 피해를 입었다!	You to
 fdb2aa2d	「ンまァア～～い！」	「맛있어어어!」	"Deeelicious!"	50	text	imported	
 c1bd9d7d	お腹がいっぱいで動きが重い…	배가 너무 불러서 움직임이 무겁다…	You're so full you can hardly move...	50	text	imported	
 723ae8fc	オゴ　オゴ　	우걱우걱	Glmp... glmp...	50	text	edited	
-e7ef5d6b	ぎゃああああああ	꺄아아아아!	Gyaaaaaaaaah!	50	text	imported	
+e7ef5d6b	ぎゃああああああ	끄아아아아아악!	Gyaaaaaaaaah!	50	text	edited	
 50507628	お腹が膨れた	배가 불렀다.	You feel full.		text	imported	
 39f550d9	なんとｼﾋﾞﾙ･ｳｫｰのDISCは	놀랍게도 시빌 워 DISC는	Whoa! The Civil War DISC	40	text	edited	
 fdf28651	　　　     　水で清められた！	　　　     　물에 정화됐다!	            was purified by water!	40	text	imported	
@@ -2755,7 +2755,7 @@ cf091a67	「プリンなんて女子供の食う物なんて	「푸딩이라니,
 97dc516d	このフロアでお腹が減らなくなった！	이 층에서는 배가 고프지 않게 됐다!	You won't get hungry on this floor!	50	text	imported	
 91d1dd4b	「ピクニックに来ている気分だね…」	「소풍이라도 온 기분이군…」	"It feels like we're on a picnic..."	40	text	imported	
 e29573c3	あとで歯みがいたりして	나중에 양치도 하고 말이야.	Maybe I'll brush my teeth later...	50	text	imported	
-03de81d9	ドリリリ	드르르르!	Drrrrrill!	50	text	imported	
+03de81d9	ドリリリ	드르르르	Drrrrrill	50	text	edited	
 245a4bf2	最大HPが１あがった！	최대 HP가 1 올랐다!	Your max HP went up by 1!	50	text	imported	
 1cd9cbd9	最大HPは限界まで達した！	최대 HP가 한계에 도달했다!	Your max HP has reached its limit!	50	text	imported	
 179fa11d	最大HPが２あがった！	최대 HP가 2 올랐다!	Your max HP went up by 2!	50	text	imported	
@@ -2763,7 +2763,7 @@ e29573c3	あとで歯みがいたりして	나중에 양치도 하고 말이야.
 5e769cc1	ﾃﾞｨｱﾎﾞﾛはレベルが上がった！	디아볼로의 레벨이 올랐다!	Diavolo leveled up!	50	text	imported	
 16598db1	「ザリガニも食って	「가재도 먹고	"I ate a crawfish, too,	40	text	imported	
 d96f6967	　　　パワーアップッ！」	　　　파워 업!」	      and POWERED UP!"	40	text	imported	
-19f69333	　　ウケケ　　　　うおっうぉっ	　　우케케　　　　우오오!	    Ukeke        Woh, woh	50	text	imported	
+19f69333	　　ウケケ　　　　うおっうぉっ	　　우케케　　　　우옷 우옷	    Ukeke        Woh, woh	50	text	edited	
 45938149	そして　くらえッ！	그리고 받아라!	And now, take this!	40	text	imported	
 902c97bc	新しい対吸血鬼兵器！	새로운 대흡혈귀 병기!	The new anti-vampire weapon!	40	text	imported	
 f9f03363	紫外線照射装置ィィィィィィィィィィ！！	자외선 조사장치이이이!!	The UV Laseeeeeeeeeeeeeer!!	40	text	edited	
@@ -2783,7 +2783,7 @@ fa381592	「ここで死んだ」	「여기서 죽었다.」	"died right here."	
 279279d6	吸血鬼体質になった！	흡혈귀 체질이 됐다!	You now have a vampire constitution!	50	text	imported	
 325ea55b	特に何も起こらなかった…	별다른 일은 일어나지 않았다…	Nothing in particular happened...	50	text	imported	
 394430fc	皮膚が硬くなった！	피부가 단단해졌다!	Your skin hardened!	50	text	imported	
-477f6b5d	「究極の生命体ﾃﾞｨｱﾎﾞﾛの誕生だッーっ」	「궁극생명체 디아볼로의 탄생이다―!」	"Diavolo, Ultimate Life Form, is born!"	40	text	edited	
+477f6b5d	「究極の生命体ﾃﾞｨｱﾎﾞﾛの誕生だッーっ」	「궁극생명체 디아볼로의 탄생이다―!」	"Diavolo, the Ultimate Thing, is born!"	40	text	edited	
 dc9ba628	財布の中には%dG入っていた！	지갑 안에 %dG가 들어 있었다!	There was %dG in the wallet!	40	text	imported	
 122fcc5b	カバンの中には%dG入っていた！	가방 안에 %dG가 들어 있었다!	There was %dG in the bag!	40	text	imported	
 697de2a1	……と思ったら、はしっこのとこだけ	…인 줄 알았더니 가장자리만	...Or so you thought. It was only	40	text	edited	
@@ -2857,8 +2857,8 @@ aec1d7ae	ときのがくぼう	시간의 학생모	Cap of Time	30	text	edited
 5876dede	時は止まった…	시간이 멈췄다…	Time stopped...	50	text	imported	
 1cc7782a	彼女の手首	그녀의 손목	Girlfriend's Hand	30	text	imported	
 34642fcc	手首だ	손목이다.	It's a hand	50	text	imported	
-04cdb099	ｼｰｻﾞｰのﾊﾞﾝﾀﾞﾅ	시저의 반다나	Caesar's Bandana	30	text	imported	
-6ba884f2	ｼｰｻﾞｰの残したﾊﾞﾝﾀﾞﾅだ	시저가 남긴 반다나다.	The bandana Caesar left behind	50	text	imported	
+04cdb099	ｼｰｻﾞｰのﾊﾞﾝﾀﾞﾅ	시저의 반다나	Caesar's Headband	30	text	imported	
+6ba884f2	ｼｰｻﾞｰの残したﾊﾞﾝﾀﾞﾅだ	시저가 남긴 반다나다.	The headband Caesar left behind	50	text	imported	
 42dde9d4	「おめえどこだ！」	「너 어디 있어!」	"Where are you!"	50	text	imported	
 de51c043	魔法のランプ	마법의 램프	Magic Lamp	30	text	imported	
 fc369020	願いを叶えてくれるランプだ	소원을 들어주는 램프다.	A lamp that grants wishes	50	text	imported	
@@ -2876,7 +2876,7 @@ a47dbb09	ｿﾞﾝﾋﾞ馬	좀비 말	Zombie Horse	30	text	imported
 ecb429af	体力が完全回復するぞ	체력이 완전히 회복된다.	Fully restores HP	50	text	imported	
 b618b6d0	体力が完全に回復した！	체력이 완전히 회복됐다!	Your HP was fully restored!	50	text	imported	
 aa80b638	赤石つき石仮面	에이자의 적석이 박힌 돌가면	Stone Mask & Red Stone	30	text	edited	
-de17ad4a	究極生物体質になる仮面だ。ﾚｸｲｴﾑの大迷宮を	궁극생명체 체질이 되는 가면. 레퀴엠의 대미궁을	Makes you an Ultimate Life Form. Appears	50	text	edited	term: on a neighbouring line
+de17ad4a	究極生物体質になる仮面だ。ﾚｸｲｴﾑの大迷宮を	궁극생명체 체질이 되는 가면. 레퀴엠의 대미궁을	Makes you an Ultimate Thing. Appears	50	text	edited	term: on a neighbouring line
 8d7fae2a	特定条件でｸﾘｱすると出現しはじめるぞ	특정 조건으로 클리어하면 출현하기 시작한다.	after a special clear of Requiem's Labyrinth	50	text	imported	
 9b598673	吉良の財布	키라의 지갑	Kira's Wallet	30	text	imported	
 11ff797f	こいつはプレゼントか～～？	이건 선물인가~~?	Is this a present?	50	text	edited	
@@ -2941,7 +2941,7 @@ b95ac555	ﾐｷﾀｶのｶﾊﾞﾝ	미키타카의 가방	Mikitaka's Bag	30	te
 da8abfe0	乳母車	유모차	Baby Carriage	30	text	imported	
 46de57db	透明な赤ちゃんが入っているようだ	투명한 아기가 들어 있는 모양이다.	There seems to be an invisible baby in it	50	text	imported	
 1564ab04	入れたものが見えなくなってしまうぞ	넣은 물건이 보이지 않게 된다.	Things you put in become invisible	50	text	imported	
-f7a1613e	波紋のツボ	파문 항아리	Hamon Pressure Point	30	text	imported	
+f7a1613e	波紋のツボ	파문의 경혈	Hamon Pressure Point	30	text	edited	ツボ는 항아리가 아니라 눌러서 파문을 깨우는 경혈이다(다음 줄의 ツボを突いて)
 53bb7f8b	ツボを突いて波紋が使えるようになるぞ。	경혈을 눌러 파문을 쓸 수 있게 된다.	Press it to become able to use Hamon.	50	text	imported	
 8fb6b8f7	体力も回復し、状態異常が治るぞ。	체력도 회복되고 상태 이상도 낫는다.	Also restores HP and cures ailments.	50	text	edited	
 14847af9	ﾎﾙﾏｼﾞｵのﾋﾞﾝ	포르마조의 병	Formaggio's Jar	30	text	imported	
@@ -2966,19 +2966,19 @@ e1a30cb0	伊豆の踊子	이즈의 무희	The Dancing Girl of Izu	30	text	import
 80fb22e9	青春を思い出すぞ	청춘을 떠올리게 한다.	Reminds you of your youth	50	text	imported	
 7f65d14f	青春のみずみずしさを思い出した！	풋풋했던 청춘이 떠올랐다!	You recalled the freshness of youth!	50	text	imported	
 984d4a0b	バオー来訪者　1巻	바오 내방자 1권	Baoh: The Visitor Vol. 1	30	text	imported	
-cf16b99a	バオー来訪者のコミックスだ	『바오 내방자』 만화책이다.	A volume of "Baoh: The Visitor"	40	text	edited	
+cf16b99a	バオー来訪者のコミックスだ	『바오 내방자』 만화책이다.	A volume of "Baoh: The Visitor"	40	text	edited	괄호: 책 제목을 묶는다
 4f1b82fb	最大ＨＰが１０上がるぞ	최대 HP가 10 오른다.	Raises max HP by 10	50	text	imported	
 d9ba1cf4	最大ＨＰが１０上がった！	최대 HP가 10 올랐다!	Your max HP went up by 10!	50	text	imported	
 51f3617f	バオー来訪者　2巻	바오 내방자 2권	Baoh: The Visitor Vol. 2	30	text	imported	
 8eeabd17	魔少年ビーティー	마소년 비티	Cool Shock B.T.	30	text	imported	
-6ec641a1	魔少年ビーティーのコミックスだ	『마소년 비티』 만화책이다.	A volume of "Cool Shock B.T."	40	text	edited	
+6ec641a1	魔少年ビーティーのコミックスだ	『마소년 비티』 만화책이다.	A volume of "Cool Shock B.T."	40	text	edited	괄호: 책 제목을 묶는다
 b8566bf3	精神力の最大値が５上がるぞ	최대 정신력이 5 오른다.	Raises max spirit by 5	50	text	imported	
 e75815d5	精神力の最大値が５上がった！	최대 정신력이 5 올랐다!	Your max spirit went up by 5!	50	text	imported	
 a65e1299	ゴージャス☆アイリン	고저스☆아이린	Gorgeous Irene	30	text	imported	
-21148342	ゴージャス☆アイリンのコミックスだ	『고저스☆아이린』 만화책이다.	A volume of "Gorgeous Irene"	40	text	edited	
+21148342	ゴージャス☆アイリンのコミックスだ	『고저스☆아이린』 만화책이다.	A volume of "Gorgeous Irene"	40	text	edited	괄호: 책 제목을 묶는다
 64330ea2	攻撃力・命中率・回避率がアップするぞ	공격력・명중률・회피율이 오른다.	Raises attack, accuracy and evasion	50	text	imported	
-0778b839	わたし、残酷ですわよ	저, 잔혹하답니다.	I can be cruel, you know.	50	text	imported	
-9ebd1629	死刑執行中脱獄進行中	사형집행 중 탈옥진행 중	Under Execution, Jailbreak	30	text	imported	
+0778b839	わたし、残酷ですわよ	저, 잔혹하답니다.	I'm quite cruel, you know.	50	text	imported	
+9ebd1629	死刑執行中脱獄進行中	사형집행중 탈옥진행중	Under Execution, Jailbreak	30	text	edited	
 4b242fda	短編集だ	단편집이다.	A short story collection	40	text	imported	
 c7699493	レベルが一気に２上がるぞ	레벨이 단숨에 2 오른다.	Raises your level by 2 at once	50	text	imported	
 ee056fa8	変人偏屈列伝	괴짜 편굴 열전	The Lives of Eccentrics	30	text	imported	
@@ -2993,7 +2993,7 @@ eaea2864	目の前の相手に使うと情報がわかるぞ。	눈앞의 상대
 6dc49711	ﾋﾛﾋｺのｻｲﾝ色紙	히로히코의 사인 색지	Hirohiko's Autograph	30	text	imported	
 a1b06451	超レアアイテムだぞ	매우 희귀한 아이템이다.	A super rare item	40	text	imported	
 311208ac	レベルが一気に１０上がるぞ	레벨이 단숨에 10 오른다.	Raises your level by 10 at once	50	text	imported	
-41143142	グランプリボーイのコミックスだ	『그랑프리 보이』 만화책이다.	A volume of "Grand Prix Boy"	40	text	edited	
+41143142	グランプリボーイのコミックスだ	『그랑프리 보이』 만화책이다.	A volume of "Grand Prix Boy"	40	text	edited	괄호: 책 제목을 묶는다
 73517d0f	特に何も起こらないぞ	특별히 아무 일도 일어나지 않는다.	Nothing in particular happens	50	text	imported	
 d77a14b4	しかし何も起こらなかった	하지만 아무 일도 일어나지 않았다.	But nothing happened.	50	text	imported	
 d9f80188	ｼﾞｮｼﾞｮの奇妙な冒険　1巻	죠죠의 기묘한 모험 1권	JoJo's Bizarre Adventure 1	30	text	imported	
@@ -3201,13 +3201,13 @@ af063657	空中に固定された雨だ	공중에 고정된 비다.	Rain that is
 59378b8c	敵にダメージを与えるぞ	적에게 피해를 준다.	Deals damage to enemies	50	text	imported	
 346852aa	敵のHPが半分になってしまうぞ	적의 HP를 절반으로 만든다.	Halves an enemy's HP	50	text	imported	
 ff49a19e	悪魔の虹	악마의 무지개	Devil's Rainbow	30	text	imported	
-bec3b71e	カタツムリになるぞ	달팽이가 된다.	Turns you into a snail	50	text	imported	
+bec3b71e	カタツムリになるぞ	달팽이가 된다.	Turns the victim into a snail	50	text	imported	
 006d0fcd	ｴｺｰｽﾞの音	에코즈의 소리	Echoes' Sound	30	text	imported	
-5ff78259	音を貼り付けて混乱させるぞ	소리를 붙여 적을 혼란에 빠뜨린다.	Sticks sounds on you to confuse you	50	text	imported	
+5ff78259	音を貼り付けて混乱させるぞ	소리를 붙여 적을 혼란에 빠뜨린다.	Sticks on sounds that cause confusion	50	text	imported	
 24cf6ea5	ﾏﾝ･ｲﾝ･ｻﾞ･ﾐﾗｰの鏡	맨 인 더 미러의 거울	Man in the Mirror's Mirror	30	text	imported	
 6b8fe714	引きずり込んで自分と位置を替えるぞ	끌어들여 자신과 위치를 바꾼다.	Drags one in to swap places with you	50	text	edited	
 1f8ab25c	養分を吸い取るぞ	양분을 빨아들인다.	Sucks out nutrients	50	text	imported	
-469041a2	ドッグォンと吹き飛ばすぞ	콰광 하고 날려 버린다.	KABOOM! Blows you away	50	text	edited	
+469041a2	ドッグォンと吹き飛ばすぞ	콰광 하고 날려 버린다.	KABOOM! Blows the target away	50	text	edited	
 381494f0	ラバーズの罠	러버즈의 함정	Lovers Trap	30	text	imported	
 cbaffb8d	ラバーズが現れるぞ	러버즈가 나타난다.	Lovers appear	50	text	imported	
 bbdba852	法皇の結界の罠	법황의 결계 함정	Hierophant Barrier Trap	30	text	imported	
@@ -3238,11 +3238,11 @@ cd9ccfe2	・ｺｰﾄを持っていると向かってくるぞ。	・코트를 
 38632332	・とくに何もないぞ。	・별다른 특징이 없다.	- Nothing special.	50	text	imported	
 c7a7eb82	ﾀﾜｰ･ｵﾌﾞ･ｸﾞﾚｰ	타워 오브 그레이	Tower of Gray	20	text	edited	
 8c38a24e	・近い場所に瞬間移動することがあるぞ。	・가까운 곳으로 순간 이동할 때가 있다.	- Sometimes teleports a short distance.	50	text	imported	
-a03ab778	・ヒラリと攻撃をかわしやすいぞ。	・공격을 날렵하게 피한다.	- Good at dodging attacks.	50	text	imported	
+a03ab778	・ヒラリと攻撃をかわしやすいぞ。	・공격을 날렵하게 잘 피한다.	- Good at dodging attacks.	50	text	edited	
 6d9b35f8	ﾃﾞｽ･13	데스 서틴	Death 13	20	text	edited	
 33c0fb8a	・時々眠らせてくるぞ。	・가끔 잠재운다.	- Sometimes puts you to sleep.	50	text	imported	
 3c09271a	小汚い浮浪者	더러운 노숙자	Filthy Vagrant	20	text	imported	
-23b330ff	・衛生観念のない虫けら同然の浮浪者だ。	・위생 관념이 없는 벌레 같은 노숙자다.	- A vagrant with the hygiene of a bug.	50	text	imported	
+23b330ff	・衛生観念のない虫けら同然の浮浪者だ。	・위생 관념이 없는 벌레 같은 노숙자다.	- An unhygienic vagrant, no better than a bug.	50	text	imported	
 4ce4f35c	ｴﾎﾞﾆｰﾃﾞﾋﾞﾙの人形	에보니 데블 인형	Ebony Devil's Doll	20	text	edited	
 c1286a06	・攻撃を受けると恨みで攻撃力が上がるぞ。	・공격받으면 원한으로 공격력이 오른다.	- Its grudge raises its attack when hit.	50	text	imported	
 419ea4cc	運命の車輪	운명의 수레바퀴	Wheel of Fortune	20	text	imported	
@@ -3258,7 +3258,7 @@ e5c69e44	・攻撃すると肉片を貼り付けることがあるぞ。	・공�
 083cee47	・速く動いても同じ速度で追ってくるぞ。	・빨리 움직여도 같은 속도로 쫓아온다.	- Matches your speed if you move fast.	50	text	imported	
 b0efb0a1	・ゆっくり動くと追いかけてこないぞ。	・천천히 움직이면 쫓아오지 않는다.	- Won't chase you if you move slowly.	50	text	imported	
 c0ef507b	ﾜｲｱｰﾄﾞのﾍﾞｯｸ	와이어드의 벡	Wired Beck	20	text	imported	
-56b341f8	・とくに何もないズラ。	・별다른 건 없지예.	- Nothin' special, y'hear.	50	text	edited	
+56b341f8	・とくに何もないズラ。	・별다른 건 없지예.	- Nothing special, zura.	50	text	edited	
 49e72300	ｴｺｰｽﾞACT3	에코즈 ACT 3	Echoes Act 3	20	text	edited	
 07592656	・体を重くして鈍足にしてくるぞ。	・몸을 무겁게 해 움직임을 느리게 한다.	- Makes your body heavy and slows you.	50	text	imported	
 dd9f55fb	ﾗﾊﾞｰｽﾞ	러버즈	Lovers	20	text	edited	
@@ -3394,7 +3394,7 @@ ac58f7cd	ｸﾞﾘｰﾝﾍﾞﾚｰ	그린베레	Green Beret	20	text	edited
 5a05e312	ﾌﾟｯﾁ神父	푸치 신부	Father Pucci	20	text	imported	
 b7aeed58	・装備しているDISCを抜き取ってしまうぞ。	・장착 중인 DISC를 빼앗는다.	- Pulls out your equipped DISCs.	50	text	imported	
 0e2b67d0	・やっつければ取り戻せるぞ。	・쓰러뜨리면 되찾을 수 있다.	- Beat him to get them back.	50	text	imported	
-1973f980	ｻﾞ･ﾆｭｰ神父	더 뉴 신부	The New Priest	20	text	imported	
+1973f980	ｻﾞ･ﾆｭｰ神父	더 뉴 신부	The New Father	20	text	imported	
 31c6899a	・２回連続で攻撃するぞ。	・연속으로 두 번 공격한다.	- Attacks twice in a row.	50	text	imported	
 ac0272b8	ﾖｰﾖｰﾏｯ	요요마	Yo-Yo Ma	20	text	edited	
 4351222a	・部屋に二人だけになると謎の攻撃をするぞ。	・한 방에 둘만 남으면 수수께끼의 공격을 한다.	- Does a mystery attack when alone with you.	50	text	imported	
@@ -3428,8 +3428,8 @@ e5bb0300	ｹﾝｿﾞｰ	켄조	Kenzou	20	text	edited
 ba638b88	・こちらの攻撃をヒラリとかわしやすいぞ。	・공격을 날렵하게 잘 피한다.	- Good at dodging your attacks.	50	text	imported	
 758dccc4	・風水の力で罠をたくさん呼び寄せるぞ。	・풍수의 힘으로 함정을 잔뜩 불러온다.	- Draws in many traps with feng shui.	50	text	imported	
 1b425106	ﾀﾞｲｱｰさん	다이어 씨	Dire	20	text	imported	
-56419c6e	・倒すと首だけになって残るぞ。	・쓰러뜨리면 목만 남는다.	- Only his head remains when beaten.	50	text	imported	
-109deaab	・首に触れると波紋のバラを飛ばしてくるぞ。	・목에 닿으면 파문을 담은 장미를 날린다.	- Touch the head and it spits a Hamon rose.	50	text	imported	
+56419c6e	・倒すと首だけになって残るぞ。	・쓰러뜨리면 머리만 남는다.	- Only his head remains when beaten.	50	text	edited	
+109deaab	・首に触れると波紋のバラを飛ばしてくるぞ。	・머리에 닿으면 파문을 담은 장미를 날린다.	- Touch the head and it spits a Hamon rose.	50	text	edited	
 bb3041fe	・凍った状態になると弱いぞ。	・얼어붙은 상태가 되면 약하다.	- Weak when frozen.	50	text	imported	
 f5d805a8	ｻｳﾞｪｼﾞｶﾞｰﾃﾞﾝ	새비지 가든	Savage Garden	20	text	edited	
 d5888e14	・アイテムを一つ倉庫に運んでくれるぞ。	・아이템 하나를 창고로 옮겨 준다.	- Carries one item to storage for you.	50	text	imported	
@@ -3468,7 +3468,7 @@ dae450e0	・特に「GP BOY」は学校で読むほど大好きだ。	・특히 
 450671d9	ﾘｿﾞｯﾄ	리조토	Risotto	20	text	edited	
 8b679a5e	・磁力によって普段は姿が見えないぞ。	・자력 때문에 평소에는 보이지 않는다.	- Usually invisible thanks to magnetism.	50	text	imported	
 676769d6	・ランダムに移動しているぞ。	・무작위로 이동한다.	- Moves at random.	50	text	imported	
-03a66ad1	・体内で刃物を作る攻撃をしてくるぞ。	・몸속에서 칼날을 만들어 공격한다.	- Attacks by making blades in your body.	50	text	imported	
+03a66ad1	・体内で刃物を作る攻撃をしてくるぞ。	・몸속에 칼날을 만드는 공격을 한다.	- Attacks by making blades in your body.	50	text	edited	
 8dffead3	ｻﾝﾀﾅ	산타나	Santana	20	text	edited	
 f9f57f3b	・空気供給管を通って瞬時に移動するぞ。	・공기 공급관을 통해 즉시 이동한다.	- Moves instantly through the air ducts.	50	text	imported	
 af43eecd	・同じ部屋に吸血鬼やゾンビがいると攻撃し、	・같은 방에 흡혈귀나 좀비가 있으면 공격하고	- Attacks vampires and zombies in its room,	50	text	imported	
@@ -3489,9 +3489,9 @@ e3fca6b1	・謎の攻撃をしてくるぞ。	・수수께끼의 공격을 한�
 47063828	ｴﾝﾎﾟﾘｵ	엠포리오	Emporio	20	text	edited	
 950a78bc	・幽霊の弾丸を撃ってくるぞ。	・유령 탄환을 발사한다.	- Fires ghost bullets.	50	text	imported	
 d598b882	・特別なスタンドを扱えそうだ…	・특별한 스탠드를 다룰 듯하다…	- Seems able to use a special Stand...	50	text	imported	
-8411f92b	ブルりん	블루링	Bullkins	20	text	imported	
+8411f92b	ブルりん	블루링	Brutokins	20	text	imported	
 2e4cf4f2	・掴まえて動けなくしてくるぞ。	・붙잡아 움직이지 못하게 한다.	- Grabs you so you can't move.	50	text	imported	
-86cbd40d	・「たのもしいわ！あたしのブルりん！」	・「정말 든든해! 우리 블루링!」	- "How dependable! My Bullkins!"	50	text	imported	
+86cbd40d	・「たのもしいわ！あたしのブルりん！」	・「정말 든든해! 우리 블루링!」	- "How dependable! My Brutokins!"	50	text	imported	
 957f9525	ｽﾄﾚｲﾂｫ	스트레이초	Straizo	20	text	edited	
 e382182d	・目から体液を発射してくるぞ。	・눈에서 체액을 발사한다.	- Shoots fluid from his eyes.	50	text	imported	
 19ae2502	感電ｴﾝﾎﾟﾘｵ	감전된 엠포리오	Shocked Emporio	20	text	imported	
@@ -3513,7 +3513,7 @@ c2c28360	・常に４人組で行動するぞ。	・항상 네 명이 함께 다
 370b779f	・一人に攻撃すると、皆で襲ってくるぞ。	・한 명을 공격하면 모두 달려든다.	- Attack one and they all come at you.	50	text	imported	
 c99df242	ｼﾞｮｰﾝｽﾞ	존스	Jones	20	text	edited	
 f2d49f4d	ﾌﾟﾗﾝﾄ	플랜트	Plant	20	text	edited	
-fb96a107	ﾎﾞｰﾝﾅﾑ	본햄	Bonham	20	text	edited	
+fb96a107	ﾎﾞｰﾝﾅﾑ	본햄	Bornnam	20	text	edited	
 b5f95467	ﾂｪﾍﾟﾘさん	체펠리 씨	Zeppeli	20	text	imported	
 bbd7dfed	・波紋が使える状態にしてくれるぞ。	・파문을 사용할 수 있게 해 준다.	- Lets you use Hamon.	50	text	imported	
 ac1d07be	ﾍﾟｯｼ	페시	Pesci	20	text	edited	
@@ -3553,13 +3553,13 @@ eca870f7	ﾁｮｺﾗｰﾀの上半身	초콜라타의 상반신	Cioccolata's T
 5be22411	・盲目状態で直線的に進むぞ。	・실명 상태로 직진한다.	- Advances blindly in a straight line.	50	text	imported	
 3dd40480	・壁を飲み込みながら進むぞ。	・벽을 삼키며 전진한다.	- Swallows walls as it advances.	50	text	imported	
 c95daae3	・遠くにいてもガオンと近くに来るぞ。	・멀리 있어도 가옹 하고 가까이 온다.	- GAOON! Comes close even from afar.	50	text	edited	
-c298d9d0	・時々ｳﾞｧﾆﾗｱｲｽが顔を出して位置を確認するぞ。	・가끔 바닐라 아이스가 얼굴을 내밀어 확인한다.	- Vanilla Ice peeks out to check around.	50	text	edited	
+c298d9d0	・時々ｳﾞｧﾆﾗｱｲｽが顔を出して位置を確認するぞ。	・가끔 바닐라 아이스가 얼굴을 내밀고 위치를 본다.	- Vanilla Ice peeks out to check around.	50	text	edited	
 16b539e2	ｼﾞｮｾﾌ	죠셉	Joseph	20	text	edited	
 9818e11f	・スタンドで縛り付けて動けなくさせるぞ。	・스탠드로 묶어 움직이지 못하게 한다.	- Binds you with his Stand.	50	text	imported	
 10109393	・老化攻撃を受けると弱くなってしまうぞ。	・노화 공격을 받으면 약해진다.	- Becomes weaker if hit by aging attacks.	50	text	imported	
 fd400743	承太郎	죠타로	Jotaro	20	text	imported	
 d8717c94	・頻繁に強烈な一撃を繰り出すぞ。	・강력한 일격을 자주 날린다.	- Often lands a powerful blow.	50	text	imported	
-a76fefc1	・強烈な一撃を喰らうと吹っ飛ぶぞ。	・강한 일격을 맞으면 날아간다.	- The powerful blow sends you flying.	50	text	imported	
+a76fefc1	・強烈な一撃を喰らうと吹っ飛ぶぞ。	・강력한 일격을 맞으면 날아간다.	- The powerful blow sends you flying.	50	text	edited	
 d845873c	・ﾀﾞﾒｰｼﾞを受けると攻撃力が上がるぞ。	・피해를 입으면 공격력이 오른다.	- Gains attack when damaged.	50	text	imported	
 286f235f	花京院	카쿄인	Kakyoin	20	text	imported	
 8850baf1	・エメラルドスプラッシュを撃ってくるぞ。	・에메랄드 스플래시를 발사한다.	- Fires Emerald Splash.	50	text	imported	
@@ -3575,7 +3575,7 @@ be86bc11	・ｳｨﾙｽで部屋の全員にﾀﾞﾒｰｼﾞを与えるぞ�
 5c636b87	・体力が少なくなると決断を済ませるぞ。	・체력이 낮아지면 결단을 내린다.	- Makes his decision when his HP is low.	50	text	imported	
 7117b08b	退院した花京院	퇴원한 카쿄인	Discharged Kakyoin	20	text	imported	
 2bf3d530	・隣接すると半径20Mｴﾒﾗﾙﾄﾞｽﾌﾟﾗｯｼｭを撃つぞ。	・옆에 있으면 반경 20m 에메랄드 스플래시를 쏜다.	- Up close, fires 20m-radius Emerald Splash.	50	text	imported	
-ac2a2fe1	・隣接時に裏返り攻撃をしてくるぞ。	・옆에 있으면 몸을 뒤집는 공격을 한다.	- Turns you inside out when adjacent.	50	text	imported	
+ac2a2fe1	・隣接時に裏返り攻撃をしてくるぞ。	・옆에 있으면 뒤집기 공격을 한다.	- Turns you inside out when adjacent.	50	text	edited	
 ca653394	・ＨＰの減っている数値が残り数値になるぞ。	・감소한 HP 수치가 남은 HP가 된다.	- Your lost HP becomes your remaining HP.	50	text	imported	
 0c07e2c2	・ＨＰが満タンだと１になってしまうぞ。	・HP가 가득 차 있으면 1이 된다.	- At full HP, you're left with 1.	50	text	imported	
 b274f559	・ちょっとだけ時間を止めるぞ。	・아주 잠깐 시간을 멈춘다.	- Stops time for just a moment.	50	text	imported	
@@ -3670,7 +3670,7 @@ d226da61	記憶が戻ったｳｪｻﾞｰ	기억을 되찾은 웨더	Restored W
 9a9f195b	ｳｴｽﾄｳｯﾄﾞ看守	웨스트우드 간수	Guard Westwood	20	text	imported	
 87d11452	・掴んで動けなくさせるぞ。	・붙잡아 움직이지 못하게 한다.	- Grabs you so you can't move.	50	text	imported	
 f0ad9b53	・掴んでいると隕石を落とすことがあるぞ。	・붙잡은 상태에서 운석을 떨어뜨릴 때가 있다.	- May drop a meteorite while holding you.	50	text	imported	
-ec2cd016	・この隕石は防御力の影響を受けないぞ。	・운석은 방어력의 영향을 받지 않는다.	- The meteorite ignores defense.	50	text	imported	
+ec2cd016	・この隕石は防御力の影響を受けないぞ。	・이 운석은 방어력의 영향을 받지 않는다.	- The meteorite ignores defense.	50	text	edited	
 dfbe7dff	・強力な攻撃を繰り出すことがあるぞ。	・강력한 공격을 하기도 한다.	- Sometimes makes a strong attack.	50	text	imported	
 26efb7d0	橋沢育朗	하시자와 이쿠로	Ikuro Hashizawa	20	text	imported	
 7e5cf77f	・攻撃を受けるとバオーに変身するぞ。	・공격받으면 바오로 변신한다.	- Transforms into Baoh when attacked.	50	text	imported	
@@ -3688,11 +3688,11 @@ e03f4082	ｴﾎﾞﾆｰﾃﾞﾋﾞﾙ	에보니 데블	Ebony Devil	20	text	edi
 921acde1	・物語の中から現れたヤギだ。	・이야기 속에서 나온 염소다.	- A goat that came out of a story.	50	text	imported	
 51d684b3	影DIO	그림자 DIO	Shadow DIO	20	text	imported	
 03537a6a	・肉の芽で操られることがあるぞ。	・육신의 싹에 조종당할 때가 있다.	- May control you with a flesh bud.	50	text	edited	
-e0829082	警備員の西戸	경비원 니시도	Guard Nishido	20	text	edited	
+e0829082	警備員の西戸	경비원 사이코	Guard Saiko	20	text	edited	
 ae3b3132	・オレはこのデパートの影の支配者だ！	・이 백화점의 그림자 지배자는 나다!	- I'm the shadow ruler of this store!	50	text	imported	
 b5511d66	　悪さをするヤツはゆるさねえ！	　나쁜 짓 하는 놈은 용서 못 해!	  I won't forgive troublemakers!	50	text	imported	
 1f2077e7	・ウワハハハハハ！	・우와하하하하!	- Wahahahaha!	50	text	imported	
-e9223075	・クチャ　クチャ　　ペッ	・쩝쩝… 퉤.	- Chew... chew... Ptooey!	50	text	imported	
+e9223075	・クチャ　クチャ　　ペッ	・쩝쩝　쩝쩝　　퉤	- Chew... chew... Ptooey!	50	text	edited	
 6e6577e1	ﾅﾗﾝﾁｬ	나란차	Narancia	20	text	edited	
 bc4dbb5b	・ｴｱﾛｽﾐｽで銃撃してくるぞ。	・에어로스미스로 사격한다.	- Shoots you with Aerosmith.	50	text	imported	
 9deba0a6	・一斉掃射してくるぞ。	・일제 사격을 한다.	- Sprays bullets everywhere.	50	text	edited	
@@ -3711,7 +3711,7 @@ a22362e1	・移動しないぞ。	・움직이지 않는다.	- Doesn't move.	50	
 dd4ab2b8	・ｸﾞﾘｰﾝﾄﾞﾙﾌｨﾝ刑務所の所長だぞ。	・그린 돌핀 스트리트 교도소 소장이다.	- Warden of Green Dolphin Street Prison.	50	text	edited	
 3ce4f174	ﾐﾄﾞﾗｰ	미들러	Midler	20	text	edited	
 794e9aed	・ﾊｲﾌﾟﾘｴｽﾃｽを潜ませてくるぞ。	・하이 프리스티스를 숨겨 놓는다.	- Plants High Priestess in hiding.	50	text	imported	
-472c7006	涙目のルカ	눈물 많은 루카	Teary-Eyed Luca	20	text	imported	
+472c7006	涙目のルカ	눈물 많은 루카	Leaky-Eye Luca	20	text	imported	
 96504959	・ｽｺｯﾌﾟで強く殴られることがあるぞ。	・삽으로 강하게 때릴 때가 있다.	- May hit you hard with his shovel.	50	text	imported	
 eae80acf	・『うそをつかない』	・『거짓말하지 않는다』	- 'Never lie'	50	text	edited	
 79548710	・『うらまない』	・『원망하지 않는다』	- 'Never hold a grudge'	50	text	edited	
@@ -3751,13 +3751,13 @@ b142be73	・幽霊ではないようだぞ。	・유령은 아닌 모양이다.	
 18cfe7c6	・第23代ｱﾒﾘｶ合衆国大統領だぞ。	・제23대 미국 대통령이다.	- 23rd President of the United States.	50	text	imported	
 ea342361	・実在した第23代大統領はﾍﾞﾝｼﾞｬﾐﾝ・ﾊﾘｿﾝだぞ。	・실제 제23대 대통령은 벤저민 해리슨이다.	- The real 23rd was Benjamin Harrison.	50	text	imported	
 42db123c	恐竜	공룡	Dinosaur	20	text	imported	
-5209f573	昇り調子の大柳賢	상승세 오오야나기	Lucky Ken Oyanagi	20	text	edited	용어: 칸이 좁아 성만 쓴다
+5209f573	昇り調子の大柳賢	상승세 오오야나기	On-a-Roll Oyanagi	20	text	edited	용어: 칸이 좁아 성만 쓴다 / term: shortened to fit
 70fe46c6	・ジャンケン勝負を仕掛けてくるぞ。	・가위바위보 대결을 신청한다.	- Challenges you to rock-paper-scissors.	50	text	imported	
 e8c4b6ef	・ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰの右手で色々書き換えるぞ。	・헤븐즈 도어의 오른손으로 여러 가지를 고쳐 쓴다.	- Rewrites things with a Heaven's Door hand.	50	text	imported	
 6da6b20b	・強運でヒラリと攻撃をかわすぞ。	・행운 덕분에 공격을 날렵하게 피한다.	- Dodges attacks with his good luck.	50	text	imported	
 2d9d2a4b	S･C･ﾚｸｲｴﾑ	S.C. 레퀴엠	S. C. Requiem	20	text	edited	
 c9dd10dc	・眠らせてくるぞ。	・잠재운다.	- Puts you to sleep.	50	text	imported	
-710809e0	魂の掃除屋	영혼의 청소부	Soul Sweeper	20	text	imported	
+710809e0	魂の掃除屋	영혼의 청소부	Spirit Cleanser	20	text	imported	
 018a2370	・アイテムを生物に変えるぞ。	・아이템을 생물로 바꾼다.	- Turns items into living things.	50	text	imported	
 5588342a	辻彩	츠지 아야	Aya Tsuji	20	text	imported	
 026d540e	・ｴｽﾃ「ｼﾝﾃﾞﾚﾗ」を営業しているぞ。	・에스테틱 「신데렐라」를 운영한다.	- Runs the beauty salon "Cinderella".	50	text	imported	
@@ -3773,7 +3773,7 @@ d386e543	・死死死死死死死死死	・죽죽죽죽죽죽죽죽죽	- DIE DIE
 3d6f9736	ｸﾞｰｸﾞｰ･ﾄﾞｰﾙｽﾞ	구구 돌스	Goo Goo Dolls	20	text	edited	
 f65bfb7f	・倒すと元通りの大きさになるそ。	・쓰러뜨리면 원래 크기로 돌아간다.	- Beat it to return to normal size.	50	text	imported	
 bbc91349	東方定助	히가시카타 죠스케	Josuke Higashikata	20	text	imported	
-b3e17880	・タマが４つあるぞ。	・고환이 네 개다.	- Has four balls.	50	text	imported	
+b3e17880	・タマが４つあるぞ。	・불알이 네 개다.	- Has four balls.	50	text	edited	
 eb54377d	・ｿﾌﾄ&ｳｪｯﾄで色々奪うぞ。	・소프트&웨트로 여러 가지를 빼앗는다.	- Steals various things with Soft & Wet.	50	text	edited	
 9b2dfc25	・時を止めることができるぞ。	・시간을 멈출 수 있다.	- Can stop time.	50	text	imported	
 569ab7da	・別の世界からやってきたぞ。	・다른 세계에서 왔다.	- Came from another world.	50	text	imported	
@@ -3793,7 +3793,7 @@ a866ed24	ﾄﾋﾞｰ	토비	Toby	20	text	edited
 5afcd76d	・なんでも止めるぞ。	・무엇이든 멈춘다.	- Stops anything.	50	text	imported	
 e132cc95	・水におぼれることが嫌いだぞ。	・물에 빠지는 것을 싫어한다.	- Hates drowning in water.	50	text	imported	
 6865c198	・対称型じゃない文字も嫌いだぞ。	・대칭이 아닌 글자도 싫어한다.	- Hates asymmetrical letters, too.	50	text	imported	
-712a952c	スピョ――――ン！	슈퐁!	BOIIIIIIIING!	50	text	imported	
+712a952c	スピョ――――ン！	스뿅!	Spyoooooooing!	50	text	edited	
 d78f55b2	牛飼いのﾁｬｶ	소몰이 차카	Cowherd Chaka	20	text	edited	
 44096323	・物体を透過して攻撃してくるぞ。	・물체를 관통해 공격한다.	- Attacks right through objects.	50	text	imported	
 477d2b25	ﾎﾜｲﾄｽﾈｲｸ	화이트스네이크	Whitesnake	20	text	edited	
@@ -3896,7 +3896,7 @@ e46a7730	[発動]目の前の敵を瞬間移動させるぞ	[발동] 눈앞의 �
 dc4d1f79	ﾎﾜｲﾄｽﾈｲｸのDISC	화이트스네이크 DISC	Whitesnake DISC	30	text	imported	
 0987608c	攻撃:3　防御:1	공격:3　방어:1	Attack:3  Defense:1	40	text	imported	
 119d348b	[発動]目の前の敵を倒しDISCにするぞ	[발동] 눈앞의 적을 쓰러뜨려 DISC로 만든다.	[Invoke] Turns the enemy in front into a DISC	50	text	imported	
-677546ad	囚人に大ダメージを与えるぞ	죄수에게 큰 피해를 준다.	Deals heavy damage to prisoners	50	text	imported	
+677546ad	囚人に大ダメージを与えるぞ	죄수에게 큰 피해를 준다.	Deals heavy damage to inmates	50	text	imported	
 67bcd687	蛇	뱀	Snke	5	text	imported	
 e42be92e	ＤＩＳＣ化	DISC화	Turn into a DISC	30	text	imported	
 cb2e7922	G･ｴｸｽﾍﾟﾘｴﾝｽのDISC	골드 익스피리언스 DISC	Gold Experience DISC	30	text	imported	
@@ -3933,7 +3933,7 @@ bf17bb0c	柔ラカクスル！	부드럽게 한다!	MAKE IT SOFT!	30	text	edited
 92827026	攻撃:3　防御:4	공격:3　방어:4	Attack:3  Defense:4	40	text	imported	
 243f1434	[発動]体力がそこそこ回復するぞ	[발동] 체력을 어느 정도 회복한다.	[Invoke] Recovers a fair amount of HP	50	text	imported	
 2e1b19d0	[★発動]体力が全回復するぞ	[★발동] 체력을 완전히 회복한다.	[★Invoke] Fully restores HP	50	text	imported	
-f95e5216	後ろの敵に連続して攻撃できるぞ	뒤쪽 적을 연속으로 공격할 수 있다.	Follows up on the enemy behind you	50	text	imported	
+f95e5216	後ろの敵に連続して攻撃できるぞ	뒤쪽 적에게 이어서 공격할 수 있다.	Follows up on the enemy behind you	50	text	edited	
 e784fe4d	糸	실	Thrd	5	text	imported	
 909e6ae8	縫合	봉합	Close the Wound	30	text	imported	
 e5cfd218	ﾊﾟｰﾌﾟﾙ･ﾍｲｽﾞのDISC	퍼플 헤이즈 DISC	Purple Haze DISC	30	text	imported	
@@ -3957,14 +3957,14 @@ f6f23c0f	[発動]前方の敵を亜空間に飲み込むぞ	[발동] 전방의 �
 863fabbb	ﾑｰﾃﾞｨｰﾌﾞﾙｰｽのDISC	무디 블루스 DISC	Moody Blues DISC	30	text	imported	
 18e538e1	攻撃:1　防御:1	공격:1　방어:1	Attack:1  Defense:1	40	text	imported	
 49c6bad7	[発動]アイテムを一つ倉庫に送れるぞ	[발동] 아이템 하나를 창고로 보낸다.	[Invoke] Sends one item to storage	50	text	imported	
-36607dae	新入りに大ダメージを与えるぞ	신입에게 큰 피해를 준다.	Deals heavy damage to newbies	50	text	imported	
+36607dae	新入りに大ダメージを与えるぞ	신입에게 큰 피해를 준다.	Deals heavy damage to newcomers	50	text	imported	
 9a0fe9c8	返	반	Rtrn	5	text	imported	
 a41c4ccc	ギュルギュル	끼리리릭	Whirr, Whirr	30	text	edited	
 6aaf30c6	ﾘﾄﾙ･ﾌｨｰﾄのDISC	리틀 피트 DISC	Little Feet DISC	30	text	imported	
 40c6a7fc	[発動]ﾋﾞﾝから敵を出すと空きができるぞ	[발동] 병에서 적을 꺼내면 공간이 생긴다.	[Invoke] Letting enemies out frees up jars	50	text	imported	
 03046c2d	時々敵を小さくするぞ	가끔 적을 작게 만든다.	Sometimes shrinks the enemy	50	text	imported	
 922517cc	小	소	Smll	5	text	imported	
-12fa7ea3	ｱﾊﾞﾚるなって	날뛰지 말라니까!	Don't Struggle Now	30	text	imported	
+12fa7ea3	ｱﾊﾞﾚるなって	날뛰지 말라니까	Don't Struggle Now	30	text	edited	
 91746085	C-MOONのDISC	C-MOON DISC	C-MOON DISC	30	text	imported	
 0d535c62	攻撃:1　防御:0	공격:1　방어:0	Attack:1  Defense:0	40	text	imported	
 585d3342	[発動]隣接した敵を全部吹っ飛ばすぞ	[발동] 인접한 모든 적을 날려 버린다.	[Invoke] Blows away all adjacent enemies	50	text	imported	
@@ -4038,7 +4038,7 @@ c5d9f5cf	ﾏﾝﾀﾞﾑのDISC	맨덤 DISC	Mandom DISC	30	text	imported
 eda92564	射撃でやられると時を戻すぞ	사격으로 당하면 시간을 되돌린다.	Rewinds time if you're shot to death	50	text	imported	
 51625d90	男	남	Man	5	text	imported	
 1700d0f6	男の世界	남자의 세계	Real Man's World	30	text	imported	
-dfc72b57	GGG･ｵﾌﾞ･ﾎｰﾑのDISC	그린 그린 그래스 오브 홈 DISC	Green Grass of Home DISC	30	text	imported	
+dfc72b57	GGG･ｵﾌﾞ･ﾎｰﾑのDISC	그린 그린 그래스 오브 홈 DISC	G. Green Grass of Home DISC	30	text	imported	
 be1a133a	[発動]隣接している敵を小さくするぞ	[발동] 인접한 적을 작게 만든다.	[Invoke] Shrinks adjacent enemies	50	text	imported	
 4a83541c	稀に小さい敵が出現するぞ	드물게 작은 적이 나타난다.	Small enemies rarely appear	50	text	imported	
 f22758bf	緑	녹	Gren	5	push	imported	아이템 이름표에서만 번역한다. 채팅 색을 견주는 곳에도 쓰인다
@@ -4083,7 +4083,7 @@ bfe15f55	火も氷も無駄！	불도 얼음도 소용없다!	Fire and ice are u
 e04027fb	[★発動]フロア内全ての敵を凍らせるぞ	[★발동] 층 안의 모든 적을 얼린다.	[★Invoke] Freezes every enemy on the floor	50	text	imported	
 e737954f	時々敵を氷漬けにするぞ	가끔 적을 얼린다.	Sometimes freezes the enemy	50	text	imported	
 19ffed69	氷	빙	Ice	5	text	imported	
-08aee264	超低温の世界	초저온의 세계	A World of Absolute Zero	30	text	imported	
+08aee264	超低温の世界	초저온의 세계	A World of Extreme Cold	30	text	imported	
 84a3e10d	ｻﾞ･ﾌｰﾙのDISC	더 풀 DISC	The Fool DISC	30	text	imported	
 fc4b03d9	[発動]周囲に砂をかけて他の場所へ飛ぶぞ	[발동] 주변에 모래를 뿌리고 다른 곳으로 이동한다.	[Invoke] Kicks up sand and flies elsewhere	50	text	imported	
 86d2d580	砂に変化して攻撃をかわせるぞ	모래로 변해 공격을 피할 수 있다.	Turns into sand to dodge attacks	50	text	imported	
@@ -4355,12 +4355,12 @@ cb3b1883	[遠距離ｽﾀﾝﾄﾞ]　攻撃力:0（ﾀﾞﾒｰｼﾞ無）	[�
 3d6f4d11	ホルス神の罠	호루스 신의 함정	Horus's Trap	30	text	edited	
 8dc4055a	ｴｺｰｽﾞACT2のDISC	에코즈 ACT 2 DISC	Echoes Act 2 DISC	30	text	edited	
 703e23f3	敵をドヒュウと吹き飛ばせるぞ	적을 휘오오 하고 날려 버릴 수 있다.	FWOOSH! Blows enemies away	50	text	edited	
-ca44f0ff	[発動]足元にドッグォンの文字を仕掛けるぞ	[발동] 발밑에 「콰광」 글자를 설치한다.	[Invoke] Sets "KABOOM" underfoot	50	text	edited	
-5d2fda10	ドッグォンの文字	「콰광」 글자	The Word "KABOOM"	30	text	edited	
+ca44f0ff	[発動]足元にドッグォンの文字を仕掛けるぞ	[발동] 발밑에 「콰광」 글자를 설치한다.	[Invoke] Sets "KABOOM" underfoot	50	text	edited	괄호: 글자를 묶는다
+5d2fda10	ドッグォンの文字	「콰광」 글자	The Word "KABOOM"	30	text	edited	괄호: 글자를 묶는다
 57cef118	ｴｺｰｽﾞACT1のDISC	에코즈 ACT 1 DISC	Echoes Act 1 DISC	30	text	edited	
 e4e709f2	音を貼り付けて敵を混乱させるぞ	소리를 붙여 적을 혼란에 빠뜨린다.	Sticks sounds on enemies to confuse them	50	text	imported	
 0693e6f6	[発動]足元に音の罠を仕掛けるぞ	[발동] 발밑에 소리의 함정을 설치한다.	[Invoke] Sets a sound trap underfoot	50	text	edited	
-772fde9f	ビシ！バギ！ボ！	퍽! 빠각! 쾅!	Smack! Crack! Bop!	30	text	edited	
+772fde9f	ビシ！バギ！ボ！	착! 빠각! 퍽!	Smack! Crack! Boom!	30	text	edited	
 a15470a6	ﾊｲｴﾛﾌｧﾝﾄｴﾒﾗﾙﾄﾞのDISC	하이어로팬트 에메랄드 DISC	Hierophant Emerald DISC	30	text	imported	
 cd38d242	[遠距離ｽﾀﾝﾄﾞ]　攻撃力:15	[원거리 스탠드] 공격력:15	[Long-Range Stand] Attack:15	40	text	imported	
 db4fac18	ﾏﾝ･ｲﾝ･ｻﾞ･ﾐﾗｰのDISC	맨 인 더 미러 DISC	Man in the Mirror DISC	30	text	imported	
@@ -4504,7 +4504,7 @@ bbd050a9	ｽﾀﾝﾄﾞが劣化しなくなるぞ	스탠드가 약해지지 �
 8251b72d	ﾘﾝｺﾞｫのDISC	링고의 DISC	Ringo's DISC	30	text	imported	
 853f0b49	ｽﾀﾝﾄﾞに漆黒の殺意が宿るぞ	스탠드에 칠흑의 살의가 깃든다.	Gives your Stand a pitch-black urge to kill	50	text	imported	
 9346833c	ﾂｪﾍﾟﾘ男爵のDISC	체펠리 남작의 DISC	Baron Zeppeli's DISC	30	text	imported	
-d3dcafcd	さらに波紋のﾂﾎﾞの容量も増えるぞ	파문 항아리의 용량도 늘어난다.	Raises Hamon Pressure Point capacity	50	text	imported	
+d3dcafcd	さらに波紋のﾂﾎﾞの容量も増えるぞ	게다가 파문의 경혈 용량도 늘어난다.	Hamon Pressure Point capacity also up	50	text	edited	
 9d2e6b0b	ﾋﾟｯﾂｧ	피자	Pizza	30	text	edited	
 8732add2	[食べ物]	[음식]	[Food]	40	text	imported	
 05ea0f4f	ﾌﾞﾁｬﾗﾃｨが食べてたｸｫｰﾀｰｻｲｽﾞのﾋﾟｯﾂｧだ	부차라티가 먹던 4분의 1 크기 피자다.	A quarter-size pizza like Bucciarati ate	50	text	imported	
@@ -4539,7 +4539,7 @@ c1d14d9b	焼きすぎて焦げたﾋﾟｯﾂｧだ	너무 구워서 타 버린 
 85ff8c85	ｷﾘﾏﾝｼﾞｬﾛの雪解け水	킬리만자로의 눈 녹은 물	Kilimanjaro Snowmelt	30	text	imported	
 7a650921	盲目状態が治るぞ。普通見えない物も見えるぞ。	실명을 치료한다. 안 보이던 것도 보인다.	Cures blindness and shows the unseen	50	text	edited	화면 폭에 맞게 줄임
 45c96730	目がすっきりした！	눈이 개운해졌다!	Your eyes feel refreshed!	50	text	imported	
-8e4c3574	子羊背肉のﾘﾝｺﾞｿｰｽかけ	새끼 양 등심 사과 소스 구이	Rack of Lamb, Apple Sauce	30	text	imported	
+8e4c3574	子羊背肉のﾘﾝｺﾞｿｰｽかけ	사과 소스를 얹은 새끼 양 등심	Rack of Lamb, Apple Sauce	30	text	edited	
 fe67ba0b	最大満腹度が上がるぞ	최대 포만도가 증가한다.	Raises max fullness	50	text	imported	
 a7cdd01f	最大満腹度が上がった！	최대 포만도가 증가했다!	Your max fullness went up!	50	text	imported	
 2882374a	ﾌﾟﾘﾝ	푸딩	Pudding	30	text	edited	
@@ -4712,7 +4712,7 @@ bae0ef02	『ドッグォン』と書いてあるぞ。	『콰광』이라고 쓰
 e2701069	ホルス神の罠が仕掛けてあるぞ。	호루스 신의 함정이 설치되어 있다.	A Horus trap is set here.	40	text	edited	
 bd016d92	ﾀﾞｲﾊﾞｰﾀﾞｳﾝを潜ませてあるぞ。	다이버 다운이 숨어 있다.	Diver Down is hidden here.	40	text	imported	
 3175a0f0	磁力で鉄を操って回避した！	자력으로 철을 조종해 피했다!	You used magnetism to steer it away!	40	text	imported	
-5ad96bac	磁力で カナヅチが飛んできた！	자력 때문에 망치가 날아왔다!	The magnetism drew in a hammer!	40	text	imported	
+5ad96bac	磁力で カナヅチが飛んできた！	자력 때문에 쇠망치가 날아왔다!	The magnetism drew in a hammer!	40	text	edited	
 a25144c5	5 のダメージを喰らった。	5의 피해를 입었다.	You took 5 damage.	40	text	edited	
 9864ea72	磁力で カンヅメが飛んできた！	자력 때문에 통조림이 날아왔다!	The magnetism drew in a can of food!	40	text	imported	
 231f8eb1	3 のダメージを喰らった。	3의 피해를 입었다.	You took 3 damage.	40	text	edited	
@@ -4850,7 +4850,7 @@ f1f72865	黄金の風	황금의 바람	Golden Wind	30	text	imported
 4d314bba	自由人の狂想曲	자유인의 광상곡	Bohemian Rhapsody	30	text	imported	
 a65502b4	ケープ・カナベラル	케이프커내버럴	Cape Canaveral	30	text	imported	
 d8c87355	帝王再臨	제왕 재림	Return of the Emperor	30	text	imported	
-a96e2504	密漁海岸	밀렵 해안	Poaching Shore	30	text	imported	
+a96e2504	密漁海岸	밀어해안	Poaching Seashore	30	text	edited	
 c796303d	裏鉄獄	이면 철의 감옥	Hidden Iron Prison	30	text	edited	
 e24a43e4	人間賛歌	인간찬가	Ode to Humanity	30	text	edited	
 2bed7786	ディアボロの大冒険 ver0.16 -03	디아볼로의 대모험 ver0.16 -03	Diavolo no Daibouken ver0.16 -03		text	edited	-03 빌드의 창 제목
@@ -5011,7 +5011,7 @@ ab5a38a8	しきべつ	식별	Identify	40	data	edited	이름 짓기의 처음 후
 623d309c	ごうせい	합성	Fusion	40	data	edited	이름 짓기의 처음 후보 (e.dat)
 e53d8436	かいふく	회복	Recovery	40	data	edited	이름 짓기의 처음 후보 (e.dat)
 aa89c113	みがわり	대역	Stand-in	40	data	edited	이름 짓기의 처음 후보 (e.dat)
-353df5f4	たかとび	순간이동	High Jump	40	data	edited	이름 짓기의 처음 후보 (e.dat)
+353df5f4	たかとび	순간이동	Warp	40	data	edited	이름 짓기의 처음 후보 (e.dat)
 2838f433	とじこめ	가두기	Trap Inside	40	data	edited	이름 짓기의 처음 후보 (e.dat)
 15adf2f9	やりすごし	숨기	Let It Pass	40	data	edited	이름 짓기의 처음 후보 (e.dat)
 0f66de77	おはらい	액막이	Exorcism	40	data	edited	이름 짓기의 처음 후보 (e.dat)
@@ -5032,13 +5032,13 @@ a30f3264	ﾇｹｻｸに噛まれて	얼치기에게 물려	bitten by Nukesaku	4
 69fb140f	ﾃﾞｽ13に胴体真っ二つにされて	데스 서틴에게 몸통이 두 동강 나	cut in half by Death 13	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 0aef1236	小汚い浮浪者に刺されて	더러운 노숙자에게 찔려	stabbed by a Filthy Vagrant	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 e228ee56	ｴﾎﾞﾆｰﾃﾞﾋﾞﾙの人形に○○を噛み切られ	에보니 데블 인형에게 ○○을 물어뜯겨	XX bitten off by Ebony Devil's Doll	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-3be81227	運命の車輪にひき肉にしてﾌﾞﾁまけられ	운명의 수레바퀴에 다진 고기가 되어	ground up by Wheel of Fortune	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+3be81227	運命の車輪にひき肉にしてﾌﾞﾁまけられ	운명의 수레바퀴에 다진 고기로 흩뿌려져	spilled as mince by Wheel of Fortune	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 0b32307d	無愛想親父の死体にﾁｭｰﾁｭｰ吸われて	무뚝뚝 아저씨 시체에게 쪽쪽 빨려	drained by Grumpy Man's Corpse	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 b43a2e1d	ﾗﾊﾞｰｿｰﾙに口の中にｸｿをつめこまれて	러버 소울이 입에 똥을 처넣어	force-fed shit by Rubber Soul	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 aeba10dc	ﾉﾄｰﾘｱｽBIGに喰われて	노토리어스 BIG에게 먹혀	eaten by Notorious B.I.G	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 2eff2cad	ﾜｲｱｰﾄﾞのﾍﾞｯｸにお仕置きされて	와이어드의 벡에게 벌을 받아	punished by Wired Beck	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 09b2970d	ｴｺｰｽﾞACT3に殴られて	에코즈 ACT 3에게 맞아	beaten up by Echoes Act 3	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-88beca85	ﾗﾊﾞｰｽﾞに脳みそをえぐられて	러버즈에게 뇌를 파먹혀	brain gouged out by Lovers	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+88beca85	ﾗﾊﾞｰｽﾞに脳みそをえぐられて	러버즈에게 뇌를 후벼 파여	brain gouged out by Lovers	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 4c57d901	ｶｰﾝにぶった切られて	이발사 칸에게 썰려	hacked apart by Khan	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 dd9bf0f5	ﾍﾟｯﾄｼｮｯﾌﾟに喰われて	펫숍에게 먹혀	eaten by Pet Shop	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 65b7e3f9	ﾊｲﾌﾟﾘｴｽﾃｽに引き裂かれて	하이 프리스티스에게 찢겨	torn apart by High Priestess	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5070,7 +5070,7 @@ bb91f324	ﾊﾞｯﾄﾞ･ｶﾝﾊﾟﾆｰの戦車にやられて	배드 컴
 56b54f5f	ｾｯｺに溶かされて	세코에게 녹아내려	melted by Secco	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 fba46844	ﾚｯﾄﾞﾎｯﾄﾁﾘﾍﾟｯﾊﾟｰに焦がされて	레드 핫 칠리 페퍼에게 새까맣게 타	scorched by Red Hot Chili Pepper	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 ebe518a5	由花子にﾁﾝﾎﾟｺ引っこ抜かれて	유카코에게 고추가 뽑혀	wiener ripped off by Yukako	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-cd7d469c	ﾎﾙ･ﾎｰｽに脳みそ床にブチ撒けられて	홀 호스에게 당해 뇌수를 흩뿌리고	brains splattered by Hol Horse	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+cd7d469c	ﾎﾙ･ﾎｰｽに脳みそ床にブチ撒けられて	홀 호스에게 뇌수가 바닥에 흩뿌려져	brains spilled on floor by Hol Horse	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 25581235	ｻﾞ･ﾊﾝﾄﾞに削り取られて	더 핸드에게 뜯겨 나가	scraped away by The Hand	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 07e6f3cc	ｴｱﾛｽﾐｽのﾌﾟﾛﾍﾟﾗに切られて	에어로스미스의 프로펠러에 베여	cut up by Aerosmith's propeller	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 07a337b3	ｺﾋﾟｰ人形に殴られて	복제 인형에게 맞아	beaten up by a Copy Doll	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5084,7 +5084,7 @@ a00078df	亀にやられて	거북이에게 당해	beaten by a turtle	40	data	ed
 5a62eb48	SPW財団の男にやられて	SPW 재단 직원에게 당해	beaten by an SPW Foundation Man	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 da88425b	ﾎﾞｲﾝｺﾞにやられて	보잉고에게 당해	beaten by Boingo	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 da3b27b5	ﾌﾟｯﾁ神父に磔刑にされて	푸치 신부에게 책형을 당해	crucified by Father Pucci	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-4875d7ca	ｻﾞ･ﾆｭｰ神父に顔面を切り裂かれて	더 뉴 신부에게 얼굴을 베여	face slit open by The New Priest	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+4875d7ca	ｻﾞ･ﾆｭｰ神父に顔面を切り裂かれて	더 뉴 신부에게 얼굴을 베여	face slit open by The New Father	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 ce56ccc7	ﾖｰﾖｰﾏｯの謎の攻撃を喰らって	요요마의 수수께끼 공격에 당해	hit by Yo-Yo Ma's mysterious attack	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 0c8607e2	ﾍﾞｲﾋﾞｨﾌｪｲｽに分解されて	베이비 페이스에게 분해되어	disassembled by Baby Face	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 0ef87898	ﾌﾟﾛｼｭｰﾄ兄貴にﾖﾎﾞﾖﾎﾞにされて	프로슈토 형님 탓에 폭삭 늙어	aged away by Big Bro Prosciutto	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5093,7 +5093,7 @@ a997c662	ｷﾞｱｯﾁｮに凍らされて	기아초에게 얼어붙어	froze
 8a62f8ef	ﾀﾙｶｽに雑巾絞りにされて	타커스에게 걸레처럼 쥐어짜여	wrung out like a rag by Tarkus	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 557632d6	ﾌﾞﾁ切れた億泰に削られて	격노한 오쿠야스에게 뜯겨 나가	scraped away by Enraged Okuyasu	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 da66cc66	ﾌﾞﾁ切れた仗助に殴られて	격노한 죠스케에게 맞아	beaten up by Enraged Josuke	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-96f0029d	ﾌﾞﾗﾌｫｰﾄﾞの死髪舞剣にやられて	브루포드의 머리카락 검술에 당해	hit by Bruford's Danse Macabre Hair	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+96f0029d	ﾌﾞﾗﾌｫｰﾄﾞの死髪舞剣にやられて	브루포드의 머리카락 검술에 당해	hit by Bruford's Danse Macab-Hair	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 f64043c1	ﾀﾞｰﾋﾞｰにやられて	다비에게 당해	beaten by D'Arby	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 a5e9ef3c	ﾄﾞｩｰﾋﾞｰの蛇にﾙﾝﾙﾝ噛まれて	두비의 뱀에게 신나게 물려	merrily bitten by Doobie's snakes	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 354766ba	ｹﾝｿﾞｰに膨らまされて	켄조에게 부풀려져	inflated by Kenzou	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5110,7 +5110,7 @@ d93238cc	ｱﾊﾞｯｷｵにやられて	아바키오에게 당해	beaten by A
 34207914	間田にやられて	하자마다에게 당해	beaten by Hazamada	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 bbe4fd47	ﾁｮｺﾗｰﾀに解剖されて	초콜라타에게 해부되어	dissected by Cioccolata	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 15c114bf	ﾘｿﾞｯﾄに鉄分全部奪われて	리조토에게 철분을 모두 빼앗겨	robbed of all iron by Risotto	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-2466894d	ｻﾝﾀﾅに負け犬ムードのまま	산타나에게 패배자처럼 기가 죽은 채	like a sore loser against Santana	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+2466894d	ｻﾝﾀﾅに負け犬ムードのまま	산타나에게 패배자처럼 기가 죽은 채	in a loser's mood against Santana	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 0747a15a	ｴｼﾃﾞｨｼにｸﾞﾂｸﾞﾂのｼﾁｭｰにされて	에시디시에게 부글부글 스튜가 되어	boiled into bubbling stew by Esidisi	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 4a663702	ﾄﾞﾉｳﾞｧﾝに軽々とかわされて	도노반이 가볍게 피해 버려	easily dodged by Donovan	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 12eda973	ﾌｫｰｴﾊﾞｰに殴られて	포에버에게 맞아	beaten up by Forever	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5118,17 +5118,17 @@ bbe4fd47	ﾁｮｺﾗｰﾀに解剖されて	초콜라타에게 해부되어	di
 f55735ec	ACT1のさなぎにやられて	ACT 1의 번데기에게 당해	beaten by an Act 1 Chrysalis	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 9e3e1594	ACT2のさなぎにやられて	ACT 2의 번데기에게 당해	beaten by an Act 2 Chrysalis	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 a87b35ce	ｴﾝﾎﾟﾘｵにやられて	엠포리오에게 당해	beaten by Emporio	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-949e0d13	ブルりんの見せ場にされて	블루링이 활약하는 바람에	as Bullkins' moment to shine	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+949e0d13	ブルりんの見せ場にされて	블루링이 활약하는 바람에	as Brutokins' moment to shine	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d09c51cd	あーん！ｽﾄ様にやられて	아앙! 스트 님에게 당해	WAAAH! beaten by dear Straizo	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 417d3d5c	感電中のｴﾝﾎﾟﾘｵにやられて	감전 중인 엠포리오에게 당해	beaten by Shocked Emporio	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d8094a67	ｵｲﾝｺﾞにだまされて	오잉고에게 속아	deceived by Oingo	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 9635bea3	ｴﾝﾎﾟﾘｵ･ｳｪｻﾞｰに頭をブッ潰されて	엠포리오 웨더에게 머리가 으깨져	head crushed by Emporio's Weather	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 90cb52d1	ﾏﾝﾊｯﾀﾝﾄﾗﾝｽﾌｧｰにﾌﾜﾌﾜかわされて	맨해튼 트랜스퍼가 둥실둥실 피해	outfloated by Manhattan Transfer	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-d883e420	成長したｼﾞｮﾘｰﾝに決着ゥつけられて	성장한 죠린과 결판이 나	finished off by Pierced Jolyne	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+d883e420	成長したｼﾞｮﾘｰﾝに決着ゥつけられて	성장한 죠린과 결판이 나	finished off by Grown Jolyne	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d690827c	ﾍﾟｲｼﾞの血管針攻撃で	페이지의 혈관침 공격에	by Page's Needle Vein Strike	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 e9fb474e	ｼﾞｮｰﾝｽﾞの血管針攻撃で	존스의 혈관침 공격에	by Jones' Needle Vein Strike	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 64d6de20	ﾌﾟﾗﾝﾄの血管針攻撃で	플랜트의 혈관침 공격에	by Plant's Needle Vein Strike	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-3b440312	ﾎﾞｰﾝﾅﾑの血管針攻撃で	본햄의 혈관침 공격에	by Bonham's Needle Vein Strike	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+3b440312	ﾎﾞｰﾝﾅﾑの血管針攻撃で	본햄의 혈관침 공격에	by Bornnam's Needle Vein Strike	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 472de405	ﾂｪﾍﾟﾘさんにメメタァと殴られて	체펠리 씨에게 메메타아 하고 맞아	punched by Zeppeli, MEMETAAA!	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 7f47b333	ﾍﾟｯｼに釣られて	페시에게 낚여	hooked by Pesci	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 419023a6	成長したﾍﾟｯｼに心臓を釣られて	성장한 페시에게 심장이 낚여	heart hooked by Grown Pesci	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5215,11 +5215,11 @@ b2be7df4	ｼﾞｬﾝｹﾝ小僧にｽﾀﾝﾄﾞを吸われて	가위바위�
 5147a965	別の何かに変えられて	다른 무언가로 바뀌어	changed into something else	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 2edebb5f	？？？？？？？？？？？	???????????	???????????	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 b9f75f35	衰えていない精神力を見せ付けられて	녹슬지 않은 정신력을 똑똑히 보고	shown a spirit that hasn't faded	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-cf5f1517	仁左右衛門の怨念にやられて	진자에몬의 원념에 당해	done in by Nizaemon's grudge	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+cf5f1517	仁左右衛門の怨念にやられて	니자에몬의 원념에 당해	done in by Nizaemon's grudge	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 19c57cc0	ディ・モールト（非常に）やられて	디 몰토(매우) 당해	beaten di molto (very badly)	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 fb57d5b7	ネズミの死骸を着せられて	쥐의 사체를 뒤집어쓰고	dressed in rat carcasses	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 7edcdad2	グシャアアアーッとやられて	콰지이이익 하고 당해	crushed with a SPLAAAAT	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-62a3a46a	シャボン玉	비눗방울	like a soap bubble	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+62a3a46a	シャボン玉	비눗방울	a soap bubble	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 b458133b	無限の回転を喰らって	무한의 회전을 맞아	hit by the Infinite Spin	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d1467fa0	鏡の世界に連れてこられ	거울 세계로 끌려가	taken into the world of the mirror	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 a56908e9	ただの植物にやられて	평범한 식물에게 당해	beaten by a Plain Plant	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5282,7 +5282,7 @@ b9bb99d9	ｼｬﾎﾞﾝﾗﾝﾁｬｰを喰らって	샤본 런처에 맞아	h
 69644288	DISCの命令で破裂して	DISC의 명령으로 파열해	made to burst by a DISC's command	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d8fbe559	飛んできたカナヅチにあたって	날아온 쇠망치에 맞아	hit by a flying hammer	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 515798d5	飛んできたカンヅメにあたって	날아온 통조림에 맞아	hit by a flying can of food	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-fb164755	飛んできたラジカセにあたって	날아온 카세트 라디오에 맞아	hit by a flying boom box	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+fb164755	飛んできたラジカセにあたって	날아온 라디오카세트에 맞아	hit by a flying boom box	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 b9afcebe	飛んできた刃物が刺さって	날아온 칼날에 찔려	stabbed by a flying blade	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 56f558fc	飛んできた自転車にあたって	날아온 자전거에 맞아	hit by a flying bicycle	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 852332fb	飛んできたアブドゥルにあたって	날아온 압둘에 맞아	hit by a flying Avdol	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5294,7 +5294,7 @@ dd114d33	釣り針が刺さって	낚싯바늘에 찔려	stuck by a fishhook	40	
 96d28528	エコーズの文字の衝撃で	에코즈가 만든 글자의 충격으로	from the shock of Echoes' letters	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 873cbcc8	電話待ってます	전화 기다릴게요.	I'm waiting for your call	40	data	edited	사망 원인. 뒤에 "사망"이 붙지 않는다
 ed6441ac	先輩が注いでくれたお茶を飲んで	선배가 따라 준 차를 마셔	from the tea a senior poured you	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-857a8041	西戸にチェーンで殴られて	니시도에게 쇠사슬로 맞아	hit with a chain by Nishido	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+857a8041	西戸にチェーンで殴られて	사이코에게 쇠사슬로 맞아	hit with a chain by Saiko	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 8f9a5a16	血の槍の罠を踏んで	피의 창 함정을 밟아	stepping on a Blood Spear Trap	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 963d0df0	自分でバラバラになって	스스로 산산조각 나	taking yourself apart	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 e2595117	時の止まった世界でﾊｲなDIOにやられ	멈춘 시간 속에서 High한 DIO에게 당해	beaten in stopped time by HIGH DIO	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
@@ -5328,11 +5328,11 @@ ef81b603	KING＆QUEEN	KING&QUEEN	KING & QUEEN	40	data	edited	칭호 (Secret Fact
 3b207daa	たばこ逆さだぜ	담배 거꾸로 물었어	Your cigarette's backwards	40	data	edited	칭호 (Secret Factor)
 d2dcac84	うろたえるんじゃあないッ！	허둥대지 마라!	Do not lose your composure!	40	data	edited	칭호 (Secret Factor)
 5031cb1b	お仕置きの時間だよ	벌받을 시간이야	It's time for your punishment	40	data	edited	칭호 (Secret Factor)
-7162486d	ビ・チ・グ・ソが･･･	쌍・것・들・이…	You d-a-m-n t-u-r-d...	40	data	edited	칭호 (Secret Factor)
+7162486d	ビ・チ・グ・ソが･･･	쌍・것・들・이…	You l-i-t-t-l-e t-u-r-d...	40	data	edited	칭호 (Secret Factor)
 7e664b47	一瞬は動けた・・・	한순간은 움직였다…	I could move for an instant...	40	data	edited	칭호 (Secret Factor)
 27222f73	タイヤの空気がァッ！！	타이어 공기가아앗!!	The air in the tires!!	40	data	edited	칭호 (Secret Factor)
 51d9dc78	どぉーなってんだどーーーーッ！	어떻게 된 거냐고오오옷!	What's goin' ooooooooon?!	40	data	edited	칭호 (Secret Factor)
-819855c1	このクソカスどもがァーーッ！！	이 쓰레기 같은 놈들이이―!!	You worthless scuuuuum!!	40	data	edited	칭호 (Secret Factor)
+819855c1	このクソカスどもがァーーッ！！	이 쓰레기 같은 놈들이이―!!	You damned pieces of scuuuum!!	40	data	edited	칭호 (Secret Factor)
 3bd041a1	ヌルイから飲むのはいやか？	미지근해서 마시기 싫은가?	Too lukewarm for you to drink?	40	data	edited	칭호 (Secret Factor)
 2061becf	こいつはまじに不死身のスタンドだな	이 녀석, 진짜로 불사신 스탠드로군	This Stand really is immortal, huh	40	data	edited	칭호 (Secret Factor)
 b4d86468	「取り立て人」	「수금원」	"Debt Collector"	40	data	edited	칭호 (Secret Factor)
@@ -5351,7 +5351,7 @@ ce1623eb	氷のﾐｻｲﾙを撃たれて	얼음 미사일에 맞아	hit by an 
 f3d08188	太陽のﾚｰｻﾞｰに撃たれて	태양의 레이저에 맞아	shot by The Sun's laser	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 d0978109	ｼｱｰﾊｰﾄｱﾀｯｸが爆発して	시어하트 어택이 폭발해	blown up by Sheer Heart Attack	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 ebaef1b1	神砂嵐に巻き込まれて	신사폭풍에 휘말려	caught in the Divine Sandstorm	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
-767d4a0d	猫草の空気弾に胸をえぐられて	스트레이 캣의 공기탄에 가슴이 뚫려	chest torn by Stray Cat's air bullet	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
+767d4a0d	猫草の空気弾に胸をえぐられて	스트레이 캣의 공기탄에 가슴이 도려내져	chest gouged by Stray Cat air bullet	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 aa489634	ﾁｰﾌﾟ･ﾄﾘｯｸのせいで精神が崩壊して	칩 트릭 때문에 정신이 붕괴해	driven mad by Cheap Trick	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 9062d2fb	ｱﾚｯｼｰに胎児まで戻されて	알레시 탓에 태아까지 되돌아가	regressed to a fetus by Alessi	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
 5071e874	由花子の髪の毛を刺されて	유카코의 머리카락에 찔려	pierced by Yukako's hair	40	data	edited	사망 원인. 뒤에 "사망"이 붙는다
