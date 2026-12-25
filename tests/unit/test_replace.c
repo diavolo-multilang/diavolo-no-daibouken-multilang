@@ -376,6 +376,37 @@ static void a_loaded_dll_is_replaced(void) {
     }
 }
 
+/* 게임은 글꼴을 AddFontResourceEx로 잡는다. 잡힌 글꼴은 덮어 옮길 수도 지울 수도 없고 이름만 바꿀 수 있다 */
+static void a_font_the_game_has_open_is_replaced(void) {
+    wchar_t font[MAX_PATH]; GetModuleFileNameW(NULL, font, MAX_PATH);
+    for (int up = 0; up < 3; up++) *wcsrchr(font, L'\\') = 0;           /* build\tests\이 시험 → 저장소 */
+    wcscat(font, L"\\assets\\NanumSquareB.ttf");
+    for (int way = 0; way < 4; way++) {                                  /* 링크가 있고 없는 디스크, 되는 것과 되돌리는 것 */
+        int links = way & 1, fails = way >> 1, mine = 9; no_links = !links;
+        static char list[1024]; unsigned char sum[32]; size_t size; fresh_home();
+        CHECK(CopyFileW(font, at("diavo_lang/new.ttf"), FALSE)); CHECK(CopyFileW(font, at("diavo_lang/old.ttf"), FALSE));
+        char *data = file_read(at("diavo_lang/old.ttf"), &size); CHECK(data && crypt_sha256(data, size, sum)); free(data);
+        listing(list, "2026.12.4", OLD, 3);                              /* 두 글꼴은 깔린 그대로다 */
+        for (int i = 0; i < 2; i++) {
+            char *end = list + strlen(list);
+            for (int k = 0; k < 32; k++) end += sprintf(end, "%02x", sum[k]);
+            sprintf(end, "  diavo_lang/%s.ttf\n", i ? "new" : "old");
+        }
+        put_text("diavo_lang/version.txt", list);
+        CHECK(AddFontResourceExW(at("diavo_lang/new.ttf"), FR_PRIVATE, 0) > 0); CHECK(AddFontResourceExW(at("diavo_lang/old.ttf"), FR_PRIVATE, 0) > 0);
+        HANDLE h = fails ? grab("diavo_lang/version.txt") : NULL;
+        CHECK_INT(update(&mine), fails ? INSTALL_CANNOT_WRITE : INSTALL_OK); CHECK_INT(mine, 0); CHECK(!there("diavo_lang/mine"));
+        if (!fails) { CHECK_STR(body("diavo_lang/new.ttf"), "new font"); CHECK(!there("diavo_lang/old.ttf")); CHECK_STR(body("winmm.dll"), "new dll"); }
+        else for (int i = 0; i < 2; i++) {
+            unsigned char now[32] = {0}; data = file_read(at(i ? "diavo_lang/new.ttf" : "diavo_lang/old.ttf"), &size);
+            CHECK(data && crypt_sha256(data, size, now) && !memcmp(now, sum, 32)); free(data);
+        }
+        if (h) CloseHandle(h);
+        RemoveFontResourceExW(at("diavo_lang/new.ttf"), FR_PRIVATE, 0); RemoveFontResourceExW(at("diavo_lang/old.ttf"), FR_PRIVATE, 0);
+        done(); no_links = 0;
+    }
+}
+
 static void gives_up_when_it_cannot_keep_a_copy(void) {
     int mine; static char before[8192];
     fresh_home(); put_text("diavo_lang/ko.txt", EDITED); put_text("diavo_lang/mine", "a file where the folder goes"); strcpy(before, tree(1));
@@ -590,7 +621,7 @@ static void a_power_cut_at_any_step_is_repaired(void) {
             }
         }
         CHECK(n > 25);
-        CHECK(links ? !holes : holes >= 3);
+        CHECK(holes >= (links ? 2 : 3));                          /* ko.txt와 version.txt는 옮기는 사이에 빌 수 있고, 켤 때 돌려놓는다 */
         no_links = held_list = 0;
     }
 }
@@ -736,7 +767,7 @@ static int run_all(void) {
     RUN(names_it_accepts) RUN(an_ordinary_update) RUN(flushes_every_new_file_before_it_swaps) RUN(installs_into_an_empty_folder) RUN(keeps_what_the_player_edited)
     RUN(leaves_an_edited_file_that_is_gone_from_the_package) RUN(without_a_good_list_every_difference_counts)
     RUN(never_removes_what_the_list_should_not_name) RUN(a_bad_package_changes_nothing) RUN(a_locked_file_undoes_everything) RUN(keeps_the_copy_when_it_cannot_undo)
-    RUN(a_loaded_dll_is_replaced) RUN(gives_up_when_it_cannot_keep_a_copy) RUN(gives_up_when_a_folder_is_in_the_way)
+    RUN(a_loaded_dll_is_replaced) RUN(a_font_the_game_has_open_is_replaced) RUN(gives_up_when_it_cannot_keep_a_copy) RUN(gives_up_when_a_folder_is_in_the_way)
     RUN(replaces_read_only_files) RUN(one_update_at_a_time) RUN(cleaning_without_leftovers_does_nothing)
     RUN(puts_back_what_a_power_cut_left_aside) RUN(cleaning_spares_what_it_did_not_make)
     RUN(any_single_failure_is_all_or_nothing) RUN(a_disk_that_stops_working_leaves_a_sound_folder) RUN(a_power_cut_at_any_step_is_repaired)

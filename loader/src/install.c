@@ -64,11 +64,11 @@ static void drop(const wchar_t *path) {                       /* 읽기 전용�
     DWORD is = GetFileAttributesW(path);
     if (is != INVALID_FILE_ATTRIBUTES && is & FILE_ATTRIBUTE_READONLY && SetFileAttributesW(path, is & ~FILE_ATTRIBUTE_READONLY)) DeleteFileW(path);
 }
-/* place의 파일을 kept에 남기고 fresh를 그 자리에 놓는다. 하지 못하면 0이고 place는 그대로다.
-   하드 링크를 먼저 만들면 한 번에 갈아 끼울 수 있어 정전이 나도 place가 비지 않는다(켜져 있는 DLL도 된다).
-   FAT처럼 링크가 없는 디스크와 읽기 전용 파일은 두 번에 옮긴다 */
-static int swap(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept) {
-    if (!(GetFileAttributesW(place) & FILE_ATTRIBUTE_READONLY) && CreateHardLinkW(kept, place, NULL)) {
+/* place의 파일을 kept에 남기고 fresh를 그 자리에 놓는다. 하지 못하면 0이고 place는 그대로다. 보통은 두 번에 옮긴다.
+   dll: winmm.dll은 비는 순간 정전이 나면 다시 올라올 코드가 없다. 하드 링크를 먼저 만들고 한 번에 갈아 끼워 비지 않게 한다
+   (켜져 있는 DLL도 된다). 잡혀 있는 글꼴은 이렇게 덮을 수 없어 다른 파일에는 쓰지 않는다. FAT와 읽기 전용은 두 번에 옮긴다 */
+static int swap(const wchar_t *place, const wchar_t *fresh, const wchar_t *kept, int dll) {
+    if (dll && !(GetFileAttributesW(place) & FILE_ATTRIBUTE_READONLY) && CreateHardLinkW(kept, place, NULL)) {
         if (MoveFileExW(fresh, place, MOVE | MOVEFILE_REPLACE_EXISTING)) return 1;
         DeleteFileW(kept);
     }
@@ -233,12 +233,12 @@ static void places(const wchar_t *home, const wchar_t *run, const char *name, wc
 }
 static int apply(const Change *c, const wchar_t *place, const wchar_t *fresh, const wchar_t *kept) {
     if (!c->now) return MoveFileExW(place, kept, MOVE);
-    return c->had ? swap(place, fresh, kept) : MoveFileExW(fresh, place, MOVE);
+    return c->had ? swap(place, fresh, kept, !strcmp(c->name, "winmm.dll")) : MoveFileExW(fresh, place, MOVE);
 }
 /* 새 것은 new로 돌아가 끝내지 못한 표시가 된다. 갈아 끼운 것은 거꾸로 갈아 끼워, 되돌리는 중에 정전이 나도 비지 않는다 */
 static void undo(const Change *c, const wchar_t *place, const wchar_t *fresh, const wchar_t *kept) {
     if (!c->now) MoveFileExW(kept, place, MOVE);
-    else if (c->had) swap(place, kept, fresh);
+    else if (c->had) swap(place, kept, fresh, !strcmp(c->name, "winmm.dll"));
     else MoveFileExW(place, fresh, MOVE);
 }
 /* 새 파일을 모두 쓰고 하나씩 바꾼다. 하나라도 못 하면 거꾸로 되돌린다. 다 바꿨으면 1 */
@@ -321,7 +321,7 @@ int install_dll(const wchar_t *from, const wchar_t *folder) {
         drop(fresh);
         if (put(fresh, now, now_size) == 1) {
             /* 아무도 쓰지 않으면 한 번에 바뀐다. 켜져 있으면 옛 것을 winmm.old로 남기고 바꾼다 */
-            ok = MoveFileExW(fresh, place, have ? MOVE | MOVEFILE_REPLACE_EXISTING : MOVE) || (have && swap(place, fresh, old));
+            ok = MoveFileExW(fresh, place, have ? MOVE | MOVEFILE_REPLACE_EXISTING : MOVE) || (have && swap(place, fresh, old, 1));
             if (ok) drop_ours(old); else drop(fresh);
         }
     }
