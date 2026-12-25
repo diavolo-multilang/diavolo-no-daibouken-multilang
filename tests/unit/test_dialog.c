@@ -121,7 +121,8 @@ static int run_driven(HWND owner, const Dialog *d, void (*act)(HWND, void *), vo
 }
 
 static void key(HWND w, WPARAM vk, int held) { PostMessageW(w, WM_KEYDOWN, vk, held ? (1 << 30) : 0); Sleep(15); }
-static void click_at(HWND w, int x, int y) { PostMessageW(w, WM_LBUTTONUP, 0, MAKELPARAM(x, y)); Sleep(15); }
+static void release_at(HWND w, int x, int y) { PostMessageW(w, WM_LBUTTONUP, 0, MAKELPARAM(x, y)); Sleep(15); }
+static void click_at(HWND w, int x, int y) { PostMessageW(w, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(x, y)); release_at(w, x, y); }
 static void move_to(HWND w, int x, int y) { PostMessageW(w, WM_MOUSEMOVE, 0, MAKELPARAM(x, y)); Sleep(15); }
 static void wheel(HWND w, int delta) { PostMessageW(w, WM_MOUSEWHEEL, MAKEWPARAM(0, (short)delta), 0); Sleep(15); }
 
@@ -173,7 +174,19 @@ static void act_mouse_paths(HWND w, void *ctx) {
     *stayed_open = IsWindow(w) && IsWindowVisible(w);
     /* 셋째 줄 위로 마우스를 옮겨 선택한 뒤 Enter로 고른다 */
     int row2_y = r.bottom - 16 - 14;
-    move_to(w, r.right / 2, row2_y);
+    move_to(w, r.right / 2, 10); move_to(w, r.right / 2, row2_y);
+    key(w, VK_RETURN, 0);
+}
+/* 창이 마우스 아래에 떴다: 움직이지 않은 마우스와, 다른 곳에서 누르고 여기서 뗀 단추로는 고르지 않는다 */
+static void act_opened_under_the_mouse(HWND w, void *ctx) {
+    int *stayed_open = ctx; RECT r; GetClientRect(w, &r);
+    int last = r.bottom - 16 - 14, x = r.right / 2;
+    move_to(w, x, last); move_to(w, x, last);
+    release_at(w, x, last);
+    PostMessageW(w, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(x, last - 28)); release_at(w, x, last);
+    release_at(w, x, last - 28);
+    Sleep(30);
+    *stayed_open = IsWindow(w) && IsWindowVisible(w);
     key(w, VK_RETURN, 0);
 }
 
@@ -202,6 +215,9 @@ static void keys_and_mouse(void) {
     CHECK_INT(run_driven(NULL, &d, act_mouse_paths, &stayed_open, NULL), 2);
     CHECK(stayed_open);
     CHECK_INT(run_driven(NULL, &d, act_click_middle_row, NULL, NULL), 1);
+    stayed_open = 0;
+    CHECK_INT(run_driven(NULL, &d, act_opened_under_the_mouse, &stayed_open, NULL), 0);
+    CHECK(stayed_open);
 }
 
 /* ---- 0줄, WM_QUIT, owner 창 ---- */

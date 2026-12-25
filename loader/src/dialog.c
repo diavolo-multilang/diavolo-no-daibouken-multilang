@@ -12,6 +12,7 @@ static int cx, cy, inner, has_small;
 static int title_y, title_h, small_y, small_h, body_y, body_h, rows_y, foot_y, foot_h;
 static wchar_t small_text[256];
 static LPARAM last_mouse;
+static int pressed;                             /* 단추를 누른 줄 */
 
 static int measure_text(PanelFont font, const wchar_t *text, int max_w, int *height) {
     if (!text || !*text) { if (height) *height = 0; return 0; }
@@ -104,13 +105,14 @@ static LRESULT CALLBACK on_message(HWND w, UINT message, WPARAM wp, LPARAM lp) {
         else if ((wp == VK_RETURN || wp == 'Z') && !held && count > 0) close_with(w, selected);
         else if ((wp == VK_ESCAPE || wp == 'X') && !held) close_with(w, -1);
         return 0;
-    case WM_MOUSEMOVE:
-        if (lp == last_mouse) return 0;
+    case WM_MOUSEMOVE:                                  /* 창이 마우스 아래에 뜨면 움직이지 않아도 온다. 그것으로 커서를 옮기지 않는다 */
+        if (last_mouse != (LPARAM)-1 && lp != last_mouse && (row = row_at(lp)) >= 0) select_row(w, row);
         last_mouse = lp;
-        if ((row = row_at(lp)) >= 0) select_row(w, row);
         return 0;
-    case WM_LBUTTONUP:
-        if ((row = row_at(lp)) >= 0) close_with(w, row);
+    case WM_LBUTTONDOWN: pressed = row_at(lp); return 0;
+    case WM_LBUTTONUP:                                  /* 이 창에서, 같은 줄에서 누른 것만 고른다 */
+        row = pressed; pressed = -1;
+        if (row >= 0 && row_at(lp) == row) close_with(w, row);
         return 0;
     case WM_MOUSEWHEEL:
         if (scrollable) {
@@ -181,7 +183,7 @@ static void layout(const Dialog *d) {
 
 int dialog_run(HWND owner, const Dialog *d) {
     if (!d || !d->title) return -1;
-    cur = d; is_open = 1; chosen = -1; last_mouse = (LPARAM)-1;
+    cur = d; is_open = 1; chosen = -1; last_mouse = (LPARAM)-1; pressed = -1;
     count = d->rows && d->count > 0 ? d->count : 0;
     selected = count ? (d->selected < 0 ? 0 : d->selected >= count ? count - 1 : d->selected) : -1;
     scroll = 0;
