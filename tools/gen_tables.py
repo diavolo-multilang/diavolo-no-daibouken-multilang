@@ -1,10 +1,11 @@
 """로더에 넣을 표를 translations/의 파일에서 만든다."""
 import codes
 import tsv
-from devenv import write
+from devenv import ROOT, write
 
 FIRST = 0xE040   # 코드 → 한글 표가 시작하는 코드
 LAST = 0xF9FC
+VERSIONS = ROOT / 'docs' / 'versions.tsv'
 
 
 def _rows(values, fmt='0x%04X'):
@@ -23,8 +24,33 @@ def _strings(name, items):
     return f'static const char *const {name}[] = {{\n{rows}}};\n'
 
 
+def build_rows(path=VERSIONS):
+    """버전 표의 줄들(버전, 날짜, 크기, MD5, 파일, 번역). 머리말과 #으로 시작하는 줄은 뺀다"""
+    lines = [line.split('\t') for line in path.read_text(encoding='utf-8-sig').splitlines() if line and not line.startswith('#')]
+    if lines[0] != ['버전', '날짜', '크기', 'MD5', '파일', '번역']:
+        raise ValueError(f'{path.name}의 머리말이 다르다: {lines[0]}')
+    for number, cells in enumerate(lines[1:], 2):
+        if len(cells) != 6:
+            raise ValueError(f'{path.name} {number}번째 줄: 칸이 6개여야 하는데 {len(cells)}개다')
+    return lines[1:]
+
+
+def _build_line(version, date, md5, translated):
+    hexes = ', '.join(f'0x{b:02x}' for b in bytes.fromhex(md5))
+    return f'    {{{{{hexes}}}, "{version}", "{date}", {int(translated == "o")}}},\n'
+
+
+def builds_text(rows):
+    """shelf.c가 넣는 버전 표. 번역 칸이 o인 버전만 로더가 번역을 넣을 수 있다"""
+    body = ''.join(_build_line(version, date, md5, translated) for version, date, _, md5, _, translated in rows)
+    return ('/* tools/gen_tables.py가 만든 파일 */\n'
+            f'#define BUILD_COUNT {len(rows)}\n'
+            'static const Build BUILDS[BUILD_COUNT] = {\n' + body + '};\n')
+
+
 def generate(out):
     rows = tsv.load()
+    write(out / 'builds.inc', builds_text(build_rows()))
     write(out / 'rules.inc', '/* tools/gen_tables.py가 만든 파일 */\n'
           + ''.join(_strings(kind.upper(), [r.ja for r in rows if r.kind == kind]) for kind in ('never', 'push', 'data')))
     table = {ord(k): int.from_bytes(v, 'big') for k, v in codes.TABLE.items()}
