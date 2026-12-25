@@ -5,6 +5,7 @@ import common  # noqa: F401  tools를 찾는 길을 더한다
 import brush
 import effects
 import lettering
+import pictures
 
 WORDS = '콰지직촤악퍼어푸확빠가처철벅푸슉차키잉쩌적샤부냐화르륵짜자안슈팟캬밧쿠궁질퍽퍼덕딸깍욱와락앙꽈위새근쿨활디요용치익휘바쾅착고도두우웅랄리호'
 
@@ -84,7 +85,20 @@ class Words(unittest.TestCase):
             self.assertNotEqual(effects.draw(name, size, word).tobytes(), effects.draw(name, size, word + '아').tobytes(), name)
 
     def test_a_long_word_is_still_quick(self):
-        ways = len(list(effects.directions(9))); self.assertLessEqual(ways, 64)
+        for size in ((40, 40), (24, 36), (40, 28)):
+            ways = len(list(effects.directions(9, size))); self.assertLessEqual(ways, 64)
+
+    def test_a_word_fills_the_place_of_the_original(self):
+        """원래 글자가 있던 자리만큼만, 그 자리를 채우게. 좁고 긴 자리에서도 그렇다"""
+        for name, size, word, area in (('fx-sukaa', (40, 40), '샤악!', (7, 2, 31, 38)), ('fx-butsuri', (40, 40), '푸슉!', (0, 6, 40, 34)), ('fx-gu', (40, 40), '꽉!', (10, 9, 32, 32)), ('fx-kachi', (40, 40), '달칵', (10, 11, 31, 30)),
+                                       ('fx-suu-3', (40, 40), '쌕쌕', (0, 0, 29, 13)), ('fx-throw-baguo-3', (40, 40), '바쾅!', (8, 15, 30, 39)), ('fx-mera', (40, 40), '활활', (3, 1, 38, 39)), ('fx-don', (130, 150), '두웅!', (15, 9, 122, 140)), ('fx-don', (130, 150), '두우웅!', (15, 9, 122, 140))):
+            x, y, w, h = pictures.extent(pictures.dots(effects.draw(name, size, word, area))); a, b, c, d = area
+            self.assertTrue(a - 2 <= x and b - 2 <= y and x + w <= c + 2 and y + h <= d + 2, (name, word, (x, y, w, h)))
+            self.assertGreater(w * h, .8 * (c - a) * (d - b), (name, word, (x, y, w, h)))
+
+    def test_thrown_words_keep_their_shape_while_they_get_smaller(self):
+        boxes = [pictures.extent(pictures.dots(effects.draw(f'fx-throw-doggon-{i + 1}', (40, 40), '콰광!', (40 - n, 40 - n, 40, 40)))) for i, n in enumerate((40, 31, 23, 15))]
+        self.assertEqual(sorted((w for _, _, w, _ in boxes), reverse=True), [w for _, _, w, _ in boxes]); self.assertTrue(all(.7 < w / h < 1.4 for _, _, w, h in boxes), boxes)
 
 
 if __name__ == '__main__':

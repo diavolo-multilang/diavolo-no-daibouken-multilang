@@ -352,7 +352,7 @@ def draw(r, lang):
     text = r.texts[lang]
     if r.kind == 'effect':
         import effects
-        return effects.draw(r.id, r.size, text)
+        x, y, w, h = r.letters; return effects.draw(r.id, r.size, text, (x, y, x + w, y + h))
     if r.id.startswith('name-'):
         return name(r.size, text, lang)
     if r.id.startswith(('shout-', 'balloon-')):

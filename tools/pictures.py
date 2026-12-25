@@ -15,9 +15,10 @@ import tsv
 from devenv import ROOT
 
 TABLE, FOLDER = ROOT / 'translations' / 'pictures.tsv', ROOT / 'translations' / 'pictures'
-COLUMNS = ('id', 'kind', 'sheet', 'at', 'size', 'sum', 'base', 'ja', *tsv.LANGS, 'note')
+COLUMNS = ('id', 'kind', 'sheet', 'at', 'size', 'letters', 'sum', 'base', 'ja', *tsv.LANGS, 'note')
 CLEAR = (0, 0, 0)                      # 게임은 이 색을 그리지 않는다
 PAINTED = 200                          # 바탕 그림에서 자리가 아니라 색을 적은 점의 불투명도
+SPARE = 2                              # 효과음이 원래 글자의 자리보다 사방으로 더 클 수 있는 점
 
 
 class Region(NamedTuple):
@@ -27,6 +28,7 @@ class Region(NamedTuple):
     sheet: tuple                       # 큰 그림의 크기. 게임은 그림에 이름을 붙여 두지 않으므로 크기와 내용으로 알아본다
     at: list                           # 네모의 왼쪽 위. 내용이 같은 네모가 여럿이면 모두
     size: tuple
+    letters: tuple                     # 효과음에서 원래 글자가 네모의 어디에 얼마만 하게 있는지 (x, y, 폭, 높이). 글은 None
     sums: list                         # 네모의 내용. 판마다 다르면 모두
     base: str                          # 바탕: empty(모두 투명하게), map(base 그림대로 메우기), 또는 네모를 채울 색(2,2,2)
     texts: dict                        # 언어 → 글. 줄은 '/'로 나눈다
@@ -43,7 +45,8 @@ def load(path=TABLE, rows=None):
     for cells in lines:
         c = dict(zip(COLUMNS, cells, strict=True)); word = words.get(c['ja']) if c['kind'] != 'effect' else None
         pair = lambda s, by: tuple(int(n) for n in s.split(by))
-        out.append(Region(c['id'], c['kind'], pair(c['sheet'], 'x'), [pair(p, ',') for p in c['at'].split()], pair(c['size'], 'x'), [int(s, 16) for s in c['sum'].split()], c['base'],
+        out.append(Region(c['id'], c['kind'], pair(c['sheet'], 'x'), [pair(p, ',') for p in c['at'].split()], pair(c['size'], 'x'),
+                          tuple(int(n) for n in re.split('[, x]', c['letters'])) if c['letters'] else None, [int(s, 16) for s in c['sum'].split()], c['base'],
                           {'ja': c['ja'], **{lang: c[lang] or (getattr(word, lang) if word else '') for lang in tsv.LANGS}}, c['note']))
     return out
 
@@ -74,6 +77,11 @@ def dots(im, alphas=range(128, 256)):
     """{(x, y): 색}. 투명하지 않은 점만"""
     data, w = im.convert('RGBA').tobytes(), im.width
     return {(i % w, i // w): tuple(data[4 * i:4 * i + 3]) for i, alpha in enumerate(data[3::4]) if alpha in alphas}
+
+
+def extent(at):
+    """점들이 차지하는 자리 (x, y, 폭, 높이)"""
+    x, y = min(x for x, _ in at), min(y for _, y in at); return x, y, max(x for x, _ in at) - x + 1, max(y for _, y in at) - y + 1
 
 
 def layer(r, lang, folder=FOLDER):
@@ -157,6 +165,8 @@ def problems(regions, folder=FOLDER):
             out.append(f'{r.id}: kind는 text, effect, voice 중 하나다 ({r.kind})'); continue
         if not re.fullmatch(r'empty|map|\d+,\d+,\d+', r.base):
             out.append(f'{r.id}: base는 empty, map이나 색이다 ({r.base})'); continue
+        if r.kind == 'effect' and not r.letters:
+            out.append(f'{r.id}: letters에 원래 글자의 자리를 적는다'); continue
         for x, y in r.at:
             if x + w > r.sheet[0] or y + h > r.sheet[1]:
                 out.append(f'{r.id}: {x, y}이 그림 밖으로 나간다')
@@ -185,4 +195,8 @@ def problems(regions, folder=FOLDER):
                     out.append(f'{r.id}: {lang} 그림의 크기가 {size}인데 네모는 {r.size}다')
                 if title != r.texts[lang]:
                     out.append(f'{r.id}: {lang} 그림에는 「{title}」이라고 적혀 있는데 표에는 「{r.texts[lang]}」이다')
+                if r.kind == 'effect':
+                    (x, y, w, h), (a, b, c, d) = r.letters, extent(layer(r, lang, folder))
+                    if a < x - SPARE or b < y - SPARE or a + c > x + w + SPARE or b + d > y + h + SPARE:
+                        out.append(f'{r.id}: {lang} 글자가 원래 글자의 자리({x},{y} {w}x{h})를 벗어난다 ({a},{b} {c}x{d})')
     return out
