@@ -72,6 +72,21 @@ int codes_to_wide(const char *src, int len, wchar_t *dst, int cap) {
     return n;
 }
 
+int codes_narrow(const char *src, char *dst, size_t size) {
+    char out[64]; int n = 0, letters = 0;
+    for (; *src; src += 2) {
+        wchar_t ch;
+        if ((src[0] != '\x81' && src[0] != '\x82') || !src[1] || n + 3 > (int)sizeof out || !MultiByteToWideChar(932, 0, src, 2, &ch, 1)) return 0;
+        if (ch != L'　' && (ch < L'！' || ch > L'～')) return 0;
+        if (ch == L'％' || ch == L'＼') { out[n++] = src[0]; out[n++] = src[1]; continue; }      /* 반각 %는 게임이 서식으로 읽고, 반각 \는 원화 기호로 보인다 */
+        out[n] = ch == L'　' ? ' ' : (char)(ch - L'！' + '!');
+        letters += IsCharAlphaNumericA(out[n++]);
+    }
+    if (!letters || (size_t)n >= size) return 0;
+    memcpy(dst, out, n); dst[n] = 0;
+    return n;
+}
+
 size_t codes_fit(const char *src, size_t max) {
     size_t n = 0;
     while (src[n]) {

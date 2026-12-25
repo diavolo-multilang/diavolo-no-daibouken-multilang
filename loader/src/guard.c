@@ -92,7 +92,14 @@ int guard_switch(int lang, int *filled, int *changed) {
 
 /* ---- 게임의 함수를 대신하는 함수 ---- */
 /* 데이터 파일에서 읽은 이름은 게임의 칸에 일본어로 두고, 화면에 낼 때만 바꾼다. 그 칸이 저장 파일에 그대로 들어가기 때문이다 */
-static const char *shown(const char *text) { return in_data(text) ? strings_shown(language, text) : text; }
+static const char *shown(const char *text) {
+    static char narrow[8][64]; static int turn;                               /* 한 문장에 이름이 여럿 들어갈 수 있다 */
+    if (!in_data(text)) return text;
+    const char *out = strings_shown(language, text);
+    if (out != text || !language || storing || GetCurrentThreadId() != main_thread) return out;
+    char *b = narrow[turn & 7];                                               /* 글자판에는 전각 숫자와 영문밖에 없다. 그것으로 지은 이름을 화면에 낼 때 */
+    return codes_narrow(text, b, sizeof narrow[0]) ? turn++, b : text;
+}
 
 static int __cdecl on_copy(char *dst, size_t size, const char *src) {
     if (!dst || !size || !src) return real_copy(dst, size, src);

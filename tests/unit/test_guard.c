@@ -82,6 +82,16 @@ static void data_file_names_change_only_on_the_way_to_the_screen(void) {
     guard_switch(0, &filled, &changed); cpy(screen, 40, cell); CHECK_STR(screen, T(L"銀色")); fmt(screen, 40, "%s", cell); CHECK_STR(screen, T(L"銀色"));
 }
 /* 능력 설명만 고정폭 글꼴로 그린다. 일본어가 아니면 다른 설명과 같은 글꼴로 그린다 */
+static void typed_names_with_wide_letters_are_narrow_on_the_screen(void) {
+    if (!base) return;
+    char *price = (char *)base + im.data + 0x203000, *act = price + 40, *kept = price + 80, screen[60]; int filled, changed;
+    strcpy(price, T(L"４６００＋")); strcpy(act, T(L"ＡＣＴ３")); guard_switch(ko, &filled, &changed);
+    CHECK_INT(fmt(screen, 60, "%s(%d)", price, 4), 8); CHECK_STR(screen, "4600+(4)"); CHECK_STR(price, T(L"４６００＋"));      /* 게임의 칸은 그대로다 */
+    fmt(screen, 60, "%s/%s", price, act); CHECK_STR(screen, "4600+/ACT3");                                        /* 한 문장에 이름이 둘 */
+    guard_store_names(1); cpy(kept, 40, price); fmt(screen, 60, "%s", price); guard_store_names(0);
+    CHECK_STR(kept, T(L"４６００＋")); CHECK_STR(screen, T(L"４６００＋"));                                              /* 글자판에서는 넣은 그대로 */
+    guard_switch(0, &filled, &changed); fmt(screen, 60, "%s(%d)", price, 4); CHECK_STR(screen, T(L"４６００＋(4)"));    /* 일본어는 원본 그대로 */
+}
 static void ability_lines_use_the_narrow_font_in_other_languages(void) {
     if (!base) return;
     int filled, changed, *text = (int *)(base + 0xcac1ac), *fixed = (int *)(base + 0xcc63cc); *text = 222; *fixed = 111;
@@ -110,5 +120,6 @@ static void ignores_other_threads(void) {
 TEST_MAIN(RUN(copies_without_splitting_characters) RUN(appends_without_splitting_characters)
           RUN(finds_each_function_once) RUN(protects_the_functions_inside_the_game) RUN(writes_each_cut_string_once)
           RUN(switches_only_cells_that_still_hold_our_text) RUN(data_file_names_change_only_on_the_way_to_the_screen)
+          RUN(typed_names_with_wide_letters_are_narrow_on_the_screen)
           RUN(ability_lines_use_the_narrow_font_in_other_languages) RUN(high_score_titles_move_to_the_middle)
           RUN(ignores_other_threads))

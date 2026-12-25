@@ -1,5 +1,6 @@
 #include "test.h"
 #include "codes.h"
+#include "game_text.h"
 
 static void round_trip(void) {
     char b[64]; wchar_t w[64];
@@ -46,4 +47,18 @@ static void fit_never_splits_a_character(void) {
     CHECK_INT(codes_fit("abc", 9), 3);
     CHECK_INT(codes_fit("a\x82", 9), 1);                       /* 원래부터 반쪽인 글자는 버린다 */
 }
-TEST_MAIN(RUN(round_trip) RUN(refuses_unknown_characters) RUN(refuses_a_small_buffer) RUN(replaces_similar_symbols) RUN(maps_what_dxlib_hands_us) RUN(fit_never_splits_a_character))
+static void narrows_texts_made_only_of_wide_letters(void) {
+    char b[64] = "?";
+    CHECK_INT(codes_narrow(T(L"４６００＋"), b, sizeof b), 5); CHECK_STR(b, "4600+");
+    CHECK_INT(codes_narrow(T(L"ＡＣＴ　３？"), b, sizeof b), 6); CHECK_STR(b, "ACT 3?");
+    CHECK_INT(codes_narrow(T(L"５０％"), b, sizeof b), 4); CHECK_STR(b, T(L"50％"));         /* 반각 %는 게임이 서식으로 읽는다 */
+    CHECK_INT(codes_narrow(T(L"１＼"), b, sizeof b), 3); CHECK_STR(b, T(L"1＼"));             /* 반각은 원화 기호로 보인다 */
+}
+static void leaves_other_texts_wide(void) {
+    char b[64];
+    const wchar_t *others[] = {L"レア１", L"가１", L"？？？", L"！！", L"　", L"123", L"", L"１(5)"};
+    for (int i = 0; i < 8; i++) { strcpy(b, "same"); CHECK_INT(codes_narrow(T(others[i]), b, sizeof b), 0); CHECK_STR(b, "same"); }
+    strcpy(b, "same"); CHECK_INT(codes_narrow(T(L"４６００"), b, 4), 0); CHECK_STR(b, "same");      /* 끝 표시까지 5바이트가 필요하다 */
+}
+TEST_MAIN(RUN(round_trip) RUN(refuses_unknown_characters) RUN(refuses_a_small_buffer) RUN(replaces_similar_symbols) RUN(maps_what_dxlib_hands_us) RUN(fit_never_splits_a_character)
+          RUN(narrows_texts_made_only_of_wide_letters) RUN(leaves_other_texts_wide))
