@@ -15,6 +15,7 @@ static int tongue;                              /* 창에 쓰는 언어. 첫 창
 static int order[64], languages, rows;          /* 언어 줄 → 언어 번호. 번역이 먼저고 일본어 원문이 마지막 */
 static int options[8];                          /* 그 아래의 줄: 글꼴, 효과음 글자, 업데이트 확인. 고를 것이 없는 줄은 없다 */
 static LPARAM pointer;                          /* 마지막으로 본 마우스 자리. 아직 없으면 -1 */
+static int pressed;                               /* 마우스 단추를 누른 줄. 없으면 -1 */
 
 static int top_of(int row) { return TOP + ROW * row + (row >= languages ? GAP : 0); }      /* 언어와 나머지 사이에 줄을 하나 긋는다 */
 /* 선 아래 한 줄의 이름, 고를 수 있는 수, 지금 고른 것, i번째의 이름과 글꼴(글꼴 이름은 그 글꼴로 쓴다) */
@@ -85,7 +86,10 @@ static LRESULT CALLBACK on_message(HWND w, UINT message, WPARAM wp, LPARAM lp) {
     case WM_MOUSEMOVE:                                             /* 창이 마우스 아래에 뜨면 움직이지 않아도 온다. 그것으로 커서를 옮기지 않는다 */
         if (pointer != -1 && lp != pointer && (row = row_at(lp)) >= 0) select_row(w, row);
         pointer = lp; return 0;
-    case WM_LBUTTONUP: if ((row = row_at(lp)) >= 0) { select_row(w, row); decide(w, row, 1); } return 0;
+    case WM_LBUTTONDOWN: pressed = row_at(lp); return 0;
+    case WM_LBUTTONUP:                                             /* 누른 줄에서 놓아야 고른다. 실행 파일을 두 번 눌러 켜면 창에는 놓기만 올 수 있다 */
+        if ((row = row_at(lp)) >= 0 && row == pressed) { select_row(w, row); decide(w, row, 1); }
+        pressed = -1; return 0;
     case WM_CLOSE: is_open = 0; return 0;
     case WM_ERASEBKGND: return 1;
     case WM_PAINT: panel_paint(w, draw); return 0;
@@ -95,7 +99,7 @@ static LRESULT CALLBACK on_message(HWND w, UINT message, WPARAM wp, LPARAM lp) {
 
 /* 창을 띄우고 닫힐 때까지 기다린다. first는 처음 켤 때의 창: 선 아래에 업데이트 확인만 있고, 고른 언어는 적어만 둔다 */
 static void run(HWND owner, int first) {
-    rows = 0; chosen = -1; is_open = 1; pointer = -1; languages = lang_count();
+    rows = 0; chosen = -1; is_open = 1; pointer = pressed = -1; languages = lang_count();
     tongue = first ? lang_first(GetUserDefaultUILanguage()) : lang_current();
     int cx = max(panel_width(PANEL_SMALL, TITLE), panel_width(PANEL_SMALL, lang_help(tongue)));
     for (int i = 1; i <= languages; i++) {

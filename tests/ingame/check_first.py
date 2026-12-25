@@ -56,9 +56,15 @@ def measures(g):
     return awareness(g), size(g), loud > 0.003
 
 
+MOVE, DOWN, UP = 0x200, 0x201, 0x202
+
+
+def mouse(g, message, row):
+    u32.PostMessageW(g.window(LANG_WINDOW), message, int(message == DOWN), (44 + 28 * row + 14) << 16 | 60)
+
+
 def click(g, row):
-    h = g.window(LANG_WINDOW); at = (44 + 28 * row + 14) << 16 | 60
-    u32.PostMessageW(h, 0x201, 1, at); u32.PostMessageW(h, 0x202, 0, at)
+    mouse(g, DOWN, row); mouse(g, UP, row)
 
 
 def started(g):
@@ -154,14 +160,19 @@ def unknown_language(build):
         if not say(appears(g), '읽어 들이지 않은 언어가 적혀 있으면 뜬다'):
             return
         time.sleep(0.5); g.shot(f'first-{build}-unknown', LANG_WINDOW)
+        mouse(g, UP, 0); time.sleep(0.5)                                    # 파일을 두 번 눌러 켜면 창에는 놓기만 올 수 있다
+        say(g.window(LANG_WINDOW) and saved(g)['loader'] == {'language': 'xx'}, f'누른 적 없이 놓기만 하면 아무 일이 없다 {saved(g)}')
+        mouse(g, DOWN, 0); mouse(g, UP, 1); time.sleep(0.5)
+        say(g.window(LANG_WINDOW) and saved(g)['loader'] == {'language': 'xx'}, f'누른 줄과 다른 줄에서 놓아도 아무 일이 없다 {saved(g)}')
         click(g, 0)                                                        # English
         say(started(g) and saved(g)['loader'] == {'language': 'en'}, f'마우스로 눌러도 정해진다 {saved(g)}')
         g.wait_menu()
         say(title_rows(g) == ('Adventure', 'Language'), f'처음 화면부터 영어다 {title_rows(g)}')         # 「Language: English」는 상자에 넘친다
         g.quit()
-        for how, keys in (('X 키', 'X'), ('창 닫기', None)):
+        for how, keys in (('X 키', 'X'), ('창 닫기', None), ('마우스를 움직이지 않은 Enter', 'ENTER')):
             gone_language(g.dir); g.start()
             say(appears(g), f'{how}: 창이 뜬다')
+            mouse(g, MOVE, 2); mouse(g, MOVE, 2)                            # 창이 마우스 아래에 뜨면 같은 자리의 것이 온다. 커서를 옮기지 않는다
             if keys:
                 g.press(keys)
             else:

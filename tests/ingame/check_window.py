@@ -47,6 +47,18 @@ with Game('10', f'window-{os.getpid()}') as g:
     g.open_window(); u32.PostMessageW(g.window(LANG_WINDOW), 0x10, 0, 0)
     check(g.closed() and text(g) == korean and g.alive(), '창 닫기(Alt+F4): 언어 창만 닫힌다')
 
+    # ---- 마우스: 셋째 줄까지가 English, 한국어, 日本語 ----
+    at = lambda row: (44 + 28 * row + 14) << 16 | 60
+    g.open_window(); h = g.window(LANG_WINDOW)
+    u32.PostMessageW(h, 0x200, 0, at(0)); u32.PostMessageW(h, 0x200, 0, at(0)); g.press('ENTER')
+    check(g.closed() and text(g) == korean, '마우스가 움직이지 않으면 커서가 옮겨 가지 않는다')
+    g.open_window(); h = g.window(LANG_WINDOW)
+    u32.PostMessageW(h, 0x202, 0, at(0)); time.sleep(0.3)
+    check(g.window(LANG_WINDOW) and text(g) == korean, '누른 적 없이 놓기만 하면 아무 일이 없다')
+    u32.PostMessageW(h, 0x201, 1, at(0)); u32.PostMessageW(h, 0x202, 0, at(2)); time.sleep(0.3)
+    check(g.window(LANG_WINDOW) and text(g) == korean, '누른 줄과 다른 줄에서 놓아도 아무 일이 없다')
+    g.press('ESC'); g.closed()
+
     # ---- 글꼴과 효과음 글자: 언어 아래의 두 줄. 바꿔도 창은 열려 있다 ----
     g.open_window(); check(height(g) == 44 + 28 * 3 + 13 + 28 * 3 + 42, f'한국어에서는 언어 셋 아래에 세 줄이 더 있다 (높이 {height(g)})')
     seen = []
