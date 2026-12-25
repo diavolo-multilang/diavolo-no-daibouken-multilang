@@ -135,6 +135,10 @@ class Effects(Folder):
         self.assertEqual(self.problems(), [])
         self.assertEqual([[effect for *_, effect in read_pic(pictures.encode(self.regions(), lang, self.dir))] for lang in ('ko', 'en')], [[0, 1], [0]])
 
+    def test_one_that_is_left_as_it_is_shows_the_original(self):
+        original = Image.new('RGB', (6, 2), (9, 9, 9))
+        self.assertEqual(pictures.compose(original, self.regions()[1], 'en', self.dir).tobytes(), original.tobytes())
+
     def test_a_text_may_not(self):
         self.write('sign\ttext\t60x40\t10,20\t6x2\t\t0000beef\tmap\t大\t큰\t\t\n'); self.assertEqual(self.problems(), ['sign: en 글이 없다'])
 

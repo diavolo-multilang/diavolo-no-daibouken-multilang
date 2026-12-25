@@ -150,7 +150,7 @@ def build(path=TABLE, folder=FOLDER, rows=None):
 def compose(original, r, lang, folder=FOLDER):
     """원래 네모로 게임이 보여 줄 그림을 만든다. 로더가 하는 일과 같다"""
     source, shown = original.convert('RGB'), original.convert('RGB')
-    for i, step in enumerate(steps(r, lang, folder)):
+    for i, step in enumerate(steps(r, lang, folder) if r.texts[lang] else ()):      # 옮기지 않은 효과음은 원래 그림 그대로다
         if step:
             shown.putpixel((i % r.size[0], i // r.size[0]), source.getpixel(step[1:]) if step[0] == 'from' else step)
     return shown
