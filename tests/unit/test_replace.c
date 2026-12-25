@@ -4,6 +4,7 @@
 #include "file.h"
 #include "crypt.h"
 #include "install.h"
+#include "news.h"
 #include "MinHook.h"
 #include <sddl.h>
 #include <stdlib.h>
@@ -707,6 +708,28 @@ static void dll_survives_any_single_failure(void) {
     }
 }
 
+/* tests/tools/test_package.py가 배포할 압축 파일을 넘겨준다: 만드는 쪽과 까는 쪽이 맞는지 본다 */
+static void installs_our_package(const wchar_t *path) {
+    size_t size, n; int mine = 9; static Installed in; unsigned char *ours = file_read(path, &size); CHECK(ours != NULL); if (!ours) return;
+    fresh_folder();
+    CHECK_INT(install_zip(home, ours, size, &mine), INSTALL_OK); CHECK_INT(mine, 0);
+    char *list = file_read(at("diavo_lang/version.txt"), &n); CHECK(list && installed_parse(list, n, &in)); free(list);
+    for (int i = 0; i < in.count; i++) {                                  /* 적힌 그대로 깔렸다 */
+        unsigned char sum[32] = {0}; unsigned char *data = file_read(at(in.files[i].name), &n);
+        CHECK(data && crypt_sha256(data, n, sum) && !memcmp(sum, in.files[i].sha256, 32)); free(data);
+        backdate(in.files[i].name);
+    }
+    CHECK_INT(install_zip(home, ours, size, &mine), INSTALL_OK); CHECK_INT(mine, 0); CHECK(!there("diavo_lang/mine"));
+    for (int i = 0; i < in.count; i++) CHECK(same_time(in.files[i].name));
+    /* 끝에 한 바이트가 더 있는 것은 「옛 우리 로더」다. 만든 winmm.dll에 표시가 정말 있어야 바뀐다 */
+    wchar_t from[600], to[600]; wcscpy(from, at("winmm.dll")); wcscpy(to, at("v/")); folder("v"); CHECK(CopyFileW(from, at("v/winmm.dll"), TRUE));
+    HANDLE f = CreateFileW(at("v/winmm.dll"), FILE_APPEND_DATA, 0, NULL, OPEN_EXISTING, 0, NULL); DWORD done_bytes;
+    CHECK(WriteFile(f, "x", 1, &done_bytes, NULL)); CloseHandle(f);
+    CHECK_INT(install_dll(from, to), 1);
+    printf("installed: %d files, version %ls\n", in.count, in.version);
+    free(ours); done();
+}
+
 static int run_all(void) {
     listing(old_list, "2026.12.4", OLD, 4); listing(new_list, "2026.12.5", NEW, 4);
     if (!hook()) { printf("FAIL cannot hook\n"); return 1; }
@@ -725,6 +748,10 @@ static int run_all(void) {
 
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
-    const wchar_t *step = _wgetenv(L"DIAVO_CUT");
-    return step ? child(step) : run_all();
+    const wchar_t *step = _wgetenv(L"DIAVO_CUT"), *package = _wgetenv(L"DIAVO_ZIP");
+    if (step) return child(step);
+    if (!package) return run_all();
+    installs_our_package(package);
+    printf("%d checks, %d failures\n", test_checks, test_failures);
+    return test_failures != 0;
 }

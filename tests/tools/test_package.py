@@ -1,4 +1,6 @@
+import contextlib
 import hashlib
+import io
 import os
 import re
 import subprocess
@@ -7,14 +9,18 @@ import unittest
 import zipfile
 from pathlib import Path
 
-import common
+import common  # 먼저여야 한다: tools를 찾는 길에 넣기 전에 build를 부르면 build 폴더가 잡힌다
+import build
 import package
+import sign
 from common import row
-from devenv import BUILD
+from devenv import BUILD, ROOT
 
 FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic',
          'diavo_lang/hangul.otf', 'diavo_lang/NanumSquareB.ttf', 'diavo_lang/GmarketSansTTFMedium.ttf',
-         'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt'}
+         'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt',
+         'diavo_lang/version.txt'}
+NEWS = 'version: {}\nko: 소식\nen: news\nja: お知らせ\n'
 READMES = {'README.txt': ('F9', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
            'README-en.txt': ('F9', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
 
@@ -70,6 +76,96 @@ class Package(unittest.TestCase):
     def test_same_sources_give_the_same_file(self):
         first = hashlib.sha256(self.zip.read_bytes()).hexdigest()
         self.assertEqual(hashlib.sha256(package.make(scan=False, folder=self.folder).read_bytes()).hexdigest(), first)
+
+    def version(self):
+        return self.zip.stem.split('-')[-1]
+
+    def listed(self, text):
+        """version.txt의 내용을 (버전, {이름: 해시})로"""
+        first, *lines = text.decode('ascii').removesuffix('\n').split('\n')
+        return first.removeprefix('version: '), {name: digest for digest, name in (s.split('  ') for s in lines)}
+
+    def test_version_file_lists_exactly_what_was_packed(self):
+        with zipfile.ZipFile(self.zip) as z:
+            version, sums = self.listed(z.read('diavo_lang/version.txt'))
+            packed = {name: hashlib.sha256(z.read(name)).hexdigest() for name in z.namelist() if name != 'diavo_lang/version.txt'}
+        self.assertEqual((version, sums), (self.version(), packed))
+
+    def test_build_leaves_a_version_file_for_the_in_game_tests(self):
+        version, sums = self.listed((build.DIST / 'diavo_lang' / 'version.txt').read_bytes())
+        self.assertEqual(version, self.version())
+        self.assertEqual(sums, {name: hashlib.sha256((build.DIST / name).read_bytes()).hexdigest() for name in FILES - {'diavo_lang/version.txt'}})
+
+    def test_the_loader_can_install_it(self):
+        """만든 묶음을 게임 안에서 설치하는 코드로 빈 폴더에 깔아 본다. 만든 winmm.dll을 우리 것으로 알아보는지도 본다"""
+        out = subprocess.run([str(BUILD / 'tests' / 'test_replace.exe')], env={**os.environ, 'DIAVO_ZIP': str(self.zip)}, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+        self.assertEqual((out.returncode, re.findall(r'installed: (\d+) files, version (\S+)', out.stdout)), (0, [(str(len(FILES) - 1), self.version())]), out.stdout[-2000:])
+
+    def with_key(self, secret):
+        """winmm.dll에 secret의 공개 열쇠가 든 묶음. 진짜 로더는 source.c의 열쇠를 품는다"""
+        out = self.folder / 'keyed' / self.zip.name
+        out.parent.mkdir(exist_ok=True)
+        with zipfile.ZipFile(self.zip) as old, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as new:
+            for name in old.namelist():
+                new.writestr(name, old.read(name) + (sign.public(secret) if name == 'winmm.dll' else b''))
+        return out
+
+    def test_the_loader_reads_what_we_announce(self):
+        secret = sign.new()                                             # 시험에만 쓰고 버리는 열쇠
+        zip_path = self.with_key(secret)
+        body = package.announce(zip_path, secret)
+        data = zip_path.read_bytes()
+        head = ['diavolo-multilang update 1', f'version: {self.version()}', f'file: {self.zip.name}', f'size: {len(data)}', f'sha256: {hashlib.sha256(data).hexdigest()}']
+        lines = body.decode('utf-8').split('\n')
+        self.assertEqual((lines[:5], lines[-1]), (head, ''))
+        notes = (ROOT / 'docs' / 'news.txt').read_text(encoding='utf-8').split('\n')[1:]
+        self.assertEqual(lines[5:-2], [s for s in notes if s])
+        self.assertRegex(lines[-2], r'^sign: [0-9a-f]{128}$')
+        path = self.folder / 'keyed' / 'update.txt'
+        path.write_bytes(body)
+        env = {**os.environ, 'DIAVO_UPDATE': str(path), 'DIAVO_UPDATE_KEY': sign.public(secret).hex()}
+        out = subprocess.run([str(BUILD / 'tests' / 'test_news.exe')], env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+        ko = sum(s.startswith('ko: ') for s in notes)
+        self.assertEqual((out.returncode, re.findall(r'update: (\S+) (\S+) (\d+) (\d+) notes (\w+)', out.stdout)),
+                         (0, [(self.version(), self.zip.name, str(len(data)), str(ko), hashlib.sha256(data).hexdigest())]), out.stdout[-2000:])
+
+    def test_does_not_announce_what_players_could_not_update_from(self):
+        """로더에 다른 열쇠가 들어 있으면, 그 판을 깐 사람은 다음 업데이트를 영영 받지 못한다"""
+        with self.assertRaises(SystemExit):
+            package.announce(self.zip, sign.new())
+        with self.assertRaises(SystemExit):
+            package.announce(self.with_key(sign.new()), sign.new())
+
+    def test_update_file_is_made_only_with_a_key(self):
+        secret = sign.new()
+        zip_path = self.with_key(secret)
+        update = zip_path.with_name('update.txt')
+        for key, stops in ((None, False), (sign.new(), True)):
+            update.write_bytes(b'old news')                             # 지난번에 만든 것이 남아 있으면 안 된다
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said), self.assertRaises(SystemExit) if stops else contextlib.nullcontext():
+                package.write_update(zip_path, key)
+            self.assertFalse(update.exists())
+            if key is None:
+                self.assertIn('sign.py --new', said.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()):
+            package.write_update(zip_path, secret)
+        self.assertTrue(update.read_bytes().startswith(b'diavolo-multilang update 1\n'))
+
+    def test_stops_when_the_news_is_not_ready(self):
+        good = NEWS.format(self.version())
+        path = self.folder / 'news.txt'
+        bad = {'다른 버전': NEWS.format('2000.1.1'), '버전 줄이 없다': 'ko: a\nen: a\nja: a\n', '말이 빠졌다': good.replace('ja: お知らせ\n', ''),
+               '다섯 줄': good + 'ko: 2\nko: 3\nko: 4\nko: 5\n', '61자': good + 'en: ' + 'x' * 61 + '\n', '모르는 말': good + 'fr: nouvelles\n',
+               '빈 줄만 있는 말': good.replace('ko: 소식', 'ko: '), '빈 파일': ''}
+        for why, text in bad.items():
+            with self.subTest(why):
+                path.write_text(text, encoding='utf-8')
+                with self.assertRaises(SystemExit):
+                    package.make(scan=False, folder=self.folder, notes=path)
+        path.write_text(good + 'ko: 2\nko: 3\nko: 4\nen: ' + 'x' * 60 + '\n', encoding='utf-8-sig')     # 넉 줄과 60자, 메모장의 BOM은 된다
+        package.make(scan=False, folder=self.folder, notes=path)
+        self.assertEqual(len(package.news(self.version(), path)), 7)
 
     def test_stops_when_the_table_has_errors(self):
         with self.assertRaises(SystemExit) as stop:

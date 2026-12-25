@@ -1,5 +1,6 @@
 """로더와 단위 시험을 만든다.   python tools/build.py [--tests]"""
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -72,6 +73,12 @@ def version(text):
     return re.search(r'(?:# version: |#define VERSION ")([\d.]+)', text)[1]
 
 
+def version_txt(translation, files):
+    """diavo_lang/version.txt의 내용: 버전과, 함께 배포하는 파일마다의 SHA-256. 로더가 지금 버전과 플레이어가 고친 파일을 이것으로 안다.
+    files는 {압축 파일 안의 이름: 내용}"""
+    sums = ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in files.items() if name != 'diavo_lang/version.txt')
+    return f'version: {translation}\n{sums}'.encode('ascii')
+
 def build_files():
     """DLL과 함께 넣는 것: 번역, 그림 속의 글자, 글꼴, 안내문, 라이선스"""
     import pictures                                                                         # Pillow를 쓰므로, use_venv를 부른 다음에야 불러올 수 있다
@@ -92,6 +99,8 @@ def build_files():
         (folder / name).write_bytes(data)
     for lang in headers:
         export.main(lang)
+    shipped = {'winmm.dll': (DIST / 'winmm.dll').read_bytes(), **{f'diavo_lang/{p.name}': p.read_bytes() for p in folder.iterdir()}}
+    (folder / 'version.txt').write_bytes(version_txt(version(headers['ko']), shipped))     # 다른 파일을 모두 만든 뒤에
 
 
 def build_tests():
