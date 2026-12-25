@@ -76,6 +76,13 @@ class Flow(unittest.TestCase):
         (_, a, _, b), (_, c, _, d) = tall('푹'), tall('부냐아아!')
         self.assertGreater(b - a, d - c)
 
+    def test_a_word_can_go_on_in_a_second_row(self):
+        """원래 글자가 네모를 가득 채운 그림에 쓴다. 비스듬히 내려가면 두 귀퉁이가 비어 원래보다 작아 보인다"""
+        for text, first in (('화르륵!', 2), ('콰지직!', 2), ('짜자아안~', 2)):
+            down, rows = effects.flow((40, 40), text), effects.flow((40, 40), text, fold=True); self.assertGreater(sum(map(len, rows)), 1.15 * sum(map(len, down)), text)
+            at = [(a + c, b + d) for a, b, c, d in map(box, rows)]; self.assertLess(at[first][0], at[first - 1][0], text); self.assertGreater(at[first][1], max(y for _, y in at[:first]) + 10, text)
+            for row in (at[:first], at[first:]):
+                self.assertEqual([x for x, _ in row], sorted(x for x, _ in row), text)
 
 
 class Words(unittest.TestCase):
@@ -95,6 +102,12 @@ class Words(unittest.TestCase):
             x, y, w, h = pictures.extent(pictures.dots(effects.draw(name, size, word, area))); a, b, c, d = area
             self.assertTrue(a - 2 <= x and b - 2 <= y and x + w <= c + 2 and y + h <= d + 2, (name, word, (x, y, w, h)))
             self.assertGreater(w * h, .8 * (c - a) * (d - b), (name, word, (x, y, w, h)))
+
+    def test_words_are_as_heavy_as_originals_that_fill_the_square(self):
+        """원래 글자가 두 줄로 네모를 가득 채운 그림들. 자리만 같고 비어 있으면 작아 보인다"""
+        for r in pictures.load():
+            if r.id in ('fx-dojaan', 'fx-gobbaon', 'fx-bagyao', 'fx-dogushaa', 'fx-dogushaa-dark', 'fx-bashaa'):
+                x, y, w, h = r.letters; self.assertGreater(len(pictures.dots(effects.draw(r.id, r.size, r.texts['ko'], (x, y, x + w, y + h)))), .44 * w * h, r.id)
 
     def test_thrown_words_keep_their_shape_while_they_get_smaller(self):
         boxes = [pictures.extent(pictures.dots(effects.draw(f'fx-throw-doggon-{i + 1}', (40, 40), '콰광!', (40 - n, 40 - n, 40, 40)))) for i, n in enumerate((40, 31, 23, 15))]

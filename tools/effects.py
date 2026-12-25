@@ -41,10 +41,17 @@ def directions(steps, size):
     return product((35, 55, 75, 90) if size[1] > 1.2 * size[0] else (15, 35, 55, 75), repeat=min(3, max(1, steps)))
 
 
-def flow(size, text, shrink=.88, pen=.18, slant=.2, rise=.12, wide=(.95, .82, 1.1, .7, 1.25), turns=None, limit=30.0, room=1):
+def rows(count):
+    """두 줄로 쓸 때 다음 글자가 놓일 쪽의 가짓수. 줄 안에서는 오른쪽으로, 줄이 바뀌는 곳에서는 왼쪽 아래로 간다"""
+    first = (count + 1) // 2
+    return dict.fromkeys((a,) * (first - 1) + (b,) + (c,) * (count - first - 1) for a, b, c in product((0, 12, 25), (110, 125, 140, 155), (0, 12, 25)))
+
+
+def flow(size, text, shrink=.88, pen=.18, slant=.2, rise=.12, wide=(.95, .82, 1.1, .7, 1.25), turns=None, limit=30.0, room=1, fold=False):
     """왼쪽 위에서 오른쪽 아래로 작아지며 내려가는 글. 가장자리에서 한 점을 띄우고 네모에 들어가는 가장 큰 크기로. 글자마다의 점들을 돌려준다.
-    turns: 다음 글자가 놓이는 쪽(오른쪽이 0도, 아래가 90도). 정하지 않으면 가장 크게 쓸 수 있는 쪽을 찾는다. wide: 글자의 높이에 대한 폭. 앞의 것으로 네모를 채우지 못할 때만 다음 것을 본다. room: 글자 사이에 띄울 점"""
-    ways = [turns] if turns else list(directions(len(text.rstrip(brush.MARKS)) - 1, size))
+    turns: 다음 글자가 놓이는 쪽(오른쪽이 0도, 아래가 90도). 정하지 않으면 가장 크게 쓸 수 있는 쪽을 찾는다. wide: 글자의 높이에 대한 폭. 앞의 것으로 네모를 채우지 못할 때만 다음 것을 본다. room: 글자 사이에 띄울 점.
+    fold: 세 글자부터는 두 줄로 쓴다. 원래 글자가 네모를 가득 채운 그림에서, 비스듬히 내려가면 두 귀퉁이가 비어 원래보다 작아 보인다"""
+    count = len(text.rstrip(brush.MARKS)); ways = [turns] if turns else list(rows(count) if fold and count > 2 else directions(count - 1, size))
     def fitted_at(tall, wide):
         for way in ways:
             letters = strung(text, tall, way, shrink, pen, slant, rise, wide, room); every = set().union(*letters)
@@ -107,11 +114,11 @@ def solid(size, text, area, ink, dark, side, line=(1, 0, 1), way=(1, 1), **more)
 
 
 CREAM, BLACK, EDGE, SHADE = (255, 251, 240), (1, 0, 1), (64, 63, 64), (10, 10, 10)
-RED = dict(line=(234, 0, 0)); HOLLOW = dict(ink=(254, 254, 254), line=INK)
+RED = dict(line=(234, 0, 0), fold=True); HOLLOW = dict(ink=(254, 254, 254), line=INK)
 LOOK = {                               # 그림마다 다른 색과 모양
-    'dogushaa': RED, 'dogushaa-dark': dict(line=(206, 13, 10)), 'gobbaon': RED,
+    'dogushaa': RED, 'dogushaa-dark': dict(line=(206, 13, 10), fold=True), 'gobbaon': RED, 'dojaan': dict(fold=True), 'bagyao': dict(fold=True),
     'biri-yellow': dict(line=(255, 252, 0)), 'biri-blue': dict(line=(203, 241, 252)), 'biri-pink': dict(line=(210, 134, 203)), 'biri-green': dict(line=(83, 159, 52)),
-    'rariho': dict(turns=(45, 50), shrink=.92), 'butsuri': HOLLOW, 'jakiin': HOLLOW, 'bunyaa': HOLLOW, 'bashaa': HOLLOW,
+    'rariho': dict(turns=(45, 50), shrink=.92), 'butsuri': HOLLOW, 'jakiin': HOLLOW, 'bunyaa': HOLLOW, 'bashaa': dict(**HOLLOW, fold=True),
     'dozu-1': dict(ink=BLACK, line=CREAM), 'dozu-2': dict(ink=BLACK, line=CREAM), 'gabaa': dict(ink=BLACK, line=CREAM), 'pun': dict(ink=BLACK, line=CREAM),
     'goon-1': dict(ink=BLACK, line=WHITE), 'goon-2': dict(ink=WHITE, line=BLACK), 'gan-1': dict(ink=BLACK, line=WHITE), 'gan-2': dict(ink=WHITE, line=BLACK),
     'boyoon': dict(ink=WHITE, line=EDGE), 'dojuu': dict(ink=(255, 0, 0), line=EDGE), 'bakaa': dict(ink=WHITE, line=INK), 'dohyuu': dict(ink=(95, 159, 191), line=EDGE), 'doggon': dict(ink=(237, 229, 0), line=EDGE)}
