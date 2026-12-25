@@ -3,22 +3,38 @@
 #define HEAD "# language: ko\n# name: 한국어\n"
 
 static void reads_the_header_and_the_rows(void) {
-    TextFile *f = parse("# language: ko\n# name: 한국어\n# version: 2026.12.1\n# font: hangul.otf\n# help: ↑↓ 고르기: Enter\n# name_title: 이름 짓기\n# menu: 언어\n"
-                        "# size: 95\n# width: 90\n# shift: -1\n# 설명은 이렇게 적는다\n\n冒険に出る\t모험 떠나기\n");
+    TextFile *f = parse("# language: ko\n# name: 한국어\n# version: 2026.12.1\n# help: ↑↓ 고르기: Enter\n# name_title: 이름 짓기\n# menu: 언어\n# menu_font: 글꼴\n# menu_effects: 효과음 글자\n"
+                        "# 설명은 이렇게 적는다\n\n冒険に出る\t모험 떠나기\n");
     CHECK(f != NULL); if (!f) return;
     CHECK_STR(f->code, "ko"); CHECK(!wcscmp(f->name, L"한국어")); CHECK(!wcscmp(f->version, L"2026.12.1"));
-    CHECK(!wcscmp(f->font, L"hangul.otf")); CHECK(!wcscmp(f->labels[LABEL_HELP], L"↑↓ 고르기: Enter"));
+    CHECK(!wcscmp(f->labels[LABEL_HELP], L"↑↓ 고르기: Enter")); CHECK(!wcscmp(f->labels[LABEL_MENU_FONT], L"글꼴")); CHECK(!wcscmp(f->labels[LABEL_MENU_EFFECTS], L"효과음 글자"));
     CHECK(!wcscmp(f->labels[LABEL_NAME_TITLE], L"이름 짓기")); CHECK(!wcscmp(f->labels[LABEL_MENU], L"언어")); CHECK(!*f->labels[LABEL_NAME_HELP]);
-    CHECK_INT(f->size_percent, 95); CHECK_INT(f->width_percent, 90); CHECK_INT(f->shift, -1);
     CHECK_INT(f->count, 1); CHECK_INT(f->error_count, 0); CHECK_STR(lookup(f, L"冒険に出る"), T(L"모험 떠나기"));
+}
+static int font_is(const TextFile *f, int i, const wchar_t *file, const wchar_t *name, int size, int width, int shift) {
+    const TextFont *t = f->fonts + i;
+    return !wcscmp(t->file, file) && !wcscmp(t->name, name) && t->size == size && t->width == width && t->shift == shift;
+}
+static void reads_several_fonts_with_their_own_metrics(void) {
+    TextFile *f = parse("# language: ko\n# advance: 92\n# font: hangul.otf | 본고딕\n# font: 둥근 글꼴.ttf|둥근 것  \n# size: 95\n# width: 90\n# shift: -1\n# font: plain.ttf\nあ\t가\n");
+    CHECK(f && f->font_count == 3); if (!f) return;
+    CHECK_INT(f->advance, 92);
+    CHECK(font_is(f, 0, L"hangul.otf", L"본고딕", 100, 100, 0)); CHECK(font_is(f, 1, L"둥근 글꼴.ttf", L"둥근 것", 95, 90, -1));      /* 바로 위의 글꼴에만 쓴다 */
+    CHECK(font_is(f, 2, L"plain.ttf", L"plain.ttf", 100, 100, 0));                                                          /* 이름이 없으면 파일 이름 */
+    f = parse("# language: ko\n# width: 90\n# font: a.ttf\n# size: 0\n# width: 9999\n# shift: 500\n# advance: 5\nあ\t가\n");
+    CHECK(f && f->font_count == 1 && font_is(f, 0, L"a.ttf", L"a.ttf", 100, 100, 0)); CHECK_INT(f->advance, 0);              /* 말이 안 되는 값은 무시한다 */
+}
+static void keeps_no_more_fonts_than_it_can(void) {
+    char many[600] = "# language: ko\n"; for (int i = 0; i < FONTS + 2; i++) sprintf(many + strlen(many), "# font: %d.ttf | %d\n", i, i);
+    strcat(many, "# width: 50\nあ\t가\n"); TextFile *f = parse(many);
+    CHECK(f && f->font_count == FONTS && font_is(f, FONTS - 1, L"7.ttf", L"7", 100, 100, 0));                                /* 버린 글꼴의 폭이 앞 글꼴로 가지 않는다 */
+    f = parse("# language: ko\n# font:\n# font: | 이름만\nあ\t가\n"); CHECK(f && f->font_count == 0);
 }
 static void leaves_out_what_the_header_does_not_say(void) {
     TextFile *f = parse("# language: en\nあ\ta");
     CHECK(f != NULL); if (!f) return;
-    CHECK(!wcscmp(f->name, L"en")); CHECK(!f->version[0]); CHECK(!f->font[0]); CHECK_INT(f->size_percent, 100); CHECK_INT(f->width_percent, 100);
+    CHECK(!wcscmp(f->name, L"en")); CHECK(!f->version[0]); CHECK_INT(f->font_count, 0); CHECK_INT(f->advance, 0);
     CHECK_STR(lookup(f, L"あ"), "a");                                     /* 마지막 줄에 줄바꿈이 없어도 읽는다 */
-    f = parse("# language: ko\n# size: 0\n# width: 9999\n# shift: 500\nあ\t가\n");
-    CHECK(f && f->size_percent == 100 && f->width_percent == 100 && f->shift == 0);     /* 말이 안 되는 값은 무시한다 */
 }
 static void reports_bad_rows_and_keeps_the_rest(void) {
     TextFile *f = parse(HEAD "あ\t가\r\nい  나\n\t다\n\nう\t뷁\nあ\t라\nえ\t\n");
@@ -71,5 +87,6 @@ static void rejects_files_that_are_not_translations(void) {
     static char binary[5000]; for (int i = 0; i < 5000; i++) binary[i] = (char)(i * 7919 >> 3);
     CHECK(textfile_parse(binary, sizeof binary) == NULL);
 }
-TEST_MAIN(RUN(reads_the_header_and_the_rows) RUN(leaves_out_what_the_header_does_not_say) RUN(reports_bad_rows_and_keeps_the_rest)
+TEST_MAIN(RUN(reads_the_header_and_the_rows) RUN(reads_several_fonts_with_their_own_metrics) RUN(keeps_no_more_fonts_than_it_can)
+          RUN(leaves_out_what_the_header_does_not_say) RUN(reports_bad_rows_and_keeps_the_rest)
           RUN(counts_errors_beyond_the_list) RUN(understands_escapes) RUN(refuses_rows_whose_placeholders_differ) RUN(reads_every_encoding_notepad_offers) RUN(rejects_files_that_are_not_translations))

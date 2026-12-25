@@ -69,10 +69,10 @@ int lang_first(unsigned short windows_language) {
 void lang_use(int i) {
     if (i < 0 || i >= count) return;
     const TextFile *f = langs[i].file; int filled, changed;
-    if (f && *f->font) {
-        if (font_owner != f && !glyph_load_font(in_folder(f->font))) log_line("font %ls cannot be used: keeping the current one", f->font);
+    if (f && f->font_count) {
+        if (font_owner != f && !glyph_load_font(in_folder(f->fonts->file))) log_line("font %ls cannot be used: keeping the current one", f->fonts->file);
         font_owner = f;
-        glyph_set_metrics(f->size_percent, f->width_percent, f->shift);
+        glyph_set_metrics(f->fonts->size, f->fonts->width, f->fonts->shift);
     }
     patcher_apply(i);
     int cells = guard_switch(i, &filled, &changed);
@@ -101,7 +101,7 @@ const wchar_t *lang_version(int i) {
 const wchar_t *lang_help(int i) { return lang_label(i, LABEL_HELP); }
 const char *lang_code(int i) { return i ? langs[i].file->code : "ja"; }
 const wchar_t *lang_label(int i, int label) {
-    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language"};
+    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language", L"Font", L"SFX text"};
     static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語"};
     const wchar_t *own = i ? langs[i].file->labels[label] : JAPANESE[label];
     return own && *own ? own : ENGLISH[label];

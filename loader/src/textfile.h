@@ -6,13 +6,17 @@
 
 typedef struct { char *ja, *text; } TextRow;                  /* 게임에서 쓰는 바이트 */
 typedef struct { int line; const char *reason; } TextError;   /* "no tab", "unknown character" 등 */
-/* 우리 창과 메뉴 줄에 쓰는 말. 머리말의 help, original(「원본」이라는 말), name_title, name_limit, name_help, name_unknown, menu(「언어」라는 말). 적지 않은 것은 빈 글이다 */
-enum { LABEL_HELP, LABEL_ORIGINAL, LABEL_NAME_TITLE, LABEL_NAME_LIMIT, LABEL_NAME_HELP, LABEL_NAME_UNKNOWN, LABEL_MENU, LABELS };
+/* 우리 창과 메뉴 줄에 쓰는 말. 머리말의 help, original(「원본」이라는 말), name_title, name_limit, name_help, name_unknown,
+   menu(「언어」라는 말), menu_font(「글꼴」), menu_effects(「효과음 글자」). 적지 않은 것은 빈 글이다 */
+enum { LABEL_HELP, LABEL_ORIGINAL, LABEL_NAME_TITLE, LABEL_NAME_LIMIT, LABEL_NAME_HELP, LABEL_NAME_UNKNOWN, LABEL_MENU, LABEL_MENU_FONT, LABEL_MENU_EFFECTS, LABELS };
+enum { FONTS = 8 };
+typedef struct { wchar_t file[64], name[32]; int size, width, shift; } TextFont;     /* "font: 파일 | 보일 이름"과 바로 아래의 size, width(%), shift(위로 올릴 픽셀) */
 typedef struct {
     char code[16];
-    wchar_t name[64], version[32], font[64];                  /* 머리말의 name, version, font */
+    wchar_t name[64], version[32];                            /* 머리말의 name, version */
     wchar_t labels[LABELS][96];
-    int size_percent, width_percent, shift;                   /* size, width, shift: 한글의 크기, 폭, 위로 올릴 픽셀 */
+    TextFont fonts[FONTS]; int font_count;                    /* 고를 수 있는 한글 글꼴. 첫 번째가 기본이다 */
+    int advance;                                              /* 한글 한 글자가 차지하는 폭(크기의 %). 0이면 글꼴의 원래 폭 */
     TextRow *rows; int count;
     TextError errors[100]; int error_count;                   /* 100개까지만 적고 수는 모두 센다 */
 } TextFile;

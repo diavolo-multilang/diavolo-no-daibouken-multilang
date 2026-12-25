@@ -35,11 +35,24 @@ static int number(const wchar_t *s, int low, int high, int otherwise) {
     return n >= low && n <= high ? n : otherwise;
 }
 
-static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown", L"menu"};
+static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown", L"menu", L"menu_font", L"menu_effects"};
 
-static void header(TextFile *f, wchar_t *line) {
+static void trim(wchar_t *s) { for (size_t n = wcslen(s); n && s[n - 1] == L' '; n--) s[n - 1] = 0; }
+
+/* "파일 | 보일 이름". 더 둘 곳이 없으면 fonts 밖의 자리에 적어, 이어지는 size 등이 앞 글꼴로 가지 않게 한다 */
+static TextFont *add_font(TextFile *f, TextFont *spare, wchar_t *value) {
+    wchar_t *name = wcschr(value, L'|');
+    if (name) { *name++ = 0; while (*name == L' ') name++; trim(name); }
+    trim(value);
+    TextFont *t = *value && f->font_count < FONTS ? f->fonts + f->font_count++ : spare;
+    copy(t->file, value, 64); copy(t->name, name && *name ? name : value, 32); t->size = t->width = 100; t->shift = 0;
+    return t;
+}
+
+/* 돌려주는 것은 이다음의 size, width, shift가 들어갈 글꼴 */
+static TextFont *header(TextFile *f, TextFont *font, TextFont *spare, wchar_t *line) {
     wchar_t *value = wcschr(line, L':');
-    if (!value) return;
+    if (!value) return font;
     *value++ = 0;
     while (*value == L' ') value++;
     line++;
@@ -47,11 +60,13 @@ static void header(TextFile *f, wchar_t *line) {
     if (!wcscmp(line, L"language")) WideCharToMultiByte(CP_ACP, 0, value, -1, f->code, sizeof f->code - 1, NULL, NULL);
     else if (!wcscmp(line, L"name")) copy(f->name, value, 64);
     else if (!wcscmp(line, L"version")) copy(f->version, value, 32);
-    else if (!wcscmp(line, L"font")) copy(f->font, value, 64);
-    else if (!wcscmp(line, L"size")) f->size_percent = number(value, 50, 200, 100);
-    else if (!wcscmp(line, L"width")) f->width_percent = number(value, 50, 200, 100);
-    else if (!wcscmp(line, L"shift")) f->shift = number(value, -20, 20, 0);
+    else if (!wcscmp(line, L"font")) return add_font(f, spare, value);
+    else if (!wcscmp(line, L"size")) font->size = number(value, 50, 200, 100);
+    else if (!wcscmp(line, L"width")) font->width = number(value, 50, 200, 100);
+    else if (!wcscmp(line, L"shift")) font->shift = number(value, -20, 20, 0);
+    else if (!wcscmp(line, L"advance")) f->advance = number(value, 50, 200, 0);
     else for (int i = 0; i < LABELS; i++) if (!wcscmp(line, LABEL_KEYS[i])) copy(f->labels[i], value, 96);
+    return font;
 }
 
 static void error(TextFile *f, int line, const char *reason) {
@@ -104,14 +119,14 @@ TextFile *textfile_parse(const void *bytes, size_t size) {
     wchar_t *all = to_wide(bytes, size);
     TextFile *f = calloc(1, sizeof *f);
     if (!all || !f) { free(all); free(f); return NULL; }
-    f->size_percent = f->width_percent = 100;
+    TextFont spare, *font = &spare;
     int n = 1, head = 1;
     for (wchar_t *line = all, *next; line; line = next, n++) {
         if ((next = wcschr(line, L'\n'))) *next++ = 0;
         size_t len = wcslen(line);
         if (len && line[len - 1] == L'\r') line[len - 1] = 0;
         if (!*line) continue;
-        if (head && *line == L'#') { header(f, line); continue; }
+        if (head && *line == L'#') { font = header(f, font, &spare, line); continue; }
         if (head && !*f->code) break;                          /* 머리말이 없으면 번역 파일이 아니다 */
         head = 0;
         row(f, n, line);
