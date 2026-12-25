@@ -485,8 +485,12 @@ class Game:
         time.sleep(0.5); return self
 
     def open_settings(self, row=None):
-        """게임 메뉴 → 설정 → 시스템. row를 주면 커서를 그 줄로 옮긴다"""
-        self.tap('A', gap=0.4); self.tap('RIGHT', 'DOWN', 'Z', 'UP', 'UP', 'Z')
+        """게임 메뉴 → 설정 → 시스템. row를 주면 커서를 그 줄로 옮긴다. 막 들어선 곳에서는 게임이 메뉴 키를 흘릴 때가 있어, 열릴 때까지 다시 한다"""
+        for _ in range(5):
+            self.tap('A', gap=0.4); self.tap('RIGHT', 'DOWN', 'Z', 'UP', 'UP', 'Z')
+            if any((x, y) == (145, 90) for x, y, *_ in self.texts(0.2)):      # 첫 줄 「게임 속도」
+                break
+            self.tap('X', 'X', 'X')
         for _ in range(10):
             if row in (None, self.read(self.addr['setting'], 1)[0]):
                 break
