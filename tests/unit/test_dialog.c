@@ -126,6 +126,12 @@ static void click_at(HWND w, int x, int y) { PostMessageW(w, WM_LBUTTONDOWN, MK_
 static void move_to(HWND w, int x, int y) { PostMessageW(w, WM_MOUSEMOVE, 0, MAKELPARAM(x, y)); Sleep(15); }
 static void wheel(HWND w, int delta) { PostMessageW(w, WM_MOUSEWHEEL, MAKEWPARAM(0, (short)delta), 0); Sleep(15); }
 
+/* 글이 한 줄도 없는 번역 파일은 읽지 않으므로 머리말 뒤에 한 줄을 붙인다 */
+static int with_a_line(const wchar_t *from, const wchar_t *to) {
+    if (!CopyFileW(from, to, FALSE)) return 0;
+    FILE *f = _wfopen(to, L"ab");
+    return f && fputs("\nはい\tOK\n", f) >= 0 && !fclose(f);
+}
 static void setup(void) {
     wchar_t dname[64]; swprintf(dname, 64, L"diavo-dialog-%lu", GetCurrentProcessId());
     hidden_desk = CreateDesktopW(dname, NULL, NULL, 0, GENERIC_ALL, NULL);
@@ -134,8 +140,8 @@ static void setup(void) {
     /* 세 언어의 실제 이름표를 번역 머리말에서 읽어 온다 */
     wchar_t dir[MAX_PATH], dst[MAX_PATH];
     GetTempPathW(MAX_PATH, dir); wcscat(dir, L"diavo-dialog-lang\\"); CreateDirectoryW(dir, NULL);
-    swprintf(dst, MAX_PATH, L"%lsko.txt", dir); CHECK(CopyFileW(L"translations\\ko.header.txt", dst, FALSE));
-    swprintf(dst, MAX_PATH, L"%lsen.txt", dir); CHECK(CopyFileW(L"translations\\en.header.txt", dst, FALSE));
+    swprintf(dst, MAX_PATH, L"%lsko.txt", dir); CHECK(with_a_line(L"translations\\ko.header.txt", dst));
+    swprintf(dst, MAX_PATH, L"%lsen.txt", dir); CHECK(with_a_line(L"translations\\en.header.txt", dst));
     int n = lang_load_all(dir); CHECK(n >= 3);
     lang_ja = 0; lang_en = lang_ko = 0;
     for (int i = 1; i < n; i++) {
