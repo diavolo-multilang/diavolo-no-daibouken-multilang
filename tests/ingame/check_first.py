@@ -4,6 +4,7 @@
 import configparser
 import ctypes as C
 import ctypes.wintypes as W
+import shutil
 import sys
 import time
 
@@ -203,8 +204,16 @@ def waits_for_the_one_before(build):
         say(g.quit() == 0 and not g._running(), '창을 닫으면 정상으로 끝나고 남는 프로세스가 없다')
 
 
+def renamed(build):
+    """게임인지는 내용으로 안다. 이름을 바꾼 diavo.exe도 번역된다"""
+    with Game(build, 'renamed', prepare=lambda folder: shutil.copyfile(folder / 'diavo.exe', folder / 'game.exe')) as g:
+        g.start(exe='game.exe').wait_menu()
+        check(title_rows(g)[1] == '언어: 한국어' and 'ready' in g.log(), f'-{build} 이름을 바꾼 게임도 번역된다 {title_rows(g)}')
+        g.quit()
+
+
 builds = [b for b in ('10', '03') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
-parallel(lambda job: job[0](job[1]), [(f, b) for f in (first_start, unknown_language, waits_for_the_one_before) for b in builds])
+parallel(lambda job: job[0](job[1]), [(f, b) for f in (first_start, unknown_language, waits_for_the_one_before, renamed) for b in builds])
 check.done()

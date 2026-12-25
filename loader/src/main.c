@@ -1,6 +1,7 @@
 /* DLL이 올라오는 곳. 게임의 첫 명령이 실행되기 직전에 loader_init을 부른다.
    DllMain 안에서는 글꼴을 열거나 창을 만들 수 없으므로, 진입점을 잠깐 바꿔 그때로 미룬다. */
 #include <windows.h>
+#include <wchar.h>
 #include "folder.h"
 #include "glyph.h"
 #include "guard.h"
@@ -39,6 +40,13 @@ static LoaderStatus check(const Image *game) {
     if (!known) return st.already_translated ? LOADER_OLD_KOREAN_PATCH : LOADER_UNKNOWN_EXE;
     return guard_install(game) ? LOADER_OK : LOADER_UNKNOWN_EXE;
 }
+/* winmm.dll을 가져오는 다른 32비트 프로그램도 같은 폴더에서 이 DLL을 올린다. 내용으로 알아본 게임이 아니면 diavo*만 게임으로 다룬다 */
+static int named_like_the_game(void) {
+    wchar_t path[1024]; DWORD n = GetModuleFileNameW(NULL, path, 1024);
+    if (!n || n >= 1024) return 0;
+    const wchar_t *slash = wcsrchr(path, L'\\');
+    return !_wcsnicmp(slash ? slash + 1 : path, L"diavo", 5);
+}
 static void loader_init(void) {
     static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed"};
     Image game; LANGID windows = GetUserDefaultUILanguage();
@@ -47,12 +55,14 @@ static void loader_init(void) {
     log_open(folder_lang(L"log.txt"));
     log_line("Diavolo language loader " VERSION);
     settings_open(folder_lang(L"settings.ini"));
-    if (!image_open(&game, GetModuleHandleW(NULL)) || !hooks_install(&game)) { log_line("not the game: nothing changed"); return; }
+    if (!image_open(&game, GetModuleHandleW(NULL))) { log_line("not the game: nothing changed"); return; }
     log_line("game: built %08x, code %u bytes; windows: language %04x, code page %u", game.built, game.text_size, windows, GetACP());
     LoaderStatus status = check(&game);
     log_line("%s", RESULT[status]);
+    if (status != LOADER_OK && status != LOADER_OLD_KOREAN_PATCH && !named_like_the_game()) return;      /* 게임이 아니다: 함수를 바꾸지도 알리지도 않는다 */
+    if (!hooks_install(&game)) { log_line("not the game: nothing changed"); return; }
     if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
-    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 안내창보다 앞이어야 한다 ---- */
+    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 알아본 게임이나 diavo*만 여기에 온다. 안내창보다 앞이어야 한다 ---- */
     if (status != LOADER_OK) {
         if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
             MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);

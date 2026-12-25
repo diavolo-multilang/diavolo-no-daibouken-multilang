@@ -28,6 +28,24 @@ def empty_translation(folder):
         (folder / 'diavo_lang' / f'{lang}.txt').write_text(f'# language: {lang}\n# name: {lang}\n', encoding='utf-8')
 
 
+def shelved_changed(folder):
+    old = folder / 'versions' / 'old'; old.mkdir(parents=True)
+    for n in ('diavo.exe', 'data.dat', 'winmm.dll'):            # 그 버전의 게임은 옆에 있는 winmm.dll을 올린다. diavo_lang은 위의 것을 쓴다
+        shutil.copyfile(folder / n, old / n)
+    shutil.copytree(folder / 'data', old / 'data'); changed_function(old)
+
+
+def shelved(*_):
+    """versions의 지원하지 않는 버전은 버전 창에 이미 日本語라고 나와 있어 안내하지 않는다"""
+    with Game('10', 'refuse-shelved', prepare=shelved_changed) as g:
+        g.start(exe='versions/old/diavo.exe'); g.wait(lambda: g.window('#32770') or g.window(), 40, 0.05)
+        if not check(not g.window('#32770'), 'shelved: 안내 없이 켠다'):
+            return
+        g.wait_menu()
+        check(g.changed_code() == [] and 'not supported' in g.log(), 'shelved: 코드는 그대로고 기록에는 남는다')
+        g.quit()
+
+
 def refused(build, slot, prepare, word):
     with Game(build, slot, prepare=prepare) as g:
         g.start(); text = g.notice()
@@ -80,7 +98,7 @@ shots = parallel(lambda job: job[0](*job[1:]), [
     (refused, '10', 'changed', changed_function, '지원하지 않는'),
     (refused, '10', 'no-files', no_translation, '번역 파일'),
     (refused, '10', 'empty', empty_translation, '번역 파일'),
-    (logged, '10'), *([(logged, '03')] if available('03') else [])])
+    (logged, '10'), *([(logged, '03')] if available('03') else []), (shelved,)])
 for name, shot in zip(('changed', 'no-files', 'empty'), shots[2:5]):
     check(shot and white(shot, MENU_TEXT) == white(shots[0], MENU_TEXT), f'{name}: 일본어 메뉴가 원본과 같다')
 check.done()
