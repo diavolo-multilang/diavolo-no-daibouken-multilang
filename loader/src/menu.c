@@ -49,6 +49,7 @@ int menu_rows(void) { int n = 0; while (shown(n) != PICKS) n++; return OURS + n;
 Pick menu_pick(int row) { return shown(row - OURS); }
 
 int menu_move(int row, int rows, int up, int down) {
+    if (row >= rows) row = rows - 1;                /* F9로 언어를 바꿔 줄이 줄었는데 아직 다시 그리지 않았다 */
     int to = (row + (up ? rows - 1 : down ? 1 : 0)) % rows;
     return to != row && (row >= OURS || to >= OURS) ? to : -1;
 }

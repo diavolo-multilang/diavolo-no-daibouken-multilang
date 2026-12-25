@@ -52,6 +52,9 @@ static void moves_only_into_out_of_and_between_our_rows(void) {
         CHECK_INT(menu_move(7, rows, 1, 1), 6); CHECK_INT(menu_move(6, rows, 1, 1), -1);             /* 함께 누르면 게임처럼 위가 먼저다 */
     }
     CHECK_INT(menu_move(7, 10, 0, 1), 8); CHECK_INT(menu_move(8, 10, 0, 1), 9); CHECK_INT(menu_move(9, 10, 1, 0), 8);
+    for (int row = 8; row < 10; row++) {                                                               /* F9로 언어를 바꿔 줄이 줄어든 바로 뒤: 마지막 줄에 있는 것과 같다 */
+        CHECK_INT(menu_move(row, 8, 0, 0), -1); CHECK_INT(menu_move(row, 8, 1, 0), 6); CHECK_INT(menu_move(row, 8, 0, 1), 0);
+    }
 }
 /* 게임 코드 안의 자리. 로더는 이 주소를 모르고 모양으로 찾는다 */
 static const struct { const char *build; unsigned drawing, ok, move, last, show, title_row, title_ok, cursor; } BUILDS[] = {

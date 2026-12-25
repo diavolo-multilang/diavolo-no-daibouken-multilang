@@ -409,11 +409,18 @@ class Game:
             if self.window(LANG_WINDOW):
                 self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
 
+    def row(self, lang=None):
+        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴과 효과음 글자다"""
+        return (LANGS.index(lang or re.findall(r'language: (\w+)', self.log())[-1]) - 1) % len(LANGS)
+
     def speak(self, lang):
         """언어 창에서 그 언어를 고른다"""
-        row = lambda name: (LANGS.index(name) - 1) % len(LANGS)                  # 일본어가 마지막 줄이다
-        down = row(lang) - row(re.findall(r'language: (\w+)', self.log())[-1]); self.open_window()
+        down = self.row(lang) - self.row(); self.open_window()
         self.press(*['DOWN' if down > 0 else 'UP'] * abs(down), 'ENTER'); return self.closed()
+
+    def toggle_effects(self):
+        """언어 창의 맨 아랫줄에서 효과음 글자를 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
+        self.open_window(); self.press(*['DOWN'] * (len(LANGS) + 1 - self.row()), 'RIGHT', 'ESC'); return self.closed()
 
     def window_size(self):
         """F1로 창 크기를 바꾼다. 작은 창과 큰 창뿐이라 두 번 부르면 처음으로 돌아온다"""
@@ -480,7 +487,7 @@ class Game:
     def open_settings(self, row=None):
         """게임 메뉴 → 설정 → 시스템. row를 주면 커서를 그 줄로 옮긴다"""
         self.tap('A', gap=0.4); self.tap('RIGHT', 'DOWN', 'Z', 'UP', 'UP', 'Z')
-        for _ in range(8):
+        for _ in range(10):
             if row in (None, self.read(self.addr['setting'], 1)[0]):
                 break
             self.tap('DOWN', gap=0.12)
@@ -514,9 +521,9 @@ def japanese(texts):
     return [t for t in texts if re.search('[\u3041-\u30fa\u4e00-\u9fff\uff66-\uff9d]', t)]
 
 
-def parallel(fn, items):
+def parallel(fn, items, at_once=4):
     """게임 여러 개를 한꺼번에 돌린다"""
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(at_once) as pool:
         return list(pool.map(fn, items))
 
 

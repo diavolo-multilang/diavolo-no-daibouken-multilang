@@ -28,14 +28,15 @@ class Player:
             self.keys.append(n); self.g.tap(n, hold=0.03, gap=0.03, sure=False)
 
     def switch(self, place):
-        """F9로 다음 언어를 고른다"""
+        """F9로 다음 언어를 고른다. 한국어일 때는 글꼴과 효과음 글자도 바꾸고, 가끔은 그대로 한국어로 둔다"""
         self.keys.append('F9')
         for h, cls, _ in self.g.windows():
             if cls in (BOX, 'WHOLE'):          # 게임이 띄운 접속 창 같은 것은 닫는다
                 u32.PostMessageW(h, 0x10, 0, 0); time.sleep(0.3)
         if not self.g.open_window():
             raise AssertionError('F9를 눌러도 언어 창이 뜨지 않는다')
-        self.g.press('DOWN', 'ENTER')
+        stay = self.random.random() < 0.3
+        self.g.press(*(['DOWN', 'DOWN', 'RIGHT', 'DOWN', 'Z'] + (['ESC'] if stay else ['UP', 'UP', 'ENTER']) if self.g.row() == self.g.row('ko') else ['DOWN', 'ENTER']))
         if not self.g.closed(10):              # 원본도 도입부의 어떤 장면에서는 4초쯤 키를 읽지 않는다
             raise AssertionError('언어를 고른 뒤 게임이 다시 움직이지 않는다')
         self.places.append(place)
