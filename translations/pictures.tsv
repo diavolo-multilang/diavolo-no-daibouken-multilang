@@ -1,47 +1,47 @@
-id	sheet	at	size	sum	base	ja	ko	en	note
-name-enya-hotel	1600x1360	640,400	340x40	07cfb26a	empty	エンヤホテル			던전에 들어갈 때
-name-water-city	1600x1360	640,440	340x40	eda7ccb3	empty	水の都			던전에 들어갈 때
-name-suburban-forest	1600x1360	640,480	340x40	1d97d836	empty	郊外の森林			던전에 들어갈 때
-name-diavolo-trial	1600x1360	640,520	340x40	743aaf64	empty	ディアボロの試練			던전에 들어갈 때
-name-requiem-labyrinth	1600x1360	640,560	340x40	786a9f8e	empty	レクイエムの大迷宮			던전에 들어갈 때
-name-red-sea-beach	1600x1360	640,600	340x40	7d50c9e6	empty	紅海の浜辺			던전에 들어갈 때
-name-mountains	1600x1360	640,640	340x40	47bf832d	empty	山岳地帯			던전에 들어갈 때
-name-kira-estate	1600x1360	640,680	340x40	05b706a3	empty	吉良屋敷			던전에 들어갈 때
-name-inside-turtle	1600x1360	640,720	340x40	327bd4f4	empty	亀の中			던전에 들어갈 때
-name-venice-hotel	1600x1360	640,760	340x40	a4bd49e3	empty	ヴェネチアホテル			던전에 들어갈 때
-name-reset-world	1600x1360	640,800	340x40	22deb66c	empty	一巡後の世界			던전에 들어갈 때
-name-nijimura-mansion	1600x1360	640,840	340x40	d6852018	empty	虹村屋敷			던전에 들어갈 때
-name-golden-wind	1600x1360	640,880	340x40	fc2006e7	empty	黄金の風			던전에 들어갈 때
-name-haunted-room	1600x1360	640,920	340x40	b9b9fcf6	empty	幽霊部屋			던전에 들어갈 때
-name-bt-puzzles	1600x1360	640,960	340x40	634f3a38	empty	魔少年の問題			던전에 들어갈 때
-name-morioh-pier	1600x1360	640,1000	340x40	fc98a277	empty	杜王町埠頭			던전에 들어갈 때
-name-iron-prison	1600x1360	640,1040	340x40	0c992bf8 34b33cad	empty	鉄獄			던전에 들어갈 때
-name-desert	1600x1360	640,1080	340x40	3f708c9b	empty	砂漠			던전에 들어갈 때
-name-maze-of-illusions	1600x1360	640,1120	340x40	ac789612	empty	幻覚の迷宮			던전에 들어갈 때
-name-bohemian-rhapsody	1600x1360	640,1160	340x40	86f7492a	empty	自由人の狂想曲			던전에 들어갈 때
-name-rome-tiber	1600x1360	640,1200	340x40	4e772770	empty	ローマ・ティベレ河	로마·테베레강	Rome, Tiber River	던전에 들어갈 때. 강 이름은 표준 표기를 따랐다
-name-cape-canaveral	1600x1360	980,840	340x40	844747f8	empty	ケープ・カナベラル			던전에 들어갈 때
-name-ghost-mansion	1600x1360	980,920	340x40	ba575da9	empty	屋敷幽霊			던전에 들어갈 때
-name-emperor-returns	1600x1360	980,960	340x40	0ffb5488	empty	～帝王再臨～	～제왕 재림～	~Return of the Emperor~	「디아볼로의 시련」 아래에 붙는 부제
-name-hidden-iron-prison	1600x1360	980,1000	340x40	fd2ef213	empty	裏鉄獄			던전에 들어갈 때
-floor-word	1600x1360	880,80	80x40	378862e1	empty	地下	지하	B	던전 이름 아래의 층수. 숫자의 왼쪽
-floor-unit	1600x1360	880,120	40x40	92340d8a	empty	階	층	F	던전 이름 아래의 층수. 숫자의 오른쪽
-logo	1200x1200	720,350	340x340	cb30bd21	map	ディアボロ/の/大冒険	디아볼로/의/대모험	Diavolo's/Great/Adventure	타이틀 화면
-stamp-1	1200x1200	1080,360	90x83	652f3ee6	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 다 찍힌 뒤
-stamp-2	1200x1200	1080,480	90x83	7d1a197e	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 찍히는 중: 어두운 불빛
-stamp-3	1200x1200	1080,600	90x83	5734e1cf	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 찍히는 중: 밝은 불빛
-panel-scream	1200x1200	360,0	340x340	575b5076	map	オレのそばに/近寄るなああーーッ	내 곁에/가까이 오지 마아아――!	Don't come/anywhere/near me!	결과 화면. 5부의 대사, 번역은 ASBR
-panel-growth	1200x1200	720,0	340x340	9f3999c1	map	人の成長は/未熟な過去に/打ち勝つことだ…	사람의 성장은/미숙한 과거를/이겨내는 것이다…	To grow is/to overcome/one's/immature/past…	결과 화면. 5부의 대사. ASBR에는 없다
-panel-retreat	1200x1200	360,720	340x340	10b43161	map	ここは「退く」のだ…/これは敗北ではないッ！	지금은 「물러서는」 거다…/이건 패배가 아니다!	Here, I must "fall back"…/This is not a defeat!	결과 화면. 5부의 대사, 번역은 ASBR
-scrawl	1200x1200	360,550	250x145	d70acb06	empty	テメェー/オフクロモ/コロシデヤルゥ	네놈/어머니도/죽여버리겠어어	I'll kill/your mom,/too!	번역은 ASBR
-shout-arrivederci	1280x2800	960,400 960,440	40x40	eb88e0c4	map	アリーヴェ/デルチ	아리베/데르치	Arrive/derci	스티키 핑거즈
-shout-muda	1280x2800	960,520 960,680 960,1480	40x40	a6317faf	map	無駄ァ	무다아	Mudaa	
-shout-shibah	1280x2800	960,560 960,760 960,2640	40x40	2ad70e88	map	しばッ	슈밧	Ha!	
-shout-ubasha	1280x2800	960,1080	40x40	bab4c5ee	map	うばしゃ/ああ	우바샤/아아	Uba/shaaa	
-shout-gloria	1280x2800	960,1640	40x40	22a33f97	map	グロリアの/ぶんだッ	글로리아의/몫이다!	This is/for/Gloria!	
-shout-ushaa	1280x2800	960,2280	40x40	85e53257	map	ウシャア/ァアーッ	샤아아/아아앗	Ushaa/aaah	
-shout-ora-1	1280x2800	960,2560	40x40	987dd42f	map	オラオラ/オラオラ/オラオラ	오라오라/오라오라/오라오라	Ora/ora/ora/ora	
-shout-ora-2	1280x2800	960,2600	40x40	6bb3d86b	map	オラオラ/アラオラ/オラオラ	오라오라/아라오라/오라오라	Ora/ora/ora/ora	앞의 것과 번갈아 나온다
-shout-muda-small	1000x40	960,0	40x40	238293d3	map	無駄ァ	무다아	Mudaa	
-balloon-rest	1600x1400	160,360	40x40	627c7464	map	休	휴	Zz	쉬고 있을 때 머리 위의 작은 말풍선
-balloon-giggle	1600x1400	600,360	40x40	303e764a	map	しししっ	시시싯	Heh/heh/heh	하베스트가 물건을 훔칠 때. 시게치의 웃음, 번역은 ASBR
+id	kind	sheet	at	size	sum	base	ja	ko	en	note
+name-enya-hotel	text	1600x1360	640,400	340x40	07cfb26a	empty	エンヤホテル			던전에 들어갈 때
+name-water-city	text	1600x1360	640,440	340x40	eda7ccb3	empty	水の都			던전에 들어갈 때
+name-suburban-forest	text	1600x1360	640,480	340x40	1d97d836	empty	郊外の森林			던전에 들어갈 때
+name-diavolo-trial	text	1600x1360	640,520	340x40	743aaf64	empty	ディアボロの試練			던전에 들어갈 때
+name-requiem-labyrinth	text	1600x1360	640,560	340x40	786a9f8e	empty	レクイエムの大迷宮			던전에 들어갈 때
+name-red-sea-beach	text	1600x1360	640,600	340x40	7d50c9e6	empty	紅海の浜辺			던전에 들어갈 때
+name-mountains	text	1600x1360	640,640	340x40	47bf832d	empty	山岳地帯			던전에 들어갈 때
+name-kira-estate	text	1600x1360	640,680	340x40	05b706a3	empty	吉良屋敷			던전에 들어갈 때
+name-inside-turtle	text	1600x1360	640,720	340x40	327bd4f4	empty	亀の中			던전에 들어갈 때
+name-venice-hotel	text	1600x1360	640,760	340x40	a4bd49e3	empty	ヴェネチアホテル			던전에 들어갈 때
+name-reset-world	text	1600x1360	640,800	340x40	22deb66c	empty	一巡後の世界			던전에 들어갈 때
+name-nijimura-mansion	text	1600x1360	640,840	340x40	d6852018	empty	虹村屋敷			던전에 들어갈 때
+name-golden-wind	text	1600x1360	640,880	340x40	fc2006e7	empty	黄金の風			던전에 들어갈 때
+name-haunted-room	text	1600x1360	640,920	340x40	b9b9fcf6	empty	幽霊部屋			던전에 들어갈 때
+name-bt-puzzles	text	1600x1360	640,960	340x40	634f3a38	empty	魔少年の問題			던전에 들어갈 때
+name-morioh-pier	text	1600x1360	640,1000	340x40	fc98a277	empty	杜王町埠頭			던전에 들어갈 때
+name-iron-prison	text	1600x1360	640,1040	340x40	0c992bf8 34b33cad	empty	鉄獄			던전에 들어갈 때
+name-desert	text	1600x1360	640,1080	340x40	3f708c9b	empty	砂漠			던전에 들어갈 때
+name-maze-of-illusions	text	1600x1360	640,1120	340x40	ac789612	empty	幻覚の迷宮			던전에 들어갈 때
+name-bohemian-rhapsody	text	1600x1360	640,1160	340x40	86f7492a	empty	自由人の狂想曲			던전에 들어갈 때
+name-rome-tiber	text	1600x1360	640,1200	340x40	4e772770	empty	ローマ・ティベレ河	로마·테베레강	Rome, Tiber River	던전에 들어갈 때. 강 이름은 표준 표기를 따랐다
+name-cape-canaveral	text	1600x1360	980,840	340x40	844747f8	empty	ケープ・カナベラル			던전에 들어갈 때
+name-ghost-mansion	text	1600x1360	980,920	340x40	ba575da9	empty	屋敷幽霊			던전에 들어갈 때
+name-emperor-returns	text	1600x1360	980,960	340x40	0ffb5488	empty	～帝王再臨～	～제왕 재림～	~Return of the Emperor~	「디아볼로의 시련」 아래에 붙는 부제
+name-hidden-iron-prison	text	1600x1360	980,1000	340x40	fd2ef213	empty	裏鉄獄			던전에 들어갈 때
+floor-word	text	1600x1360	880,80	80x40	378862e1	empty	地下	지하	B	던전 이름 아래의 층수. 숫자의 왼쪽
+floor-unit	text	1600x1360	880,120	40x40	92340d8a	empty	階	층	F	던전 이름 아래의 층수. 숫자의 오른쪽
+logo	text	1200x1200	720,350	340x340	cb30bd21	map	ディアボロ/の/大冒険	디아볼로/의/대모험	Diavolo's/Great/Adventure	타이틀 화면
+stamp-1	text	1200x1200	1080,360	90x83	652f3ee6	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 다 찍힌 뒤
+stamp-2	text	1200x1200	1080,480	90x83	7d1a197e	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 찍히는 중: 어두운 불빛
+stamp-3	text	1200x1200	1080,600	90x83	5734e1cf	map	奇妙なダンジョン	기묘한 던전	Bizarre Dungeon	타이틀의 도장. 찍히는 중: 밝은 불빛
+panel-scream	text	1200x1200	360,0	340x340	575b5076	map	オレのそばに/近寄るなああーーッ	내 곁에/가까이 오지 마아아――!	Don't come/anywhere/near me!	결과 화면. 5부의 대사, 번역은 ASBR
+panel-growth	text	1200x1200	720,0	340x340	9f3999c1	map	人の成長は/未熟な過去に/打ち勝つことだ…	사람의 성장은/미숙한 과거를/이겨내는 것이다…	To grow is/to overcome/one's/immature/past…	결과 화면. 5부의 대사. ASBR에는 없다
+panel-retreat	text	1200x1200	360,720	340x340	10b43161	map	ここは「退く」のだ…/これは敗北ではないッ！	지금은 「물러서는」 거다…/이건 패배가 아니다!	Here, I must "fall back"…/This is not a defeat!	결과 화면. 5부의 대사, 번역은 ASBR
+scrawl	text	1200x1200	360,550	250x145	d70acb06	empty	テメェー/オフクロモ/コロシデヤルゥ	네놈/어머니도/죽여버리겠어어	I'll kill/your mom,/too!	번역은 ASBR
+shout-arrivederci	text	1280x2800	960,400 960,440	40x40	eb88e0c4	map	アリーヴェ/デルチ	아리베/데르치	Arrive/derci	스티키 핑거즈
+shout-muda	text	1280x2800	960,520 960,680 960,1480	40x40	a6317faf	map	無駄ァ	무다아	Mudaa	
+shout-shibah	text	1280x2800	960,560 960,760 960,2640	40x40	2ad70e88	map	しばッ	슈밧	Ha!	
+shout-ubasha	text	1280x2800	960,1080	40x40	bab4c5ee	map	うばしゃ/ああ	우바샤/아아	Uba/shaaa	
+shout-gloria	text	1280x2800	960,1640	40x40	22a33f97	map	グロリアの/ぶんだッ	글로리아의/몫이다!	This is/for/Gloria!	
+shout-ushaa	text	1280x2800	960,2280	40x40	85e53257	map	ウシャア/ァアーッ	샤아아/아아앗	Ushaa/aaah	
+shout-ora-1	text	1280x2800	960,2560	40x40	987dd42f	map	オラオラ/オラオラ/オラオラ	오라오라/오라오라/오라오라	Ora/ora/ora/ora	
+shout-ora-2	text	1280x2800	960,2600	40x40	6bb3d86b	map	オラオラ/アラオラ/オラオラ	오라오라/아라오라/오라오라	Ora/ora/ora/ora	앞의 것과 번갈아 나온다
+shout-muda-small	text	1000x40	960,0	40x40	238293d3	map	無駄ァ	무다아	Mudaa	
+balloon-rest	text	1600x1400	160,360	40x40	627c7464	map	休	휴	Zz	쉬고 있을 때 머리 위의 작은 말풍선
+balloon-giggle	text	1600x1400	600,360	40x40	303e764a	map	しししっ	시시싯	Heh/heh/heh	하베스트가 물건을 훔칠 때. 시게치의 웃음, 번역은 ASBR

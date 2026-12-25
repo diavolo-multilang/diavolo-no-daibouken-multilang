@@ -9,18 +9,18 @@ from PIL import Image
 from common import row
 import pictures
 
-HEAD = 'id\tsheet\tat\tsize\tsum\tbase\tja\tko\ten\tnote\n'
+HEAD = 'id\tkind\tsheet\tat\tsize\tsum\tbase\tja\tko\ten\tnote\n'
 RED, BLACK = (200, 0, 0), (0, 0, 0)
 
 
 def read_pic(data):
-    """로더와 따로 만든 읽기. 네모마다 (머리말, 점마다 ('keep',) · ('paint', 색) · ('copy', x, y))"""
+    """로더와 따로 만든 읽기. 네모마다 (머리말, 점마다 ('keep',) · ('paint', 색) · ('copy', x, y), 효과음인지)"""
     assert data[:4] == b'DPIC'
     version, count = struct.unpack_from('<HH', data, 4); at, out = 8, []
     assert version == 1
     for _ in range(count):
-        sw, sh, w, h, places, sums, colours, zero = struct.unpack_from('<4H4B', data, at); at += 12
-        assert zero == 0
+        sw, sh, w, h, places, sums, colours, effect = struct.unpack_from('<4H4B', data, at); at += 12
+        assert effect in (0, 1)
         place = [struct.unpack_from('<HH', data, at + 4 * i) for i in range(places)]; at += 4 * places
         known = list(struct.unpack_from(f'<{sums}I', data, at)); at += 4 * sums
         paint = [tuple(data[at + 4 * i:at + 4 * i + 3]) for i in range(colours)]; at += 4 * colours
@@ -34,7 +34,7 @@ def read_pic(data):
             else:
                 x, y = struct.unpack_from('<HH', data, at); at += 4; dots += [('copy', x + i, y) for i in range(n)]
         assert at == end and len(dots) == w * h, (at, end, len(dots))
-        out.append(((sw, sh), place, (w, h), known, dots))
+        out.append(((sw, sh), place, (w, h), known, dots, effect))
     assert at == len(data)
     return out
 
@@ -44,7 +44,7 @@ class Folder(unittest.TestCase):
 
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); self.dir = Path(t.name)
-        self.write('sign\t60x40\t10,20 30,20\t6x2\t0000beef 12345678\tmap\t大\t큰\tBIG\t\n')
+        self.write('sign\ttext\t60x40\t10,20 30,20\t6x2\t0000beef 12345678\tmap\t大\t큰\tBIG\t\n')
         self.layer('ko', 'sign', '큰', {(1, 0): RED, (2, 0): RED, (5, 1): BLACK}); self.layer('en', 'sign', 'BIG', {})
         self.base('sign', {(3, 0): (1, 1), (4, 0): (2, 1), (5, 0): (4, 1), (0, 1): (0, 0)})
 
@@ -70,11 +70,11 @@ class Folder(unittest.TestCase):
 class Table(Folder):
     def test_a_line_is_one_square_of_a_big_picture(self):
         r, = self.regions()
-        self.assertEqual((r.id, r.sheet, r.at, r.size, r.sums, r.base), ('sign', (60, 40), [(10, 20), (30, 20)], (6, 2), [0xBEEF, 0x12345678], 'map'))
+        self.assertEqual((r.id, r.kind, r.sheet, r.at, r.size, r.sums, r.base), ('sign', 'text', (60, 40), [(10, 20), (30, 20)], (6, 2), [0xBEEF, 0x12345678], 'map'))
         self.assertEqual(r.texts, {'ja': '大', 'ko': '큰', 'en': 'BIG'})
 
     def test_empty_texts_come_from_the_strings(self):
-        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t\tBIG\t\n')
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t\tBIG\t\n')
         self.assertEqual(self.regions([row('大', '커다란', en='LARGE'), row('小', '작은')])[0].texts, {'ja': '大', 'ko': '커다란', 'en': 'BIG'})
         self.assertEqual(self.regions([row('小', '작은')])[0].texts['ko'], '')
 
@@ -94,11 +94,11 @@ class Table(Folder):
         self.assertIn('작은', str(stop.exception))
 
     def test_missing_things(self):
-        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\t\t\n', 'other\t60x40\t0,0\t6x2\t1\tmap\t小\t작은\tSMALL\t\n')
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\t\t\n', 'other\ttext\t60x40\t0,0\t6x2\t1\tmap\t小\t작은\tSMALL\t\n')
         self.assertEqual(self.problems(), ['sign: en 글이 없다', 'other: 바탕 그림이 없다', 'other: ko 그림이 없다', 'other: en 그림이 없다'])
 
     def test_wrong_sizes_and_places(self):
-        self.write('sign\t60x40\t10,20 55,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'twin\t60x40\t12,21\t6x2\t1\tempty\t大\t큰\tBIG\t\n')
+        self.write('sign\ttext\t60x40\t10,20 55,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'twin\ttext\t60x40\t12,21\t6x2\t1\tempty\t大\t큰\tBIG\t\n')
         self.layer('ko', 'twin', '큰', {}, (5, 2)); self.layer('en', 'twin', 'BIG', {})
         self.assertEqual(self.problems(), ['sign: (55, 20)이 그림 밖으로 나간다', 'twin: sign과 겹친다', 'twin: ko 그림의 크기가 (5, 2)인데 네모는 (6, 2)다'])
 
@@ -107,20 +107,53 @@ class Table(Folder):
         self.base('sign', {(3, 0): (4, 0), (4, 0): (0, 0)}); self.assertEqual(self.problems(), ['sign: 바탕 (3, 0)이 지워지는 점에서 가져온다'])
 
 
+class Effects(Folder):
+    """효과음. 옮기지 않은 언어에서는 원래 그림이 나오고, 옮긴 언어에서는 플레이어가 고른다"""
+
+    def setUp(self):
+        super().setUp()
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'fx-boom\teffect\t60x40\t0,0\t6x2\t1\t2,2,2\tドーン\t쿵\t\t\n')
+        self.layer('ko', 'fx-boom', '쿵', {(1, 0): RED})
+
+    def test_a_language_may_leave_them_as_they_are(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual([[effect for *_, effect in read_pic(pictures.encode(self.regions(), lang, self.dir))] for lang in ('ko', 'en')], [[0, 1], [0]])
+
+    def test_a_text_may_not(self):
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\t\t\n'); self.assertEqual(self.problems(), ['sign: en 글이 없다'])
+
+    def test_empty_ones_do_not_come_from_the_strings(self):
+        self.assertEqual(self.regions([row('ドーン', '쿠웅', en='BOOM')])[1].texts, {'ja': 'ドーン', 'ko': '쿵', 'en': ''})
+
+    def test_a_picture_without_a_text(self):
+        self.layer('en', 'fx-boom', 'BOOM', {}); self.assertEqual(self.problems(), ['fx-boom: en 그림이 있는데 표에는 글이 없다'])
+
+    def test_background_can_be_a_colour(self):
+        """게임이 (2, 2, 2)를 투명하게 그리는 그림도 있다"""
+        ground = (2, 2, 2); dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[1][4]
+        self.assertEqual([d[1] for d in dots], [ground, RED] + [ground] * 10)
+        shown = pictures.compose(Image.new('RGB', (6, 2), (9, 9, 9)), self.regions()[1], 'ko', self.dir)
+        self.assertEqual([shown.getpixel((x, 0)) for x in range(3)], [ground, RED, ground])
+
+    def test_unknown_words_in_the_table(self):
+        self.write('sign\tsound\t60x40\t10,20\t6x2\t0000beef\tmap\t大\t큰\tBIG\t\n', 'fx-boom\teffect\t60x40\t0,0\t6x2\t1\tclear\tドーン\t쿵\t\t\n')
+        self.assertEqual(self.problems(), ["sign: kind는 text나 effect다 (sound)", "fx-boom: base는 empty, map이나 색이다 (clear)"])
+
+
 class Pic(Folder):
     def test_file_says_what_to_do_with_every_dot(self):
-        (sheet, places, size, sums, dots), = read_pic(pictures.encode(self.regions(), 'ko', self.dir))
+        (sheet, places, size, sums, dots, _), = read_pic(pictures.encode(self.regions(), 'ko', self.dir))
         self.assertEqual((sheet, places, size, sums), ((60, 40), [(10, 20), (30, 20)], (6, 2), [0xBEEF, 0x12345678]))
         self.assertEqual(dots, [('keep',), ('paint', RED), ('paint', RED), ('copy', 1, 1), ('copy', 2, 1), ('copy', 4, 1),
                                 ('copy', 0, 0), ('keep',), ('keep',), ('keep',), ('keep',), ('paint', BLACK)])
 
     def test_empty_base_is_transparent_everywhere(self):
-        self.write('sign\t60x40\t10,20\t6x2\t0000beef\tempty\t大\t큰\tBIG\t\n')
+        self.write('sign\ttext\t60x40\t10,20\t6x2\t0000beef\tempty\t大\t큰\tBIG\t\n')
         dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
         self.assertEqual([d[1] for d in dots], [BLACK, RED, RED] + [BLACK] * 9)
 
     def test_long_stretches_are_split(self):
-        self.write('sign\t600x400\t0,0\t300x200\t0000beef\tmap\t大\t큰\tBIG\t\n')
+        self.write('sign\ttext\t600x400\t0,0\t300x200\t0000beef\tmap\t大\t큰\tBIG\t\n')
         self.layer('ko', 'sign', '큰', {(299, 199): RED}, (300, 200)); self.base('sign', {}, (300, 200))
         dots = read_pic(pictures.encode(self.regions(), 'ko', self.dir))[0][4]
         self.assertEqual((dots.count(('keep',)), dots[-1]), (300 * 200 - 1, ('paint', RED)))
@@ -144,9 +177,13 @@ class Shipped(unittest.TestCase):
     def setUp(self):
         self.regions = pictures.load()
 
-    def test_every_square_is_drawn_in_every_language(self):
+    def test_every_square_is_drawn(self):
         self.assertEqual(pictures.problems(self.regions), [])
-        self.assertGreater(len(self.regions), 40)
+        self.assertGreater(len([r for r in self.regions if r.kind == 'text']), 40)
+
+    def test_sound_effects_have_a_korean_version_and_no_english_one(self):
+        effects = [r for r in self.regions if r.kind == 'effect']
+        self.assertGreater(len(effects), 50); self.assertEqual([r.id for r in effects if not r.texts['ko'] or r.texts['en']], [])
 
     def test_names_of_places_are_those_of_the_strings(self):
         """던전 이름을 여기에만 따로 적어 두면 표를 고칠 때 어긋난다"""
@@ -157,7 +194,7 @@ class Shipped(unittest.TestCase):
     def test_letters_do_not_touch_the_edge_of_the_square(self):
         """가장자리에 닿으면 잘린 글자로 보인다"""
         for r in self.regions:
-            for lang in pictures.tsv.LANGS:
+            for lang in (lang for lang in pictures.tsv.LANGS if r.texts[lang]):
                 w, h = r.size; at = list(pictures.layer(r, lang))
                 self.assertTrue(at, (r.id, lang))
                 self.assertEqual([q for q in at if q[0] in (0, w - 1) or q[1] in (0, h - 1)][:3], [], (r.id, lang))

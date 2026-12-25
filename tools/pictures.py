@@ -1,8 +1,9 @@
-"""그림 속의 글자.
+"""그림 속의 글자와 효과음.
 translations/pictures.tsv              글자가 있는 네모: 어느 그림의 어디에 있고, 언어마다 무엇이라고 쓰는지
 translations/pictures/<언어>/<id>.png  투명한 바탕에 우리 글자만 있는 그림. tools/lettering.py가 그린다
 translations/pictures/base/<id>.png    원래 글자를 지운 점을 같은 네모의 어느 점으로 메우는지. tools/erase.py가 만든다
 build.py가 이것으로 로더가 읽는 diavo_lang/<언어>.pic을 만든다. 게임의 그림은 어디에도 넣지 않는다."""
+import re
 import struct
 import zlib
 from itertools import groupby
@@ -14,32 +15,33 @@ import tsv
 from devenv import ROOT
 
 TABLE, FOLDER = ROOT / 'translations' / 'pictures.tsv', ROOT / 'translations' / 'pictures'
-COLUMNS = ('id', 'sheet', 'at', 'size', 'sum', 'base', 'ja', *tsv.LANGS, 'note')
+COLUMNS = ('id', 'kind', 'sheet', 'at', 'size', 'sum', 'base', 'ja', *tsv.LANGS, 'note')
 CLEAR = (0, 0, 0)                      # 게임은 이 색을 그리지 않는다
 
 
 class Region(NamedTuple):
     id: str
+    kind: str                          # text(글) 또는 effect(효과음). 효과음은 플레이어가 원래 그림으로 둘 수 있고, 옮기지 않은 언어에서도 원래 그림이 나온다
     sheet: tuple                       # 큰 그림의 크기. 게임은 그림에 이름을 붙여 두지 않으므로 크기와 내용으로 알아본다
     at: list                           # 네모의 왼쪽 위. 내용이 같은 네모가 여럿이면 모두
     size: tuple
     sums: list                         # 네모의 내용. 판마다 다르면 모두
-    base: str                          # 바탕: empty(모두 투명하게) 또는 map(base 그림대로 메우기)
+    base: str                          # 바탕: empty(모두 투명하게), map(base 그림대로 메우기), 또는 네모를 채울 색(2,2,2)
     texts: dict                        # 언어 → 글. 줄은 '/'로 나눈다
     note: str = ''
 
 
 def load(path=TABLE, rows=None):
-    """rows는 strings.tsv의 줄들. 표에 글이 비어 있으면 원문이 같은 줄에서 가져온다"""
+    """rows는 strings.tsv의 줄들. 표에 글이 비어 있으면 원문이 같은 줄에서 가져온다. 효과음은 비워 두면 옮기지 않은 것이다"""
     words = {r.ja: r for r in (tsv.load() if rows is None else rows)}
     head, *lines = [line.split('\t') for line in path.read_text(encoding='utf-8-sig').splitlines() if line]
     if tuple(head) != COLUMNS:
         raise ValueError(f'{path.name}: 첫 줄은 {" ".join(COLUMNS)}이어야 한다')
     out = []
     for cells in lines:
-        c = dict(zip(COLUMNS, cells, strict=True)); word = words.get(c['ja'])
+        c = dict(zip(COLUMNS, cells, strict=True)); word = words.get(c['ja']) if c['kind'] != 'effect' else None
         pair = lambda s, by: tuple(int(n) for n in s.split(by))
-        out.append(Region(c['id'], pair(c['sheet'], 'x'), [pair(p, ',') for p in c['at'].split()], pair(c['size'], 'x'), [int(s, 16) for s in c['sum'].split()], c['base'],
+        out.append(Region(c['id'], c['kind'], pair(c['sheet'], 'x'), [pair(p, ',') for p in c['at'].split()], pair(c['size'], 'x'), [int(s, 16) for s in c['sum'].split()], c['base'],
                           {'ja': c['ja'], **{lang: c[lang] or (getattr(word, lang) if word else '') for lang in tsv.LANGS}}, c['note']))
     return out
 
@@ -81,10 +83,15 @@ def base(r, folder=FOLDER):
     return {at: (a | (c & 15) << 8, b | (c >> 4) << 8) for at, (a, b, c) in dots(Image.open(folder / 'base' / f'{r.id}.png')).items()}
 
 
+def ground(r):
+    """글자가 없는 점의 색. 원래대로 두면 None"""
+    return CLEAR if r.base == 'empty' else None if r.base == 'map' else tuple(int(n) for n in r.base.split(','))
+
+
 def steps(r, lang, folder=FOLDER):
     """왼쪽 위부터 점마다 할 일: None(원래대로), 색, ('from', x, y)"""
     w, h = r.size
-    out = [CLEAR if r.base == 'empty' else None] * (w * h)
+    out = [ground(r)] * (w * h)
     for (x, y), source in base(r, folder).items():
         out[y * w + x] = ('from', *source)
     for (x, y), colour in layer(r, lang, folder).items():
@@ -93,7 +100,8 @@ def steps(r, lang, folder=FOLDER):
 
 
 def encode(regions, lang, folder=FOLDER):
-    """<언어>.pic. 모양은 docs/superpowers/specs의 5단계 설계 5장에 있다"""
+    """<언어>.pic. 모양은 docs/superpowers/specs의 5단계 설계 5장과 6단계 설계 6장에 있다"""
+    regions = [r for r in regions if r.texts[lang]]
     out = [b'DPIC', struct.pack('<HH', 1, len(regions))]
     for r in regions:
         colours, runs, i = [], [], 0                           # runs: [종류, 점 수, 색 번호나 가져올 자리]
@@ -113,7 +121,7 @@ def encode(regions, lang, folder=FOLDER):
                 runs += [[1 if step else 0, min(0x3FFF, n - k), colours.index(step) if step else None] for k in range(0, n, 0x3FFF)]
                 i += n
         body = b''.join(struct.pack('<H', kind << 14 | n) + (b'' if kind == 0 else bytes([what]) if kind == 1 else struct.pack('<HH', *what)) for kind, n, what in runs)
-        out += [struct.pack('<4H4B', *r.sheet, *r.size, len(r.at), len(r.sums), len(colours), 0), *(struct.pack('<HH', *p) for p in r.at),
+        out += [struct.pack('<4H4B', *r.sheet, *r.size, len(r.at), len(r.sums), len(colours), r.kind == 'effect'), *(struct.pack('<HH', *p) for p in r.at),
                 *(struct.pack('<I', s) for s in r.sums), *(bytes((*c, 0)) for c in colours), struct.pack('<I', len(body)), body]
     return b''.join(out)
 
@@ -140,6 +148,10 @@ def problems(regions, folder=FOLDER):
     out, squares = [], []
     for r in regions:
         w, h = r.size
+        if r.kind not in ('text', 'effect'):
+            out.append(f'{r.id}: kind는 text나 effect다 ({r.kind})'); continue
+        if not re.fullmatch(r'empty|map|\d+,\d+,\d+', r.base):
+            out.append(f'{r.id}: base는 empty, map이나 색이다 ({r.base})'); continue
         for x, y in r.at:
             if x + w > r.sheet[0] or y + h > r.sheet[1]:
                 out.append(f'{r.id}: {x, y}이 그림 밖으로 나간다')
@@ -154,7 +166,10 @@ def problems(regions, folder=FOLDER):
         for lang in tsv.LANGS:
             path = folder / lang / f'{r.id}.png'
             if not r.texts[lang]:
-                out.append(f'{r.id}: {lang} 글이 없다')
+                if r.kind == 'text':
+                    out.append(f'{r.id}: {lang} 글이 없다')
+                elif path.exists():
+                    out.append(f'{r.id}: {lang} 그림이 있는데 표에는 글이 없다')
             elif not path.exists():
                 out.append(f'{r.id}: {lang} 그림이 없다')
             else:
