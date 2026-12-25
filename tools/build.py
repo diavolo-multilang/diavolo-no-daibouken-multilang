@@ -19,7 +19,7 @@ CC = devenv.TOOLCHAIN / 'i686-w64-mingw32-clang.exe'
 FLAGS = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-missing-braces', 
          '-D_WIN32_WINNT=0x0A00', '-DWIN32_LEAN_AND_MEAN',
          '-I', GEN, '-I', SRC, '-I', MINHOOK / 'include']
-LINK = ['-static', '-Wl,--no-insert-timestamp', '-luser32', '-lgdi32', '-lshlwapi', '-limm32']
+LINK = ['-static', '-Wl,--no-insert-timestamp', '-luser32', '-lgdi32', '-lshlwapi', '-limm32', '-lbcrypt']
 
 
 def run(*command):
