@@ -3,6 +3,7 @@
 원본은 사용자의 Downloads 폴더에서 읽기만 하고, 임시 폴더의 복사본을 실행한다.
 창은 보이지 않는 별도 데스크톱에 만들고 소리를 끈다. 키는 게임 프로세스의 메모리에 직접 넣는다.
 음악은 따로 달라고 할 때만 켠다. 음악을 트는 게임이 여럿이면 원본도 서로 음악 장치를 기다리느라 몇십 초씩 멈춘다.
+게임은 시험마다의 작업 개체(job)에 넣는다. 게임이 스스로 다시 켠 것까지 함께 끝나고, 시험이 도중에 죽어도 남지 않는다.
 """
 import ctypes as C
 import ctypes.wintypes as W
@@ -41,7 +42,8 @@ ADDR['kr'] = ADDR['10']
 KEY = dict(F1=0x3b, F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0x10, Y=0x15, ENTER=0x1c, ESC=0x01, SPACE=0x39,
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
 VK = dict(F9=0x78, UP=0x26, DOWN=0x28, LEFT=0x25, RIGHT=0x27, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
-LANG_WINDOW, NAME_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', '#32770'
+LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', 'DiavoDialogWindow', '#32770'
+OVERLAYS = ('UAC Input Indicator', 'UAC_InputIndicatorOverlayWnd')      # 보이지 않는 데스크톱에서 창이 초점을 받으면 Windows가 띄우는 것
 EFFECTS = {0: '이동', 0xfc: '오류', 0x1c0: '결정'}      # effects에서의 거리 → 메뉴에서 나는 효과음
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
 
@@ -63,6 +65,17 @@ for lib, name, res, args in (
     (u32, 'GetDlgItem', W.HWND, [W.HWND, C.c_int]),
     (u32, 'FindWindowExW', W.HWND, [W.HWND, W.HWND, W.LPCWSTR, W.LPCWSTR]),
     (u32, 'SendMessageW', C.c_ssize_t, [W.HWND, W.UINT, W.WPARAM, C.c_void_p]),
+    (k32, 'OpenProcess', W.HANDLE, [W.DWORD, W.BOOL, W.DWORD]),
+    (k32, 'CloseHandle', W.BOOL, [W.HANDLE]),
+    (k32, 'WaitForSingleObject', W.DWORD, [W.HANDLE, W.DWORD]),
+    (k32, 'QueryFullProcessImageNameW', W.BOOL, [W.HANDLE, W.DWORD, W.LPWSTR, C.POINTER(W.DWORD)]),
+    (k32, 'CreateJobObjectW', W.HANDLE, [C.c_void_p, W.LPCWSTR]),
+    (k32, 'SetInformationJobObject', W.BOOL, [W.HANDLE, C.c_int, C.c_void_p, W.DWORD]),
+    (k32, 'QueryInformationJobObject', W.BOOL, [W.HANDLE, C.c_int, C.c_void_p, W.DWORD, C.c_void_p]),
+    (k32, 'AssignProcessToJobObject', W.BOOL, [W.HANDLE, W.HANDLE]),
+    (k32, 'TerminateJobObject', W.BOOL, [W.HANDLE, W.UINT]),
+    (nt, 'NtSuspendProcess', C.c_long, [W.HANDLE]),
+    (nt, 'NtResumeProcess', C.c_long, [W.HANDLE]),
 ):
     f = getattr(lib, name); f.restype = res; f.argtypes = args
 
@@ -77,7 +90,33 @@ class PROCESS_INFORMATION(C.Structure):
     _fields_ = [('process', W.HANDLE), ('thread', W.HANDLE), ('pid', W.DWORD), ('tid', W.DWORD)]
 
 
+class JOB_LIMITS(C.Structure):          # JOBOBJECT_EXTENDED_LIMIT_INFORMATION. flags만 쓴다
+    _fields_ = [('times', C.c_longlong * 2), ('flags', W.DWORD), ('sizes', C.c_size_t * 2), ('active', W.DWORD), ('affinity', C.c_size_t),
+                ('priority', W.DWORD), ('scheduling', W.DWORD), ('io', C.c_ulonglong * 6), ('memory', C.c_size_t * 4)]
+
+
+class JOB_PROCESSES(C.Structure):       # JOBOBJECT_BASIC_PROCESS_ID_LIST
+    _fields_ = [('assigned', W.DWORD), ('count', W.DWORD), ('ids', C.c_size_t * 64)]
+
+
 USER_DESKTOP = u32.GetThreadDesktop(k32.GetCurrentThreadId())     # 창을 만들지 않고, 돌아올 자리로만 쓴다
+
+
+def new_job():
+    """손잡이가 닫히면 안의 프로세스도 끝나는 작업 개체"""
+    job = k32.CreateJobObjectW(None, None); limits = JOB_LIMITS(flags=0x2000)      # KILL_ON_JOB_CLOSE
+    if not job or not k32.SetInformationJobObject(job, 9, C.byref(limits), C.sizeof(limits)):
+        raise C.WinError(C.get_last_error())
+    return job
+
+
+def image_of(pid):
+    h = k32.OpenProcess(0x1000, False, pid)          # QUERY_LIMITED_INFORMATION
+    if not h:
+        return None
+    name = C.create_unicode_buffer(1024); size = W.DWORD(1024); ok = k32.QueryFullProcessImageNameW(h, 0, name, C.byref(size))
+    k32.CloseHandle(h)
+    return name.value if ok else None
 
 
 def delete(folder):
@@ -105,15 +144,18 @@ def available(build):
 class Game:
     """복사본 하나와 그것을 실행한 프로세스 하나"""
 
-    def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False):
-        self.build, self.addr, self.music = build, ADDR[build], music
+    def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False, first=False):
+        """first가 아니면 처음 켤 때의 언어 창이 뜨지 않게 한국어로 정하고 업데이트 확인을 끈 settings.ini를 둔다. first면 배포한 그대로다"""
+        self.build, self.addr, self.music, self.loader, self.first = build, ADDR[build], music, loader, first
         base = Path(folder) if folder else Path(tempfile.gettempdir()) / f'diavo-test-{ROOT.name}'
         self.dir = base / f'{build}-{slot}'
+        self.exe = self.dir / 'diavo.exe'
         self._fresh_copy(loader, saves)
         if prepare:
             prepare(self.dir)
+        self._quiet()
         self.original = {n: sha256(self.dir / n) for n in ('diavo.exe', 'data.dat')}
-        self.pi = None
+        self.pi, self.seen, self.job = None, set(), new_job()
         # 게임은 같은 데스크톱에 다른 게임이 떠 있으면 스스로 꺼진다. 그래서 하나에 하나씩 쓴다
         self.desktop_name = f'diavo-{os.getpid()}-{build}-{slot}'
         self.desktop = u32.CreateDesktopW(self.desktop_name, None, None, 0, 0x10000000, None)
@@ -132,23 +174,105 @@ class Game:
         if loader:
             shutil.copytree(DIST, self.dir, dirs_exist_ok=True)
 
+    def _quiet(self):
+        """first가 아닌 시험에서는 첫 언어 창이 뜨지 않고 GitHub에 접속하지 않게 한다. prepare나 시험이 정한 것은 그대로 둔다.
+        로더를 지웠다가 다시 넣는 시험이 있어 켤 때마다 본다"""
+        ini = self.dir / 'diavo_lang' / 'settings.ini'
+        if self.first or not self.loader or not ini.parent.is_dir():
+            return
+        if not ini.exists():
+            ini.write_bytes(b'[loader]\r\nlanguage=ko\r\n[update]\r\ncheck=off\r\n')
+            return
+        text = ini.read_bytes()
+        if re.search(rb'(?im)^check[ \t]*=', text):
+            return
+        head = re.search(rb'(?im)^\[update\][ \t\r]*$', text)
+        text = text[:head.end()] + b'\ncheck=off' + text[head.end():] if head else text + b'\r\n[update]\r\ncheck=off\r\n'
+        mode = ini.stat().st_mode; os.chmod(ini, stat.S_IWRITE); ini.write_bytes(text); os.chmod(ini, mode)
+
     # ---- 실행 ----
-    def start(self, patch=None):
-        si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name
-        self.pi = PROCESS_INFORMATION(); self.ring = self.played = 0
-        if not k32.CreateProcessW(str(self.dir / 'diavo.exe'), None, None, None, False, 0x4, None, str(self.dir), C.byref(si), C.byref(self.pi)):
+    def spawn(self, env=None):
+        """같은 데스크톱과 작업 개체에서 self.exe를 멈춘 채로 켠다. env는 환경 변수에 더할 것"""
+        si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name; pi = PROCESS_INFORMATION()
+        block = C.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in {**os.environ, **env}.items())) if env else None
+        flags = 0x4 | (0x400 if env else 0)         # CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT
+        if not k32.CreateProcessW(str(self.exe), None, None, None, False, flags, block, str(self.exe.parent), C.byref(si), C.byref(pi)):
             raise C.WinError(C.get_last_error())
-        peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
-        self.base = struct.unpack('<I', self.read_at(peb.value + 8, 4))[0]
-        self._install_keys()
+        if not k32.AssignProcessToJobObject(self.job, pi.process):
+            error = C.get_last_error(); k32.TerminateProcess(pi.process, 0); raise C.WinError(error)
+        return pi
+
+    def start(self, patch=None, exe=None, build=None):
+        """exe는 게임 폴더 아래의 다른 실행 파일. build는 그것의 빌드"""
+        self.exe = self.dir / (exe or 'diavo.exe'); self.addr = ADDR[build or self.build]
+        self._quiet()
+        self.pi = self.spawn(); self.seen.add(self.pi.pid)
+        self._attach()
         if patch:
             patch(self)
         threading.Thread(target=self._mute, daemon=True).start()
-        slot = self.addr['mci']; unset = self.u32(slot)
         k32.ResumeThread(self.pi.thread)
-        if not self.music and self.wait(lambda: self.u32(slot) != unset, 5, 0.005):
-            self.write_at(self.u32(slot), bytes.fromhex('31c0 c21000'))    # mciSendString: xor eax, eax; ret 16
+        self._hush()
         return self
+
+    def follow(self, timeout=SLOW, exe=None, build=None):
+        """게임이 스스로 다시 켠 프로세스를 이어서 다룬다. 이 작업 개체에서 처음 보는 번호의 같은 실행 파일이고, 앞의 것은 끝나야 한다"""
+        if exe:
+            self.exe = self.dir / exe
+        if build:
+            self.addr = ADDR[build]
+        old, end = self.pi, time.time() + timeout
+
+        def another(pid):
+            path = image_of(pid)
+            return pid not in self.seen and path is not None and os.path.samefile(path, self.exe)
+        while not (pid := next((p for p in self._running() if another(p)), None)):
+            if time.time() > end:
+                raise AssertionError('다시 켜진 게임이 없다')
+            time.sleep(0.02)
+        handle = k32.OpenProcess(0x1FFFFF, False, pid)
+        if not handle:
+            raise C.WinError(C.get_last_error())
+        self.pi = PROCESS_INFORMATION(handle, None, pid, 0); self.seen.add(pid)
+        nt.NtSuspendProcess(handle)             # 돌고 있는 코드를 고치는 동안 멈춘다
+        try:
+            self._attach()
+        finally:
+            nt.NtResumeProcess(handle)
+        threading.Thread(target=self._mute, daemon=True).start()
+        if old:                                 # 새것은 그동안 앞의 것을 기다리고 있다
+            if k32.WaitForSingleObject(old.process, int(max(0, end - time.time()) * 1000)):
+                raise AssertionError('앞의 게임이 끝나지 않는다')
+            self._release(old)
+        self._hush()
+        return self
+
+    def _attach(self):
+        self.ring = self.played = 0
+        peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
+        self.base = struct.unpack('<I', self.read_at(peb.value + 8, 4))[0]
+        self._install_keys()
+
+    def _hush(self):
+        """게임이 음악 함수를 가져오기 표에 받아 적으면 아무것도 하지 않는 것으로 바꾼다. 받아 적기 전의 값은 실행 파일에 있다"""
+        if self.music:
+            return
+        import analyze
+        exe = analyze.Exe(self.exe); slot = self.addr['mci']; unset = struct.unpack_from('<I', exe.b, exe.offset(slot))[0]
+        if self.wait(lambda: self.u32(slot) != unset, 5, 0.005):
+            self.write_at(self.u32(slot), bytes.fromhex('31c0 c21000'))    # mciSendString: xor eax, eax; ret 16
+
+    def _running(self):
+        """작업 개체에서 돌고 있는 프로세스의 번호"""
+        out = JOB_PROCESSES()
+        if not k32.QueryInformationJobObject(self.job, 3, C.byref(out), C.sizeof(out), None):
+            raise C.WinError(C.get_last_error())
+        return list(out.ids[:out.count])
+
+    def _release(self, pi):
+        if pi.thread:
+            k32.CloseHandle(pi.thread)
+        k32.CloseHandle(pi.process)
 
     def _install_keys(self):
         """게임이 키를 읽는 호출 하나를 바꿔, 진짜 키에 시험용 키를 더하고 읽은 횟수를 센다.
@@ -208,9 +332,15 @@ class Game:
         return AssertionError(f'게임이 꺼졌다 ({code:#x})' + (' 백신이 로더를 막았다' if code == 0xC0000906 else ''))
 
     def close(self):
+        """이 복사본에서 켠 게임을 모두 끈다. 게임이 스스로 다시 켠 것도"""
+        running = [h for p in self._running() if (h := k32.OpenProcess(0x100000, False, p))]        # SYNCHRONIZE
+        k32.TerminateJobObject(self.job, 0)
+        for h in running + ([self.pi.process] if self.pi else []):
+            k32.WaitForSingleObject(h, SLOW * 1000)
+        for h in running:
+            k32.CloseHandle(h)
         if self.pi:
-            k32.TerminateProcess(self.pi.process, 0); k32.WaitForSingleObject(self.pi.process, SLOW * 1000)
-            k32.CloseHandle(self.pi.thread); k32.CloseHandle(self.pi.process); self.pi = None
+            self._release(self.pi); self.pi = None
 
     def quit(self, timeout=SLOW):
         """창을 닫아 정상으로 끝낸다. 강제로 끄면 게임이 00.dat를 빈 채로 남겨 다음에 키가 먹지 않는다"""
@@ -218,17 +348,21 @@ class Game:
         return self.ended(timeout)
 
     def ended(self, timeout=SLOW):
-        """게임이 끝나기를 기다려 종료 코드를 돌려준다. 끝나지 않으면 강제로 끄고 None"""
+        """게임이 끝나기를 기다려 종료 코드를 돌려준다. 끝나지 않으면 강제로 끄고 None. 게임이 다시 켠 것은 follow가 잇거나 close가 끈다"""
         done = k32.WaitForSingleObject(self.pi.process, int(timeout * 1000)) == 0; code = self.exit_code()
         if not done:
             n = self.frames(); time.sleep(0.3); print(f'     {timeout}초가 지나도 끝나지 않았다. 창 {[w[1] for w in self.windows()]}, 상태 {self.state()}, 장면 {n}→{self.frames()}')
         elif code:
             print(f'     종료 코드 {code:#x}')
-        self.close()
-        return code if done else None
+        if not done:
+            self.close()
+            return None
+        self._release(self.pi); self.pi = None
+        return code
 
     def remove(self):
         self.close()
+        k32.CloseHandle(self.job)
         u32.SetThreadDesktop(USER_DESKTOP); u32.CloseDesktop(self.desktop)
         delete(self.dir)
 
@@ -284,7 +418,7 @@ class Game:
 
     def window(self, cls=None):
         """게임 창. cls를 주면 그 클래스의 창"""
-        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, NAME_WINDOW, BOX))]
+        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX, *OVERLAYS))]
         return max(found, key=lambda w: w[2])[0] if found else None
 
     def title(self, cls=None):
@@ -310,7 +444,7 @@ class Game:
     def changed_code(self):
         """실행 파일과 다른 코드의 위치. 시험 도구가 바꾼 곳은 뺀다"""
         import analyze
-        exe = analyze.Exe(self.dir / 'diavo.exe'); va, size, raw, stored = exe.sections['.text']; size = min(size, stored)
+        exe = analyze.Exe(self.exe); va, size, raw, stored = exe.sections['.text']; size = min(size, stored)
         want = bytearray(exe.b[raw:raw + size]); now = self.read(va, size); move = self.base - exe.base
         for site in exe.relocations():
             if va <= site < va + size - 3:
@@ -410,7 +544,7 @@ class Game:
                 self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
 
     def row(self, lang=None):
-        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴과 효과음 글자다"""
+        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴, 효과음 글자, 업데이트 확인이다"""
         return (LANGS.index(lang or re.findall(r'language: (\w+)', self.log())[-1]) - 1) % len(LANGS)
 
     def speak(self, lang):
@@ -419,7 +553,7 @@ class Game:
         self.press(*['DOWN' if down > 0 else 'UP'] * abs(down), 'ENTER'); return self.closed()
 
     def toggle_effects(self):
-        """언어 창의 맨 아랫줄에서 효과음 글자를 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
+        """언어 창의 효과음 글자 줄(아래에서 둘째)에서 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
         self.open_window(); self.press(*['DOWN'] * (len(LANGS) + 1 - self.row()), 'RIGHT', 'ESC'); return self.closed()
 
     def window_size(self):

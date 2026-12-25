@@ -36,7 +36,7 @@ class Player:
         if not self.g.open_window():
             raise AssertionError('F9를 눌러도 언어 창이 뜨지 않는다')
         stay = self.random.random() < 0.3
-        self.g.press(*(['DOWN', 'DOWN', 'RIGHT', 'DOWN', 'Z'] + (['ESC'] if stay else ['UP', 'UP', 'ENTER']) if self.g.row() == self.g.row('ko') else ['DOWN', 'ENTER']))
+        self.g.press(*(['DOWN', 'DOWN', 'RIGHT', 'DOWN', 'Z'] + (['ESC'] if stay else ['UP', 'UP', 'ENTER']) if self.g.row() == self.g.row('ko') else ['DOWN'] * (2 if self.g.row() == self.g.row('ja') else 1) + ['ENTER']))           # 일본어 아래에는 업데이트 확인 줄이 있다
         if not self.g.closed(10):              # 원본도 도입부의 어떤 장면에서는 4초쯤 키를 읽지 않는다
             raise AssertionError('언어를 고른 뒤 게임이 다시 움직이지 않는다')
         self.places.append(place)

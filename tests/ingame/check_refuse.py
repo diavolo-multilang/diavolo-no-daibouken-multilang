@@ -4,7 +4,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from harness import LANGS, Check, Game, available, japanese_codepage, parallel, white
+from harness import LANG_WINDOW, LANGS, Check, Game, available, japanese_codepage, parallel, white
 import analyze
 
 check = Check()
@@ -51,8 +51,11 @@ def bad_lines(folder):
 
 def logged(build):
     lines = []
-    with Game(build, 'log', prepare=lambda folder: lines.append(bad_lines(folder))) as g:
-        g.start().wait_menu(); log = g.log(); n = lines[0]
+
+    def prepare(folder):
+        lines.append(bad_lines(folder)); (folder / 'diavo_lang' / 'settings.ini').write_text('[update]\ncheck=off\n')
+    with Game(build, 'log', prepare=prepare, first=True) as g:      # 이름을 바꾼 번역은 정해 둔 것이 없어 첫 언어 창이 뜬다
+        g.start(); g.wait(lambda: g.window(LANG_WINDOW), 40); g.press('ENTER'); g.wait_menu(); log = g.log(); n = lines[0]
         for what, pattern in (('로더 버전', r'^Diavolo language loader \d'), ('번역 버전', r'^한국어 고친 것\.txt: ko 2026\.\d+\.\d+, \d{4} lines, 3 bad$'),
                               ('잘못된 줄', rf'^한국어 고친 것\.txt line {n + 1}: no tab$'), ('쓸 수 없는 글자', rf'^한국어 고친 것\.txt line {n + 2}: unknown character$'),
                               ('달라진 서식', rf'^한국어 고친 것\.txt line {n + 3}: %s or %d differs from the japanese$'),

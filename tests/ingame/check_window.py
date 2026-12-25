@@ -1,4 +1,4 @@
-"""F9 창: 열고 닫기, 언어와 글꼴과 효과음 글자 고르기, 게임이 멈추는지, 키가 게임으로 새지 않는지"""
+"""F9 창: 열고 닫기, 언어와 글꼴과 효과음 글자 고르기, 업데이트 확인 켜고 끄기, 게임이 멈추는지, 키가 게임으로 새지 않는지"""
 import configparser
 import ctypes as C
 import ctypes.wintypes
@@ -48,7 +48,7 @@ with Game('10', f'window-{os.getpid()}') as g:
     check(g.closed() and text(g) == korean and g.alive(), '창 닫기(Alt+F4): 언어 창만 닫힌다')
 
     # ---- 글꼴과 효과음 글자: 언어 아래의 두 줄. 바꿔도 창은 열려 있다 ----
-    g.open_window(); check(height(g) == 44 + 28 * 3 + 13 + 28 * 2 + 42, f'한국어에서는 언어 셋 아래에 두 줄이 더 있다 (높이 {height(g)})')
+    g.open_window(); check(height(g) == 44 + 28 * 3 + 13 + 28 * 3 + 42, f'한국어에서는 언어 셋 아래에 세 줄이 더 있다 (높이 {height(g)})')
     seen = []
     for key in ('DOWN', 'DOWN', 'RIGHT', 'RIGHT', 'RIGHT', 'LEFT', 'ENTER', 'Z'):
         g.press(key); time.sleep(0.15); seen.append(saved(g).get('font', {}).get('ko')); g.shot(f'window-font-{len(seen)}', LANG_WINDOW)
@@ -63,6 +63,14 @@ with Game('10', f'window-{os.getpid()}') as g:
     check(saved(g)['effects'] == {'ko': 'ko'} and g.window(LANG_WINDOW), '마우스로 눌러도 바뀌고 창은 열려 있다')
     y -= 28 + 14; u32.PostMessageW(h, 0x201, 1, y << 16 | 60); u32.PostMessageW(h, 0x202, 0, y << 16 | 60); time.sleep(0.2)
     check(g.window(LANG_WINDOW) and text(g) == korean, '줄 사이의 선을 눌러도 아무 일이 없다')
+    seen = []
+    for key in ('DOWN', 'ENTER', 'LEFT', 'RIGHT', 'Z'):
+        g.press(key); time.sleep(0.15); seen.append(saved(g)['update']['check'])
+    check(seen == ['off', 'on', 'off', 'on', 'off'] and g.window(LANG_WINDOW), f'업데이트 확인은 Enter, Z, ←→로 켜고 끄며 바로 적는다. 창은 열려 있다 {seen}')
+    y += 28 * 2 + 14; seen = []
+    for _ in range(2):
+        u32.PostMessageW(h, 0x201, 1, y << 16 | 60); u32.PostMessageW(h, 0x202, 0, y << 16 | 60); time.sleep(0.2); seen.append(saved(g)['update']['check'])
+    check(seen == ['on', 'off'] and g.window(LANG_WINDOW), f'업데이트 확인은 마우스로 눌러도 된다 {seen}')
     g.press('DOWN', 'UP', 'ESC'); check(g.closed() and text(g) == korean, 'Esc로 닫으면 고른 것은 그대로고 언어도 그대로다')
 
     state, cursor = g.state(), g.u32(g.addr['cursor'])
@@ -71,10 +79,10 @@ with Game('10', f'window-{os.getpid()}') as g:
     time.sleep(0.5); g.shot('window-after-ja')
     check((g.state(), g.u32(g.addr['cursor'])) == (state, cursor), '창에서 누른 Enter가 게임 메뉴를 움직이지 않는다')
 
-    g.open_window(); g.shot('window-ja', LANG_WINDOW); check(height(g) == 44 + 28 * 3 + 42, '일본어에서는 언어만 있다'); g.press('RIGHT', 'LEFT', 'ENTER')
+    g.open_window(); g.shot('window-ja', LANG_WINDOW); check(height(g) == 44 + 28 * 3 + 13 + 28 + 42, '일본어에서는 언어 아래에 업데이트 확인만 있다'); g.press('RIGHT', 'LEFT', 'ENTER')
     check(g.closed() and text(g) == '冒険に出る'.encode('cp932'), '처음 선택은 지금 언어다')
-    g.open_window(); g.press('DOWN', 'Z')
-    check(g.closed() and text(g) == b'Adventure', '아래로 넘어가면 처음으로 돌아오고, 게임처럼 Z로도 고른다')
+    g.open_window(); g.press('DOWN', 'DOWN', 'Z')
+    check(g.closed() and text(g) == b'Adventure', '맨 아랫줄에서 아래로 넘어가면 처음으로 돌아오고, 게임처럼 Z로도 고른다')
     g.open_window(); g.shot('window-en', LANG_WINDOW); g.press('ESC'); g.closed()
 
     g.open_window(); h = g.window(LANG_WINDOW)
