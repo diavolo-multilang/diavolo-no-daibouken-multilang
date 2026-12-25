@@ -1,8 +1,12 @@
 # Diavolo no Daibouken: multi-language translation
 
-[한국어](README.md)
+[日本語](README.md#日本語) · [한국어](README.md#한국어)
 
 This project adds a language selection to **ディアボロの大冒険 0.16** (Diavolo no Daibouken, "Diavolo's Great Adventure"), a free JoJo's Bizarre Adventure roguelike made by fans. The original Japanese game stays as it is, and you can switch between English, Korean and Japanese while the game is running.
+
+- **We will never make money from this project.** We do not want to cause any trouble over monetization, so nothing is sold, there are no ads, and we do not accept donations. The rights to the game and to the original work belong to their owners.
+- Our first goals are a **complete Korean translation, a complete English translation, and a game that is easier to play**.
+- If the project becomes popular, we plan to add **Traditional Chinese, Simplified Chinese, Spanish and Russian**.
 
 It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` are never changed, and they are not in this repository or in the download.
 

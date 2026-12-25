@@ -1,8 +1,44 @@
 # 디아볼로의 대모험 다국어 번역
 
-[English](README.en.md)
+**ディアボロの大冒険 多言語化プロジェクト · Diavolo no Daibouken: multi-language translation**
 
-무료 게임 「ディアボロの大冒険」 0.16의 **일본어 원본을 그대로 두고**, 게임을 켠 채로 언어를 바꾸게 해 주는 번역 프로젝트입니다. 한국어, 영어, 일본어를 고를 수 있습니다. 번역 파일을 더하면 다른 언어도 나옵니다.
+[日本語](#日本語) · [한국어](#한국어) · [English](#english)
+
+## 日本語
+
+フリーゲーム「ディアボロの大冒険」0.16 を、日本語のオリジナル版はそのままに、韓国語や英語でも遊べるようにする、ファンによる非公式プロジェクトです。
+
+- **収益化は一切行いません。** 収益化をめぐって問題を起こしたくないので、販売も、広告も、寄付の受け付けもしません。ゲームと原作の権利は、それぞれの権利者に帰属します。
+- まずは**完全な韓国語化、完全な英語化、そして遊びやすさの改善**に取り組みます。
+- 多くの方に遊んでいただけるようになれば、**繁体字中国語、簡体字中国語、スペイン語、ロシア語**にも広げる計画です。
+
+使い方は[英語版の README](README.en.md) をご覧ください。
+
+## 한국어
+
+무료 게임 「디아볼로의 대모험」(ディアボロの大冒険) 0.16을 일본어 원본은 그대로 둔 채 한국어와 영어로도 즐길 수 있게 하는, 팬이 만드는 비공식 프로젝트입니다.
+
+- **수익화는 절대 하지 않습니다.** 수익화로 문제를 일으키고 싶지 않습니다. 팔지 않고, 광고를 붙이지 않고, 후원금도 받지 않습니다. 게임과 원작의 권리는 각각의 권리자에게 있습니다.
+- **완전 한글화, 완전 영문화, 편의성 개선**을 가장 먼저 합니다.
+- 프로젝트가 인기를 얻으면 **중국어 번체, 중국어 간체, 스페인어, 러시아어**까지 늘릴 계획입니다.
+
+[쓰는 방법](#쓰는-방법)과 자세한 내용은 아래에 있습니다.
+
+## English
+
+This is an unofficial fan project that lets you play the free game "Diavolo no Daibouken" (ディアボロの大冒険) 0.16 in Korean and English, while the original Japanese game stays as it is.
+
+- **We will never make money from this project.** We do not want to cause any trouble over monetization, so nothing is sold, there are no ads, and we do not accept donations. The rights to the game and to the original work belong to their owners.
+- Our first goals are a **complete Korean translation, a complete English translation, and a game that is easier to play**.
+- If the project becomes popular, we plan to add **Traditional Chinese, Simplified Chinese, Spanish and Russian**.
+
+How to use it and more: [English README](README.en.md).
+
+---
+
+## 지금 되는 것
+
+게임을 켠 채로 한국어, 영어, 일본어를 바꿀 수 있습니다. 번역 파일을 더하면 다른 언어도 나옵니다.
 
 0.16-03과 0.16-10에서 시험했습니다. 원본 `diavo.exe`와 `data.dat`는 바꾸지 않으며, 이 저장소와 배포 파일에도 들어 있지 않습니다.
 
