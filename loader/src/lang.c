@@ -145,8 +145,23 @@ const wchar_t *lang_version(int i) {
 const wchar_t *lang_help(int i) { return lang_label(i, LABEL_HELP); }
 const char *lang_code(int i) { return i ? langs[i].file->code : "ja"; }
 const wchar_t *lang_label(int i, int label) {
-    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language", L"Font", L"SFX text"};
-    static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語"};
+    static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language", L"Font", L"SFX text",
+        L"On", L"Off", L"OK", L"Later", L"Cancel",
+        L"Check for updates", L"Check now", L"A new translation is available", L"Update now", L"Open the GitHub page",
+        L"Your save files are not touched", L"Checking…", L"Downloading…", L"You have the latest translation", L"Could not connect to GitHub",
+        L"The downloaded file is not valid, so it was not installed", L"The files could not be replaced. Nothing was changed", L"This update has to be installed by hand", L"Updated", L"Restart the game",
+        L"Restart the game to use the new translation", L"Files you edited were kept in diavo_lang\\mine", L"Saves from another version were converted for this one", L"The original files are in diavo_lang\\saves", L"Choose a version",
+        L"Each version keeps its own saves"};
+    static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語",
+        [LABEL_ON] = L"オン", [LABEL_OFF] = L"オフ", [LABEL_OK] = L"OK",
+        [LABEL_LATER] = L"あとで", [LABEL_CANCEL] = L"キャンセル", [LABEL_UPDATE_CHECK] = L"更新の確認",
+        [LABEL_UPDATE_ASK] = L"今すぐ確認", [LABEL_UPDATE_FOUND] = L"新しい翻訳があります", [LABEL_UPDATE_DO] = L"今すぐ更新",
+        [LABEL_UPDATE_PAGE] = L"GitHubのページを開く", [LABEL_UPDATE_SAFE] = L"セーブデータには触れません", [LABEL_UPDATE_ASKING] = L"確認中…",
+        [LABEL_UPDATE_GETTING] = L"ダウンロード中…", [LABEL_UPDATE_LATEST] = L"最新の翻訳です", [LABEL_UPDATE_NO_LINE] = L"GitHubに接続できませんでした",
+        [LABEL_UPDATE_BAD] = L"ダウンロードしたファイルが正しくないため、更新しませんでした", [LABEL_UPDATE_BLOCKED] = L"ファイルを置き換えられませんでした。何も変わっていません", [LABEL_UPDATE_BY_HAND] = L"今回の更新は手動で入れる必要があります",
+        [LABEL_UPDATE_DONE] = L"更新しました", [LABEL_UPDATE_RESTART] = L"ゲームを再起動", [LABEL_UPDATE_NEXT] = L"ゲームを再起動すると新しい翻訳になります",
+        [LABEL_UPDATE_MINE] = L"自分で直したファイルは diavo_lang\\mine に残しました", [LABEL_SAVES_DONE] = L"別のバージョンのセーブをこのバージョン用に変換しました", [LABEL_SAVES_KEPT] = L"元のファイルは diavo_lang\\saves にあります",
+        [LABEL_SHELF_TITLE] = L"バージョンを選ぶ", [LABEL_SHELF_NOTE] = L"セーブはバージョンごとに別々です"};
     const wchar_t *own = i ? langs[i].file->labels[label] : JAPANESE[label];
     return own && *own ? own : ENGLISH[label];
 }

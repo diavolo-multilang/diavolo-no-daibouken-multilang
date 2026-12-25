@@ -107,7 +107,7 @@ class Game:
 
     def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False):
         self.build, self.addr, self.music = build, ADDR[build], music
-        base = Path(folder) if folder else Path(tempfile.gettempdir()) / 'diavo-test'
+        base = Path(folder) if folder else Path(tempfile.gettempdir()) / f'diavo-test-{ROOT.name}'
         self.dir = base / f'{build}-{slot}'
         self._fresh_copy(loader, saves)
         if prepare:

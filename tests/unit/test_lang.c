@@ -61,6 +61,8 @@ static void loads_only_translation_files(void) {
     CHECK(!wcscmp(lang_version(KO), L"2026.12.1")); CHECK(!wcscmp(lang_help(KO), L"도움말")); CHECK(!wcscmp(lang_label(KO, LABEL_NAME_TITLE), L"이름 짓기"));
     for (int i = 0; i < LABELS; i++) CHECK(*lang_label(EN, i) && *lang_label(JA, i));                      /* 파일에 없는 말은 영어로 */
     CHECK(!wcscmp(lang_label(KO, LABEL_MENU), L"언어")); CHECK(!wcscmp(lang_label(EN, LABEL_MENU), L"Language")); CHECK(!wcscmp(lang_label(JA, LABEL_MENU), L"言語"));
+    CHECK(!wcscmp(lang_label(JA, LABEL_UPDATE_FOUND), L"新しい翻訳があります")); CHECK(!wcscmp(lang_label(EN, LABEL_SHELF_NOTE), L"Each version keeps its own saves"));
+    for (int i = LABEL_ON; i < LABELS; i++) CHECK(i == LABEL_OK || wcscmp(lang_label(JA, i), lang_label(EN, i)));     /* 일본어에도 창의 말이 모두 있다 */
     CHECK_STR(lang_code(KO), "ko"); CHECK_STR(lang_code(JA), "ja");
     CHECK(lang_version(JA)[0] && lang_help(JA)[0] && lang_help(EN)[0]);
 }

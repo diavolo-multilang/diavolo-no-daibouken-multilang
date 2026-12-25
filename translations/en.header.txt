@@ -10,6 +10,32 @@
 # menu: Language
 # menu_font: Font
 # menu_effects: SFX text
+# on: On
+# off: Off
+# ok: OK
+# later: Later
+# cancel: Cancel
+# update_check: Check for updates
+# update_ask: Check now
+# update_found: A new translation is available
+# update_do: Update now
+# update_page: Open the GitHub page
+# update_safe: Your save files are not touched
+# update_asking: Checking…
+# update_getting: Downloading…
+# update_latest: You have the latest translation
+# update_no_line: Could not connect to GitHub
+# update_bad: The downloaded file is not valid, so it was not installed
+# update_blocked: The files could not be replaced. Nothing was changed
+# update_by_hand: This update has to be installed by hand
+# update_done: Updated
+# update_restart: Restart the game
+# update_next: Restart the game to use the new translation
+# update_mine: Files you edited were kept in diavo_lang\mine
+# saves_done: Saves from another version were converted for this one
+# saves_kept: The original files are in diavo_lang\saves
+# shelf_title: Choose a version
+# shelf_note: Each version keeps its own saves
 #
 # You can edit this file with Notepad. Each line is "Japanese<tab>English".
 # Do not change the Japanese side. A line is replaced only if it matches the text in the game exactly.

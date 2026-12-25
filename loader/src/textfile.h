@@ -8,7 +8,13 @@ typedef struct { char *ja, *text; } TextRow;                  /* 게임에서 �
 typedef struct { int line; const char *reason; } TextError;   /* "no tab", "unknown character" 등 */
 /* 우리 창과 메뉴 줄에 쓰는 말. 머리말의 help, original(「원본」이라는 말), name_title, name_limit, name_help, name_unknown,
    menu(「언어」라는 말), menu_font(「글꼴」), menu_effects(「효과음 글자」). 적지 않은 것은 빈 글이다 */
-enum { LABEL_HELP, LABEL_ORIGINAL, LABEL_NAME_TITLE, LABEL_NAME_LIMIT, LABEL_NAME_HELP, LABEL_NAME_UNKNOWN, LABEL_MENU, LABEL_MENU_FONT, LABEL_MENU_EFFECTS, LABELS };
+enum { LABEL_HELP, LABEL_ORIGINAL, LABEL_NAME_TITLE, LABEL_NAME_LIMIT, LABEL_NAME_HELP, LABEL_NAME_UNKNOWN, LABEL_MENU, LABEL_MENU_FONT, LABEL_MENU_EFFECTS,
+       LABEL_ON, LABEL_OFF, LABEL_OK, LABEL_LATER, LABEL_CANCEL, LABEL_UPDATE_CHECK,
+       LABEL_UPDATE_ASK, LABEL_UPDATE_FOUND, LABEL_UPDATE_DO, LABEL_UPDATE_PAGE, LABEL_UPDATE_SAFE, LABEL_UPDATE_ASKING,
+       LABEL_UPDATE_GETTING, LABEL_UPDATE_LATEST, LABEL_UPDATE_NO_LINE, LABEL_UPDATE_BAD, LABEL_UPDATE_BLOCKED, LABEL_UPDATE_BY_HAND,
+       LABEL_UPDATE_DONE, LABEL_UPDATE_RESTART, LABEL_UPDATE_NEXT, LABEL_UPDATE_MINE, LABEL_SAVES_DONE, LABEL_SAVES_KEPT,
+       LABEL_SHELF_TITLE, LABEL_SHELF_NOTE,
+       LABELS };
 enum { FONTS = 8 };
 typedef struct { wchar_t file[64], name[32]; int size, width, shift; } TextFont;     /* "font: 파일 | 보일 이름"과 바로 아래의 size, width(%), shift(위로 올릴 픽셀) */
 typedef struct {

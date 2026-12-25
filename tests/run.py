@@ -6,6 +6,7 @@ import argparse
 import os
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,6 +31,8 @@ def main():
     opt = ap.parse_args()
 
     import build
+    own = Path(tempfile.gettempdir()) / f'diavo-{ROOT.name}'; own.mkdir(exist_ok=True)       # 다른 작업 폴더에서 함께 돌려도 임시 파일이 섞이지 않게
+    os.environ['TMP'] = os.environ['TEMP'] = str(own)
     for name, folder in devenv.GAMES.items():   # 단위 시험이 읽어 보는 진짜 실행 파일. 없으면 그 시험은 건너뛴다
         os.environ['DIAVO_EXE_' + name.upper()] = str(folder / 'diavo.exe')
     build.generate()

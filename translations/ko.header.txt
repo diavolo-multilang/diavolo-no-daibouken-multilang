@@ -15,6 +15,32 @@
 # menu: 언어
 # menu_font: 글꼴
 # menu_effects: 효과음 글자
+# on: 켬
+# off: 끔
+# ok: 확인
+# later: 나중에
+# cancel: 취소
+# update_check: 업데이트 확인
+# update_ask: 지금 확인
+# update_found: 새 번역이 나왔습니다
+# update_do: 지금 업데이트
+# update_page: GitHub 페이지 열기
+# update_safe: 세이브 파일은 건드리지 않습니다
+# update_asking: 확인하는 중…
+# update_getting: 받는 중…
+# update_latest: 최신 번역입니다
+# update_no_line: GitHub에 연결하지 못했습니다
+# update_bad: 받은 파일이 올바르지 않아 설치하지 않았습니다
+# update_blocked: 파일을 바꾸지 못했습니다. 바뀐 것은 없습니다
+# update_by_hand: 이번 업데이트는 직접 받아야 합니다
+# update_done: 업데이트했습니다
+# update_restart: 게임 다시 켜기
+# update_next: 게임을 껐다 켜면 새 번역으로 바뀝니다
+# update_mine: 직접 고친 파일은 diavo_lang\mine에 두었습니다
+# saves_done: 다른 버전의 세이브를 이 버전에 맞게 바꿨습니다
+# saves_kept: 원래 파일은 diavo_lang\saves에 있습니다
+# shelf_title: 버전 고르기
+# shelf_note: 세이브는 버전마다 따로 저장됩니다
 #
 # 메모장으로 고칠 수 있습니다. 한 줄에 "일본어<탭>한국어"를 적습니다.
 # 일본어 쪽은 고치지 마세요. 게임 안의 문장과 똑같아야 바뀝니다.

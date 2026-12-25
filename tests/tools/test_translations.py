@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from common import STRINGS, tsv
@@ -40,6 +41,15 @@ class RepositoryTable(unittest.TestCase):
     def test_every_language_has_the_same_version(self):         # 묶음의 이름과 F9 창의 버전이 어긋나지 않게
         made = {lang: build.version((STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8')) for lang in tsv.LANGS}
         self.assertEqual(len(set(made.values())), 1, made)
+
+    def test_every_language_has_every_label(self):
+        """빠진 말은 로더가 영어로 채우므로, 창 하나에 두 언어가 섞인다"""
+        source = (STRINGS.parent.parent / 'loader' / 'src' / 'textfile.c').read_text(encoding='utf-8')
+        keys = re.findall(r'L"(\w+)"', re.search(r'LABEL_KEYS\[LABELS\] = \{(.+?)\};', source, re.S)[1])
+        self.assertGreater(len(keys), 30)
+        for lang in tsv.LANGS:
+            found = dict(re.findall(r'^# (\w+): (.+)', (STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8'), re.M))
+            self.assertEqual([k for k in keys if not found.get(k)], [], lang)
 
     def test_every_language_is_complete(self):
         left = {'en': ('e435e29c', '8c046350')}                 # 사람이 옮기도록 비워 둔 줄. 게임에는 원문이 나온다
