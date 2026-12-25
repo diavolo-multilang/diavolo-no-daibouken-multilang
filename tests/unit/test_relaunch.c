@@ -74,6 +74,17 @@ static void puts_its_own_environment_back(void) {
     get(L"DIAVO_AFTER", now, 32); CHECK(!wcscmp(now, L"keep"));
     SetEnvironmentVariableW(L"DIAVO_AFTER", NULL);
 }
+static void puts_back_a_value_of_any_length(void) {
+    static wchar_t long_one[600], now[600]; static const int LENGTHS[] = {31, 32, 40, 599};
+    for (int i = 0; i < 4; i++) {
+        for (int c = 0; c < LENGTHS[i]; c++) long_one[c] = L'7';
+        long_one[LENGTHS[i]] = 0; SetEnvironmentVariableW(L"DIAVO_AFTER", long_one);
+        CHECK(!relaunch(L"C:\\no such folder\\diavo.exe"));
+        get(L"DIAVO_AFTER", now, 600); CHECK(!wcscmp(now, long_one));
+    }
+    SetEnvironmentVariableW(L"DIAVO_AFTER", L""); CHECK(!relaunch(L"C:\\no such folder\\diavo.exe")); CHECK(has(L"DIAVO_AFTER"));
+    SetEnvironmentVariableW(L"DIAVO_AFTER", NULL); CHECK(!relaunch(L"C:\\no such folder\\diavo.exe")); CHECK(!has(L"DIAVO_AFTER"));
+}
 /* 켜는 쪽이 끝난 뒤에야 새로 켠 것이 움직이는지, 그 폴더에서 켜지는지. 결과는 새로 켠 것이 파일에 적는다 */
 static void starts_the_program_to_wait_for_us(void) {
     wchar_t temp[MAX_PATH]; GetTempPathW(MAX_PATH, temp);
@@ -121,6 +132,6 @@ int main(void) {
     if (has(L"DIAVO_AFTER")) return 0;                /* 맡은 일 없이 켜졌다. 시험을 되풀이하면 끝없이 늘어난다 */
     GetTempPathW(MAX_PATH, result); wcscat(result, L"diavo-relaunch-result.txt");
     RUN(waits_for_the_process_named_in_the_environment) RUN(gives_up_after_the_limit) RUN(does_nothing_with_what_is_not_a_process_id) RUN(does_not_wait_for_what_has_ended)
-    RUN(does_not_start_what_is_not_there) RUN(puts_its_own_environment_back) RUN(starts_the_program_to_wait_for_us)
+    RUN(does_not_start_what_is_not_there) RUN(puts_its_own_environment_back) RUN(puts_back_a_value_of_any_length) RUN(starts_the_program_to_wait_for_us)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;
 }

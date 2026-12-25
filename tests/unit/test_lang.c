@@ -76,7 +76,7 @@ static void starts_with_the_windows_language_and_remembers_the_choice(void) {
     lang_use(EN); CHECK_INT(lang_current(), EN); CHECK_INT(lang_first(0x0412), KO);                       /* 직접 고른 것만 적어 둔다 */
     CHECK(!wcscmp(lang_version(JA), L"original")); lang_use(KO); CHECK(!wcscmp(lang_version(JA), L"원본"));       /* 지금 언어로 보여 준다 */
     lang_choose(PICK_LANGUAGE, JA); CHECK(!wcscmp(lang_version(JA), L"オリジナル")); CHECK_INT(lang_current(), JA); CHECK_INT(lang_first(0x0412), JA);                       /* 고른 일본어가 이긴다 */
-    lang_choose(PICK_LANGUAGE, KO); CHECK_INT(lang_current(), KO); CHECK_INT(lang_first(0x0411), KO); CHECK(strstr(read_file(L"settings.ini"), "ko"));
+    lang_choose(PICK_LANGUAGE, KO); CHECK_INT(lang_current(), KO); CHECK_INT(lang_first(0x0411), KO); wchar_t now[64]; settings_read(L"loader", L"language", now); CHECK(!wcscmp(now, L"ko"));
     write_file(L"settings.ini", "[loader]\r\nlanguage=gone\r\n"); CHECK_INT(lang_first(0x0412), KO);     /* 지워진 언어 */
 }
 static void changes_the_texts_in_pictures_too(void) {
@@ -143,8 +143,17 @@ static void keeps_the_decision_when_it_cannot_be_saved(void) {
     lang_choose(PICK_LANGUAGE, EN); CHECK_INT(lang_first(0x0409), EN);                                     /* 그 뒤에 고른 것이 이긴다 */
     SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL);
 }
+/* 머리말만 남고 줄이 깨진 파일을 읽어 들인 것으로 치면, 그 언어로 정한 사람에게 첫 창도 안내도 없이 일본어만 보인다 */
+static void does_not_load_a_translation_without_a_line(void) {
+    wchar_t sub[MAX_PATH], keep[MAX_PATH]; wcscpy(keep, folder); swprintf(sub, MAX_PATH, L"%lsempty\\", folder); CreateDirectoryW(sub, NULL); wcscpy(folder, sub);
+    write_file(L"de.txt", "# language: de\n# name: Deutsch\n"); write_file(L"ko.txt", "# language: ko\n# name: 한국어\n탭이 없는 줄\nGARBAGE\n");
+    write_file(L"en.txt", "# language: en\n# name: English\nあ\ta\n");
+    int before = lang_count(); CHECK_INT(lang_load_all(folder), before + 1); CHECK(!wcscmp(lang_name(before), L"English"));
+    wcscpy(folder, keep);
+    CHECK(strstr(read_file(L"log.txt"), "de.txt: no usable line, not loaded")); CHECK(strstr(read_file(L"log.txt"), "ko.txt: no usable line, not loaded"));
+}
 TEST_MAIN(RUN(follows_the_windows_language) RUN(loads_only_translation_files) RUN(reports_bad_lines_with_their_numbers)
           RUN(starts_with_the_windows_language_and_remembers_the_choice) RUN(changes_the_texts_in_pictures_too)
           RUN(offers_only_what_can_be_chosen) RUN(changes_the_font_at_once) RUN(changes_only_the_sound_effects)
           RUN(works_when_the_choice_cannot_be_saved) RUN(goes_to_the_next_language_and_round_to_the_first) RUN(remembers_the_font_and_the_sound_effects)
-          RUN(knows_whether_a_language_was_chosen) RUN(decides_without_changing_the_screen) RUN(keeps_the_decision_when_it_cannot_be_saved))
+          RUN(knows_whether_a_language_was_chosen) RUN(decides_without_changing_the_screen) RUN(keeps_the_decision_when_it_cannot_be_saved) RUN(does_not_load_a_translation_without_a_line))

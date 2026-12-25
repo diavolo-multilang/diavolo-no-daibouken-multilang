@@ -41,7 +41,8 @@ static void load(const wchar_t *name) {
     size_t size; void *bytes = file_read(in_folder(name), &size);
     const TextFile *f = bytes ? textfile_parse(bytes, size) : NULL;
     free(bytes);
-    if (!f || count == 64 || strings_add(f) != count) return;       /* 안내문처럼 번역 파일이 아닌 것도 있다 */
+    if (f && !f->count) log_line("%ls: no usable line, not loaded", name);    /* 읽어 들이면 첫 창도 안내도 없이 일본어만 보인다 */
+    if (!f || !f->count || count == 64 || strings_add(f) != count) return;       /* 안내문처럼 번역 파일이 아닌 것도 있다 */
     langs[count].file = f;
     wcsncpy(langs[count].id, name, 63); *wcsrchr(langs[count].id, L'.') = 0;
     log_line("%ls: %s %ls, %d lines, %d bad", name, f->code, f->version, f->count, f->error_count);

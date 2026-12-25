@@ -7,14 +7,17 @@ import ctypes.wintypes as W
 import sys
 import time
 
-from harness import LANG_WINDOW, SLOW, Check, Game, available, k32, parallel, u32
+from harness import LANG_WINDOW, SLOW, Check, Game, available, ini_text, k32, parallel, u32
 
 check = Check()
 KOREAN_UI = C.windll.kernel32.GetUserDefaultUILanguage() & 0x3ff == 0x12      # 첫 창의 커서는 Windows 언어를 따른다
 
 
 def saved(g):
-    ini = configparser.ConfigParser(); ini.read(g.dir / 'diavo_lang' / 'settings.ini'); return {s: dict(ini[s]) for s in ini.sections()}
+    path = g.dir / 'diavo_lang' / 'settings.ini'; ini = configparser.ConfigParser()
+    if path.exists():
+        ini.read_string(ini_text(path)[0])
+    return {s: dict(ini[s]) for s in ini.sections()}
 
 
 def told(g, section, key, value):
@@ -98,7 +101,7 @@ def first_start(build):
         say(on and told(g, 'update', 'check', 'off'), '←→로도 켜고 끈다')
         g.press('UP', 'ENTER')                                             # 업데이트 확인 → 日本語
         say(started(g), '언어를 고르면 닫히고 게임이 켜진다')
-        say(saved(g) == {'loader': {'language': 'ja'}, 'update': {'check': 'off'}}, f'고른 것을 적는다 {saved(g)}')
+        say(saved(g) == {'loader': {'language': 'ja'}, 'update': {'check': 'off'}} and ini.read_bytes()[:2] == b'\xff\xfe', f'고른 것을 적는다. 새 파일은 UTF-16이다 {saved(g)}')
         g.wait_menu()
         say(title_rows(g) == ('冒険に出る', '言語: 日本語') and g.log().count('language: ') == 1 and 'language: ja' in g.log(), f'처음 화면부터 고른 언어다 {title_rows(g)}')
         g.shot(f'first-{build}-title-ja')

@@ -114,9 +114,17 @@ def image_of(pid):
     h = k32.OpenProcess(0x1000, False, pid)          # QUERY_LIMITED_INFORMATION
     if not h:
         return None
-    name = C.create_unicode_buffer(1024); size = W.DWORD(1024); ok = k32.QueryFullProcessImageNameW(h, 0, name, C.byref(size))
-    k32.CloseHandle(h)
-    return name.value if ok else None
+    try:
+        name = C.create_unicode_buffer(1024); size = W.DWORD(1024)
+        return name.value if k32.QueryFullProcessImageNameW(h, 0, name, C.byref(size)) else None
+    finally:
+        k32.CloseHandle(h)
+
+
+def ini_text(path):
+    """settings.ini의 글과 그 문자 코드. 로더가 만든 것은 UTF-16이다. 나머지는 바이트를 그대로 돌려놓을 수 있게 latin-1로 푼다"""
+    data = path.read_bytes(); code = 'utf-16' if data.startswith(b'\xff\xfe') else 'latin-1'
+    return data.decode(code), code
 
 
 def delete(folder):
@@ -183,12 +191,12 @@ class Game:
         if not ini.exists():
             ini.write_bytes(b'[loader]\r\nlanguage=ko\r\n[update]\r\ncheck=off\r\n')
             return
-        text = ini.read_bytes()
-        if re.search(rb'(?im)^check[ \t]*=', text):
+        text, code = ini_text(ini)
+        if re.search(r'(?im)^check[ \t]*=', text):
             return
-        head = re.search(rb'(?im)^\[update\][ \t\r]*$', text)
-        text = text[:head.end()] + b'\ncheck=off' + text[head.end():] if head else text + b'\r\n[update]\r\ncheck=off\r\n'
-        mode = ini.stat().st_mode; os.chmod(ini, stat.S_IWRITE); ini.write_bytes(text); os.chmod(ini, mode)
+        head = re.search(r'(?im)^\[update\][ \t\r]*$', text)
+        text = text[:head.end()] + '\ncheck=off' + text[head.end():] if head else text + '\r\n[update]\r\ncheck=off\r\n'
+        mode = ini.stat().st_mode; os.chmod(ini, stat.S_IWRITE); ini.write_bytes(text.encode(code)); os.chmod(ini, mode)
 
     # ---- 실행 ----
     def spawn(self, env=None):
@@ -199,7 +207,7 @@ class Game:
         if not k32.CreateProcessW(str(self.exe), None, None, None, False, flags, block, str(self.exe.parent), C.byref(si), C.byref(pi)):
             raise C.WinError(C.get_last_error())
         if not k32.AssignProcessToJobObject(self.job, pi.process):
-            error = C.get_last_error(); k32.TerminateProcess(pi.process, 0); raise C.WinError(error)
+            error = C.get_last_error(); k32.TerminateProcess(pi.process, 0); self._release(pi); raise C.WinError(error)
         return pi
 
     def start(self, patch=None, exe=None, build=None):
@@ -234,16 +242,18 @@ class Game:
         if not handle:
             raise C.WinError(C.get_last_error())
         self.pi = PROCESS_INFORMATION(handle, None, pid, 0); self.seen.add(pid)
-        nt.NtSuspendProcess(handle)             # 돌고 있는 코드를 고치는 동안 멈춘다
         try:
-            self._attach()
-        finally:
-            nt.NtResumeProcess(handle)
-        threading.Thread(target=self._mute, daemon=True).start()
-        if old:                                 # 새것은 그동안 앞의 것을 기다리고 있다
-            if k32.WaitForSingleObject(old.process, int(max(0, end - time.time()) * 1000)):
+            nt.NtSuspendProcess(handle)         # 돌고 있는 코드를 고치는 동안 멈춘다
+            try:
+                self._attach()
+            finally:
+                nt.NtResumeProcess(handle)
+            threading.Thread(target=self._mute, daemon=True).start()
+            if old and k32.WaitForSingleObject(old.process, int(max(0, end - time.time()) * 1000)):      # 새것은 그동안 앞의 것을 기다리고 있다
                 raise AssertionError('앞의 게임이 끝나지 않는다')
-            self._release(old)
+        finally:
+            if old:                             # 도중에 실패해도 앞의 것의 손잡이를 남기지 않는다. 프로세스는 close가 끈다
+                self._release(old)
         self._hush()
         return self
 
@@ -334,13 +344,15 @@ class Game:
     def close(self):
         """이 복사본에서 켠 게임을 모두 끈다. 게임이 스스로 다시 켠 것도"""
         running = [h for p in self._running() if (h := k32.OpenProcess(0x100000, False, p))]        # SYNCHRONIZE
-        k32.TerminateJobObject(self.job, 0)
-        for h in running + ([self.pi.process] if self.pi else []):
-            k32.WaitForSingleObject(h, SLOW * 1000)
-        for h in running:
-            k32.CloseHandle(h)
-        if self.pi:
-            self._release(self.pi); self.pi = None
+        try:
+            k32.TerminateJobObject(self.job, 0)
+            for h in running + ([self.pi.process] if self.pi else []):
+                k32.WaitForSingleObject(h, SLOW * 1000)
+        finally:
+            for h in running:
+                k32.CloseHandle(h)
+            if self.pi:
+                self._release(self.pi); self.pi = None
 
     def quit(self, timeout=SLOW):
         """창을 닫아 정상으로 끝낸다. 강제로 끄면 게임이 00.dat를 빈 채로 남겨 다음에 키가 먹지 않는다"""
