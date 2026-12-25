@@ -1,13 +1,16 @@
 /* 세이브 바꾸기. -10(한 칸 80바이트)과 -03(한 칸 76바이트)의 세이브는 300칸만 다르고, 나머지 바이트는 그대로 옮긴다. */
 #include "saves.h"
 #include "file.h"
+#include "log.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { SAVE_AT = 108566, SAVE_ROWS = 300, SAVE_BIG = 299006, SAVE_SMALL = 297806, SAVE_SLOTS = 3 };   /* SAVE_AT: 조각 앞 30개의 합 */
+enum { SAVE_AT = 108566, SAVE_ROWS = 300, SAVE_BIG = 299006, SAVE_SMALL = 297806, SAVE_SLOTS = 3,
+       SAVE_BACKUPS = SAVE_SLOTS * 3, SAVE_WAIT_MS = 10000 };   /* SAVE_AT: 조각 앞 30개의 합. 백업은 칸마다 세 개까지 */
 typedef struct { int slot; size_t size, out_size; unsigned char *data, *out; } Job;                 /* 바꿀 세이브 한 칸 */
-typedef struct { wchar_t path[SAVE_SLOTS * 3][MAX_PATH]; int count, leaf_new; } Made;               /* 이번에 새로 만든 백업. 실패하면 지운다 */
+/* 이번에 만든 백업과 처음 만든 가장 위의 폴더. 실패하면 백업을 지우고 폴더는 비었을 때만 지운다 */
+typedef struct { wchar_t path[SAVE_BACKUPS][MAX_PATH]; int count; wchar_t top[MAX_PATH]; int top_new; } Made;
 
 static int needs(size_t size, int record) { return (size == SAVE_SMALL && record == 80) || (size == SAVE_BIG && record == 76); }
 
@@ -41,69 +44,117 @@ unsigned char *saves_convert(const unsigned char *data, size_t size, int record,
     return out;
 }
 
-/* 폴더(\로 끝난다) + 0N + 꼬리 */
+/* 폴더(\로 끝난다) + 0N + 꼬리. 경로가 MAX_PATH에 들어가지 않으면 0 */
 static int name_of(wchar_t *out, const wchar_t *folder, int slot, const wchar_t *tail) {
     int n = swprintf(out, MAX_PATH, L"%ls0%d%ls", folder, slot, tail);
     return n > 0 && n < MAX_PATH;
 }
-static long long size_of(const wchar_t *path) {                                         /* 없으면 -1 */
+/* 파일 크기. 있으면 1(*size에 넣는다), 없으면 0, 알 수 없으면 -1 */
+static int size_of(const wchar_t *path, long long *size) {
     WIN32_FILE_ATTRIBUTE_DATA d;
-    if (!GetFileAttributesExW(path, GetFileExInfoStandard, &d)) return -1;
-    return (long long)d.nFileSizeHigh << 32 | d.nFileSizeLow;
+    if (!GetFileAttributesExW(path, GetFileExInfoStandard, &d)) {
+        DWORD e = GetLastError();
+        return e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND ? 0 : -1;
+    }
+    *size = (long long)d.nFileSizeHigh << 32 | d.nFileSizeLow;
+    return 1;
 }
-/* 쓸 수 있는 파일인지. 읽기 전용이거나 다른 프로그램이 열고 있으면 0. 파일은 바뀌지 않는다 */
+/* 바꿀 수 있는 파일인지 본다. 다른 프로그램이 조금이라도 열고 있으면(공유 0으로 열리지 않으면) 0. 파일은 바뀌지 않는다 */
 static int writable(const wchar_t *path) {
-    HANDLE f = CreateFileW(path, GENERIC_WRITE | DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    HANDLE f = CreateFileW(path, GENERIC_WRITE | DELETE, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return 0;
     CloseHandle(f);
     return 1;
 }
 static void unslash(wchar_t *p) { size_t n = wcslen(p); if (n > 1 && p[n - 1] == '\\') p[n - 1] = 0; }
-/* 없는 폴더를 위에서부터 만든다. 만든 뒤 폴더가 아니면 0 */
-static int make_folders(const wchar_t *path) {
+/* 끝의 \를 뗀 폴더 이름. MAX_PATH를 넘으면 0이고 leaf에는 아무것도 쓰지 않는다 */
+static int leaf_of(wchar_t *leaf, const wchar_t *kept) {
+    if (wcslen(kept) >= MAX_PATH) return 0;
+    wcscpy(leaf, kept); unslash(leaf);
+    return 1;
+}
+/* 없는 폴더를 위에서부터 만든다. 처음 만든 가장 위의 폴더는 made->top에 적는다. 만든 뒤 폴더가 아니면 0 */
+static int make_folders(const wchar_t *path, Made *made) {
     wchar_t at[MAX_PATH];
-    if (wcslen(path) >= MAX_PATH) return 0;
-    wcscpy(at, path); unslash(at);
+    if (!leaf_of(at, path)) return 0;
     for (size_t i = 1, n = wcslen(at); i <= n; i++) {
         if (i < n && at[i] != '\\') continue;
-        wchar_t keep = at[i]; at[i] = 0; CreateDirectoryW(at, NULL); at[i] = keep;
+        wchar_t keep = at[i]; at[i] = 0;
+        if (CreateDirectoryW(at, NULL) && !made->top_new) { wcscpy(made->top, at); made->top_new = 1; }
+        at[i] = keep;
     }
     DWORD attr = GetFileAttributesW(at);
     return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
-/* 백업 한 파일. 원본이 없으면 건너뛴다. 이미 있는 백업은 덮어쓰지 않는다(남의 파일일 수 있다) */
-static int copy_one(const wchar_t *from, const wchar_t *to, Made *made) {
-    long long size = size_of(from);
-    if (size < 0) return 1;
-    if (!CopyFileW(from, to, TRUE)) return 0;
-    wcscpy(made->path[made->count++], to);
-    return size_of(to) == size;
+/* 백업 한 파일. 이미 있는 파일은 건드리지 않고 0. 쓴 뒤에는 크기를 다시 재서 다른 것이면 0 */
+static int backup_one(const SavesIo *io, const wchar_t *to, const unsigned char *data, size_t size, Made *made) {
+    long long now = 0;
+    if (size_of(to, &now) != 0 || made->count >= SAVE_BACKUPS) return 0;
+    wcscpy(made->path[made->count++], to);                                              /* 쓰다 실패해도 부분 파일을 지울 수 있게 먼저 적는다 */
+    if (!io->write(to, data, size, 0)) return 0;
+    return size_of(to, &now) == 1 && now == (long long)size;
 }
-/* 이번에 만든 백업을 지운다. 새로 만든 폴더는 비었을 때만 지운다 */
+/* 원래 파일과 보조 파일(n.dat, e.dat)을 kept에 백업한다. 슬롯 파일은 계획할 때 읽은 바이트를 그대로 쓴다. 없는 보조 파일은 건너뛴다 */
+static int backups(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, const Job *jobs, int n, Made *made) {
+    static const wchar_t *const tails[] = {L".dat", L"n.dat", L"e.dat"};
+    for (int i = 0; i < n; i++)
+        for (int t = 0; t < 3; t++) {
+            wchar_t from[MAX_PATH], to[MAX_PATH]; long long now = 0; size_t len = 0; unsigned char *bytes = jobs[i].data;
+            if (!name_of(from, folder, jobs[i].slot, tails[t]) || !name_of(to, kept, jobs[i].slot, tails[t])) return 0;
+            if (t == 0) len = jobs[i].size;
+            else {
+                int st = size_of(from, &now);
+                if (st < 0) return 0;
+                if (st == 0) continue;
+                bytes = file_read(from, &len);
+                if (!bytes) return 0;
+            }
+            int ok = backup_one(io, to, bytes, len, made);
+            if (t) free(bytes);
+            if (!ok) return 0;
+        }
+    return 1;
+}
+/* 이번에 만든 백업을 지운다. 우리가 만든 폴더는 비었을 때만 위로 지운다 */
 static void undo(const Made *made, const wchar_t *leaf) {
     for (int i = made->count; i-- > 0;) { SetFileAttributesW(made->path[i], FILE_ATTRIBUTE_NORMAL); DeleteFileW(made->path[i]); }
-    if (made->leaf_new) RemoveDirectoryW(leaf);
+    if (!made->top_new) return;
+    wchar_t at[MAX_PATH];
+    wcscpy(at, leaf);
+    for (;;) {
+        RemoveDirectoryW(at);
+        if (!wcscmp(at, made->top)) break;
+        wchar_t *cut = wcsrchr(at, L'\\');
+        if (!cut) break;
+        *cut = 0;
+    }
 }
-/* 새 파일을 쓰고 디스크까지 내린다. 있던 파일은 덮어쓴다(임시 이름이라서) */
-static int write_all(const wchar_t *path, const unsigned char *data, size_t size) {
-    DWORD got = 0;
-    HANDLE f = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+/* 파일 하나를 쓰고 디스크까지 내린다. temp이면 남아 있던 파일을 먼저 지운다(임시 이름이라 지워도 된다). 있는 파일은 덮지 않는다 */
+static int write_file(const wchar_t *path, const unsigned char *data, size_t size, int temp) {
+    DWORD got = 0; int ok;
+    if (temp) { SetFileAttributesW(path, FILE_ATTRIBUTE_NORMAL); DeleteFileW(path); }
+    HANDLE f = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE) return 0;
-    int ok = WriteFile(f, data, (DWORD)size, &got, NULL) && got == size && FlushFileBuffers(f);
+    ok = WriteFile(f, data, (DWORD)size, &got, NULL) && got == size && FlushFileBuffers(f);
     return CloseHandle(f) && ok;
 }
+static int move_file(const wchar_t *from, const wchar_t *to) { return MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH); }
+const SavesIo saves_real_io = {write_file, move_file};
 
 static void release(Job *jobs, int n) { for (int i = 0; i < n; i++) { free(jobs[i].data); free(jobs[i].out); } }
 
-/* 세 칸을 읽고 바꿀 것을 메모리에서 미리 바꾼다. 파일은 쓰지 않는다. 실패하면 -1 */
+/* 세 칸을 읽고 바꿀 것을 메모리에서 미리 바꾼다. 파일은 쓰지 않는다. 실패하면 -1이고 메모리는 비운다.
+   없는 칸은 건너뛴다. 크기가 다른 버전의 것이면 건드리지 않는다. 같은 크기인데 못 읽으면 -1이다 */
 static int plan(const wchar_t *folder, int record, Job *jobs) {
     int n = 0;
     for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
-        wchar_t path[MAX_PATH]; size_t size = 0; unsigned char *data;
+        wchar_t path[MAX_PATH]; long long now = 0; size_t size = 0; unsigned char *data;
         if (!name_of(path, folder, slot, L".dat")) { release(jobs, n); return -1; }
+        int st = size_of(path, &now);
+        if (st < 0) { release(jobs, n); return -1; }
+        if (st == 0 || !needs((size_t)now, record)) continue;
         data = file_read(path, &size);
-        if (!data) continue;                                                            /* 없거나 읽지 못한 칸은 건드리지 않는다 */
-        if (!needs(size, record)) { free(data); continue; }
+        if (!data || size != (size_t)now) { free(data); release(jobs, n); return -1; }
         Job *j = &jobs[n++];
         *j = (Job){slot, size, 0, data, NULL};
         j->out = saves_convert(data, size, record, &j->out_size);
@@ -112,37 +163,46 @@ static int plan(const wchar_t *folder, int record, Job *jobs) {
     return n;
 }
 
-/* 백업 → 임시 파일 쓰기 → 바꾸기 순서로 한다. 바꾸기 전에 실패하면 백업도 지워서 아무것도 남기지 않는다 */
-static int apply(const wchar_t *folder, const wchar_t *kept, const Job *jobs, int n) {
-    static const wchar_t *const tails[] = {L".dat", L"n.dat", L"e.dat"};
+/* 백업 → 임시 파일 쓰기 → 바꾸기 순서다. 바꾸기에 실패하면 바꾼 칸을 메모리의 원래 바이트로 되돌리고 백업을 지운다.
+   되돌리지 못하면 백업을 남기고 로그를 한 줄 쓴다 */
+static int apply(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, const Job *jobs, int n) {
     wchar_t leaf[MAX_PATH], path[SAVE_SLOTS][MAX_PATH], tmp[SAVE_SLOTS][MAX_PATH];
-    Made made = {0}; int ok = 1, replaced = 0;
+    Made made = {0}; int replaced = 0, back = 1;
+    if (!leaf_of(leaf, kept)) return -1;                                                 /* 길이를 본 뒤에야 어느 것도 복사한다 */
     for (int i = 0; i < n; i++) {
         if (!name_of(path[i], folder, jobs[i].slot, L".dat") || !writable(path[i])) return -1;
         if (!name_of(tmp[i], folder, jobs[i].slot, L".dat.tmp")) return -1;
     }
-    wcscpy(leaf, kept); unslash(leaf);
-    made.leaf_new = GetFileAttributesW(leaf) == INVALID_FILE_ATTRIBUTES;
-    if (!make_folders(kept)) return -1;
-    for (int i = 0; ok && i < n; i++)
-        for (int t = 0; ok && t < 3; t++) {
-            wchar_t from[MAX_PATH], to[MAX_PATH];
-            ok = name_of(from, folder, jobs[i].slot, tails[t]) && name_of(to, kept, jobs[i].slot, tails[t]) && copy_one(from, to, &made);
-        }
-    if (!ok) { undo(&made, leaf); return -1; }
-    for (int i = 0; ok && i < n; i++) ok = write_all(tmp[i], jobs[i].out, jobs[i].out_size);
-    for (int i = 0; ok && i < n; i++) { ok = MoveFileExW(tmp[i], path[i], MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH); replaced += ok; }
-    for (int i = 0; i < n; i++) DeleteFileW(tmp[i]);                                    /* 바꾸지 못한 임시 파일은 남기지 않는다 */
-    if (ok) return n;
-    if (!replaced) undo(&made, leaf);                                                   /* 하나라도 바뀌었으면 백업을 남긴다. 바뀐 것의 원래 파일이다 */
+    if (!make_folders(kept, &made) || !backups(io, folder, kept, jobs, n, &made)) { undo(&made, leaf); return -1; }
+    int written = 0;
+    while (written < n && io->write(tmp[written], jobs[written].out, jobs[written].out_size, 1)) written++;
+    if (written == n) {
+        for (; replaced < n; replaced++) if (!io->move(tmp[replaced], path[replaced])) break;
+        if (replaced == n) return n;                                                     /* 다 바꿨다. 백업은 kept에 남는다 */
+    }
+    for (int i = replaced; i < n; i++) DeleteFileW(tmp[i]);                              /* 바꾸지 못한 임시 파일만 지운다. 바꾼 것은 이름이 없어졌다 */
+    for (int i = 0; i < replaced; i++) {                                                 /* 바꾼 칸을 메모리의 원래 바이트로 되돌린다 */
+        if (io->write(tmp[i], jobs[i].data, jobs[i].size, 1) && io->move(tmp[i], path[i])) continue;
+        back = 0; DeleteFileW(tmp[i]);
+    }
+    if (back) { undo(&made, leaf); return -1; }
+    log_line("saves: a replaced save could not be put back; the originals are in the kept folder");
     return -1;
 }
 
-int saves_fix(const wchar_t *folder, const wchar_t *kept, int record) {
-    Job jobs[SAVE_SLOTS];
-    int n = plan(folder, record, jobs), done;
-    if (n <= 0) return n;                                                               /* 0이면 바꿀 것이 없고, -1이면 읽지 못했다 */
-    done = apply(folder, kept, jobs, n);
-    release(jobs, n);
+/* 세이브 바꾸기 한 번. 이름 있는 mutex로 나란히 부르는 것을 막는다. 10초 안에 얻지 못하면 -1 */
+int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io) {
+    Job jobs[SAVE_SLOTS]; int n, done; DWORD waited;
+    if (record != 80 && record != 76) return 0;                                          /* 바꿀 것이 없다. 경로는 건드리지 않는다 */
+    HANDLE m = CreateMutexW(NULL, FALSE, L"Local\\diavo-saves");
+    if (!m) return -1;
+    waited = WaitForSingleObject(m, SAVE_WAIT_MS);
+    if (waited != WAIT_OBJECT_0 && waited != WAIT_ABANDONED) { CloseHandle(m); return -1; }
+    n = plan(folder, record, jobs);
+    if (n > 0) { done = apply(io, folder, kept, jobs, n); release(jobs, n); }
+    else done = n;
+    ReleaseMutex(m); CloseHandle(m);
     return done;
 }
+
+int saves_fix(const wchar_t *folder, const wchar_t *kept, int record) { return saves_fix_with(folder, kept, record, &saves_real_io); }

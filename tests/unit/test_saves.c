@@ -124,6 +124,9 @@ static void make_old(const wchar_t *dir, const wchar_t *name) {
     if (h != INVALID_HANDLE_VALUE) { SetFileTime(h, NULL, NULL, &OLD); CloseHandle(h); }
 }
 static void lock(const wchar_t *dir, const wchar_t *name, int on) { wchar_t p[MAX_PATH]; path_of(p, dir, name); SetFileAttributesW(p, on ? FILE_ATTRIBUTE_READONLY : FILE_ATTRIBUTE_NORMAL); }
+static void drop(const wchar_t *dir, const wchar_t *name) { wchar_t p[MAX_PATH]; path_of(p, dir, name); SetFileAttributesW(p, FILE_ATTRIBUTE_NORMAL); DeleteFileW(p); }
+/* 600칸짜리 폴더 이름. 경로가 MAX_PATH보다 길다 */
+static void long_dir(wchar_t *out, size_t n) { for (size_t i = 0; i + 2 < n; i++) out[i] = L'z'; out[n - 2] = L'\\'; out[n - 1] = 0; }
 
 /* 01은 -03이고 01n.dat이 없다. 02는 -10이라 바꿀 것이 없다. 03은 -03이고 03n.dat이 있다. 00, 04, 05는 세이브가 아니다 */
 static void mixed(const wchar_t *save) {
@@ -205,16 +208,167 @@ static void kept_that_cannot_be_made(void) {
     CHECK(same(base, L"blocker", tag, 4)); CHECK(!exists(save, L"01.dat.tmp"));
 }
 
+/* 다른 프로그램이 임시 파일을 열고 있다. 지울 수도 쓸 수도 없다 */
 static void a_temp_that_cannot_be_written(void) {
-    wchar_t save[MAX_PATH], kept[MAX_PATH];
-    scene(save, kept); put(save, L"03.dat.tmp", tag, 4); lock(save, L"03.dat.tmp", 1);          /* 03의 임시 파일을 쓸 수 없다 */
+    wchar_t save[MAX_PATH], kept[MAX_PATH], p[MAX_PATH]; HANDLE h;
+    scene(save, kept); put(save, L"03.dat.tmp", tag, 4); path_of(p, save, L"03.dat.tmp");
+    h = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
     CHECK_INT(saves_fix(save, kept, 80), -1);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
     CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL));
     CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(kept, L"01.dat")); CHECK(!exists(kept, L"03.dat"));
     CHECK(!exists(base, L"kept\\2026-12-26 153012"));                                           /* 새로 만든 폴더는 지운다 */
+    CHECK(!exists(base, L"kept"));                                                              /* 그 위에 우리가 만든 폴더도 지운다 */
+}
+
+/* 지난번에 남은 숨은 읽기 전용 임시 파일은 지우고 다시 쓴다 */
+static void a_leftover_temp_is_cleared_before_writing(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], p[MAX_PATH];
+    scene(save, kept); put(save, L"01.dat.tmp", tag, 4); path_of(p, save, L"01.dat.tmp");
+    SetFileAttributesW(p, FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN);
+    CHECK_INT(saves_fix(save, kept, 80), 2);
+    widen_file(a, want); CHECK(same(save, L"01.dat", want, SAVE_BIG)); CHECK(!exists(save, L"01.dat.tmp"));
+}
+
+/* 두 번 부르기: 두 번째가 첫 번째 일이 끝나기 전에 들어와도 두 번 바꾸지 않는다 */
+typedef struct { const wchar_t *save, *kept; int delay, result; } Start;
+static DWORD WINAPI start_fix(void *p) {
+    Start *s = p; Sleep(s->delay); s->result = saves_fix(s->save, s->kept, 80); return 0;
+}
+static void two_starts_at_staggered_times(void) {
+    static const int delays[] = {0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 20, 30, 60, 250, 1000, 2000};
+    wchar_t save[MAX_PATH], keep1[MAX_PATH], keep2[MAX_PATH];
+    for (int k = 0; k < 16; k++) {
+        Start s[2] = {{NULL, NULL, 0, -9}, {NULL, NULL, 0, -9}}; HANDLE t[2];
+        scene(save, keep1); swprintf(keep2, MAX_PATH, L"%ls%ls\\", base, L"kept\\second");
+        s[0].save = s[1].save = save; s[0].kept = keep1; s[1].kept = keep2; s[1].delay = delays[k];
+        for (int i = 0; i < 2; i++) t[i] = CreateThread(NULL, 0, start_fix, &s[i], 0, NULL);
+        for (int i = 0; i < 2; i++) { CHECK(t[i] != NULL); if (t[i]) { WaitForSingleObject(t[i], 20000); CloseHandle(t[i]); } }
+        CHECK_INT(s[0].result + s[1].result, 2);
+        widen_file(a, want); widen_file(c, back);
+        CHECK(same(save, L"01.dat", want, SAVE_BIG) || same(save, L"01.dat", a, SAVE_SMALL));   /* 바뀌었거나 원래 그대로다. 망가지면 안 된다 */
+        CHECK(same(save, L"03.dat", back, SAVE_BIG) || same(save, L"03.dat", c, SAVE_SMALL));
+        CHECK(same(save, L"02.dat", b, SAVE_BIG)); CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(save, L"03.dat.tmp"));
+        if (same(save, L"01.dat", want, SAVE_BIG)) CHECK(same(keep1, L"01.dat", a, SAVE_SMALL) || same(keep2, L"01.dat", a, SAVE_SMALL));   /* 바뀌었으면 원래 것이 어딘가 남아 있다 */
+    }
+}
+
+/* 다른 프로그램이 세이브를 열고 있으면 mutex를 얻은 뒤에도 아무것도 바꾸지 않는다. 10초 안에 얻지 못하면 -1 */
+static void a_start_that_cannot_get_the_lock_gives_up(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; Start s = {NULL, NULL, 0, -9}; HANDLE t, m; DWORD began, took;
+    scene(save, kept);
+    m = CreateMutexW(NULL, TRUE, L"Local\\diavo-saves"); CHECK(m != NULL);                       /* 이 시험이 먼저 잡고 있다 */
+    s.save = save; s.kept = kept;
+    began = GetTickCount();
+    t = CreateThread(NULL, 0, start_fix, &s, 0, NULL); CHECK(t != NULL);
+    if (t) { WaitForSingleObject(t, 30000); CloseHandle(t); }
+    took = GetTickCount() - began;
+    CHECK(took >= 9000 && took < 20000);
+    CHECK_INT(s.result, -1);
+    if (m) { ReleaseMutex(m); CloseHandle(m); }
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL)); CHECK(!exists(base, L"kept"));
+}
+
+static void a_kept_path_that_is_too_long_changes_nothing(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], longkept[8200]; size_t n;
+    scene(save, kept);
+    swprintf(longkept, 8200, L"%ls", base); n = wcslen(longkept);
+    for (size_t i = 0; i < 8000; i++) longkept[n + i] = L'k';
+    longkept[n + 8000] = L'\\'; longkept[n + 8001] = 0;
+    CHECK_INT(saves_fix(save, longkept, 80), -1);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL)); CHECK(!exists(base, L"kept"));
+}
+
+/* 0이면 세이브 폴더 이름이 너무 길어도 경로를 쓰지 않고 0을 돌려준다 */
+static void record_zero_does_not_touch_any_path(void) {
+    wchar_t longdir[600];
+    long_dir(longdir, 600);
+    CHECK_INT(saves_fix(longdir, longdir, 0), 0);
+    CHECK_INT(saves_fix(longdir, longdir, 80), -1);
+}
+
+/* 같은 크기인데 읽을 수 없는 세이브가 있으면 다른 칸도 건드리지 않는다 */
+static void a_save_of_the_other_size_that_cannot_be_read_changes_nothing(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], p[MAX_PATH]; HANDLE h;
+    scene(save, kept); path_of(p, save, L"03.dat");
+    h = CreateFileW(p, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
+    CHECK_INT(saves_fix(save, kept, 80), -1);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL)); CHECK(!exists(base, L"kept"));
+}
+
+/* 읽기와 쓰기와 지우기를 모두 허락하며 열고 있는 프로그램도 바꾸는 것을 막는다 */
+static void a_reader_that_shares_everything_still_stops_the_save(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], p[MAX_PATH]; HANDLE h;
+    scene(save, kept); path_of(p, save, L"03.dat");
+    h = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
+    CHECK_INT(saves_fix(save, kept, 80), -1);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL));
+    CHECK(!exists(base, L"kept")); CHECK(!exists(save, L"01.dat.tmp"));
+}
+
+/* 없는 칸은 건너뛴다 */
+static void a_missing_slot_is_skipped(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH];
+    scene(save, kept); drop(save, L"03.dat");
+    CHECK_INT(saves_fix(save, kept, 80), 1);
+    widen_file(a, want); CHECK(same(save, L"01.dat", want, SAVE_BIG));
+}
+
+/* 바꾸기 중간 실패 시험. 옮기기나 쓰기를 바꿔 끼워서 실패하는 순간을 정한다 */
+static int move_calls;
+static int move_fails_for_03(const wchar_t *from, const wchar_t *to) {
+    if (wcsstr(to, L"03.dat")) return 0;
+    return saves_real_io.move(from, to);
+}
+/* 첫 번째 01 옮기기는 된다. 03은 실패한다. 01을 되돌리는 두 번째 옮기기도 실패한다 */
+static int move_fails_03_and_put_back_01(const wchar_t *from, const wchar_t *to) {
+    move_calls++;
+    if (wcsstr(to, L"03.dat")) return 0;
+    if (move_calls > 1 && wcsstr(to, L"01.dat")) return 0;
+    return saves_real_io.move(from, to);
+}
+/* 백업을 한 바이트 모자라게 쓴다. 임시 파일은 그대로 쓴다 */
+static int short_backup_write(const wchar_t *path, const unsigned char *data, size_t size, int temp) {
+    return saves_real_io.write(path, data, temp ? size : size - 1, temp);
+}
+
+/* 바꾼 칸이 있는데 03을 옮기지 못하면 01을 원래 바이트로 되돌리고, 백업을 지우고, -1을 돌려준다 */
+static void a_late_replacement_failure_puts_the_replaced_slots_back(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io;
+    scene(save, kept); io.move = move_fails_for_03;
+    CHECK_INT(saves_fix_with(save, kept, 80, &io), -1);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL));
+    CHECK(!exists(base, L"kept")); CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(save, L"03.dat.tmp"));
+}
+
+/* 되돌리지도 못하면 세이브는 섞이지만 원래 것이 kept에 남는다. 임시 파일은 남기지 않는다 */
+static void a_put_back_that_fails_keeps_the_originals(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io;
+    scene(save, kept); move_calls = 0; io.move = move_fails_03_and_put_back_01;
+    CHECK_INT(saves_fix_with(save, kept, 80, &io), -1);
+    widen_file(a, want); CHECK(same(save, L"01.dat", want, SAVE_BIG));
+    CHECK(same(save, L"03.dat", c, SAVE_SMALL));
+    CHECK(same(kept, L"01.dat", a, SAVE_SMALL)); CHECK(same(kept, L"03.dat", c, SAVE_SMALL));
+    CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(save, L"03.dat.tmp"));
+}
+
+/* 백업의 크기가 원래와 다르면 백업이 실패한 것이다. 아무것도 바꾸지 않는다 */
+static void a_backup_that_comes_out_short_is_refused(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io;
+    scene(save, kept); io.write = short_backup_write;
+    CHECK_INT(saves_fix_with(save, kept, 80, &io), -1);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL));
+    CHECK(!exists(base, L"kept")); CHECK(!exists(save, L"01.dat.tmp"));
 }
 
 TEST_MAIN(RUN(knows_the_two_builds) RUN(widens_the_way_the_table_says) RUN(narrows_and_clamps_the_way_the_table_says)
     RUN(round_trip_gives_the_same_bytes) RUN(refuses_other_sizes_and_the_same_version) RUN(record_zero_does_nothing)
     RUN(converts_the_slots_that_need_it) RUN(flips_back_with_the_other_record) RUN(refuses_a_locked_save_and_changes_nothing)
-    RUN(a_copy_that_fails_undoes_the_others) RUN(kept_that_cannot_be_made) RUN(a_temp_that_cannot_be_written))
+    RUN(a_copy_that_fails_undoes_the_others) RUN(kept_that_cannot_be_made) RUN(a_temp_that_cannot_be_written)
+    RUN(a_leftover_temp_is_cleared_before_writing) RUN(two_starts_at_staggered_times) RUN(a_start_that_cannot_get_the_lock_gives_up)
+    RUN(a_kept_path_that_is_too_long_changes_nothing) RUN(record_zero_does_not_touch_any_path)
+    RUN(a_save_of_the_other_size_that_cannot_be_read_changes_nothing) RUN(a_reader_that_shares_everything_still_stops_the_save)
+    RUN(a_missing_slot_is_skipped) RUN(a_late_replacement_failure_puts_the_replaced_slots_back)
+    RUN(a_put_back_that_fails_keeps_the_originals) RUN(a_backup_that_comes_out_short_is_refused))

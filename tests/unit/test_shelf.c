@@ -86,7 +86,7 @@ static void lists_the_versions_folder(void) {
 
 static void recognises_and_caches_by_hash(void) {
     ShelfEntry out[4]; wchar_t dir[MAX_PATH], exe[MAX_PATH], buf[64]; unsigned char *data; size_t size = 0;
-    const wchar_t section[] = L"캐시 폴더\\diavo.exe";                                             /* 섹션 이름에 한글이 들어간다 */
+    const wchar_t section[] = L"v\\캐시 폴더\\diavo.exe";                                         /* 섹션 이름에 한글이 들어간다 */
     FILETIME other = {0x1234u, 0x01D00000u};
     reset();
     game(L"캐시 폴더", L"diavo.exe", "diavolo");
@@ -107,7 +107,7 @@ static void recognises_and_caches_by_hash(void) {
 
 static void read_only_ini_still_answers(void) {
     ShelfEntry out[4]; wchar_t dir[MAX_PATH], buf[64];
-    const wchar_t section[] = L"잠금\\diavo.exe";
+    const wchar_t section[] = L"v\\잠금\\diavo.exe";
     reset();
     game(L"잠금", L"diavo.exe", "diavolo");
     swprintf(dir, MAX_PATH, L"%ls잠금\\", vers);
@@ -120,4 +120,135 @@ static void read_only_ini_still_answers(void) {
     SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL);
 }
 
-TEST_MAIN(RUN(knows_the_table) RUN(lists_the_versions_folder) RUN(recognises_and_caches_by_hash) RUN(read_only_ini_still_answers))
+static int ends_with(const wchar_t *s, const wchar_t *tail) { size_t n = wcslen(s), m = wcslen(tail); return n >= m && !wcscmp(s + n - m, tail); }
+static void write_raw(const wchar_t *path, const char *bytes, size_t n) {
+    FILE *f = _wfopen(path, L"wb"); CHECK(f != NULL);
+    if (f) { if (n) fwrite(bytes, 1, n, f); fclose(f); }
+}
+/* ini 안에 word가 글자 그대로 있는지 */
+static int ini_mentions(const wchar_t *word) {
+    size_t size = 0, even; unsigned char *data = file_read(ini, &size); wchar_t *text; int found = 0;
+    even = size & ~(size_t)1;
+    if (data && even >= 2 && (text = malloc(even + 2)) != NULL) {
+        memcpy(text, data, even); text[even / 2] = 0;
+        found = wcsstr(text, word) != NULL;
+        free(text);
+    }
+    free(data); return found;
+}
+/* ini에 섹션이 하나뿐이라고 보고 그 이름을 돌려준다 */
+static int first_section(wchar_t *out) {
+    wchar_t all[512]; DWORD n = GetPrivateProfileSectionNamesW(all, 512, ini);
+    if (n == 0) return 0;
+    wcscpy(out, all); return 1;
+}
+static int md5_text(const wchar_t *section, wchar_t *buf) { GetPrivateProfileStringW(section, L"md5", L"", buf, 64, ini); return (int)wcslen(buf); }
+static int ini_has_bom(void) {
+    size_t size = 0; unsigned char *data = file_read(ini, &size); int ok = data != NULL && size >= 2 && data[0] == 0xFF && data[1] == 0xFE;
+    free(data); return ok;
+}
+
+/* 0바이트나 ANSI 글자만 있는 ini는 머리표가 없으니 다시 만든다. 그래야 한글과 일본어 섹션 이름이 제대로 읽힌다 */
+static void a_zero_byte_or_ansi_ini_is_replaced(void) {
+    ShelfEntry out[4]; wchar_t buf[64]; const wchar_t section[] = L"v\\한글 폴더\\diavo.exe";
+    reset(); game(L"日本語 フォルダ", L"diavo.exe", "diavolo"); game(L"한글 폴더", L"diavo.exe", "diavolo!");
+    write_raw(ini, "", 0);
+    CHECK_INT(shelf_list(home, out, 4), 2);
+    CHECK(ini_has_bom()); CHECK_INT(md5_text(section, buf), 32);
+    write_raw(ini, "abc", 3);
+    CHECK_INT(shelf_list(home, out, 4), 2);
+    CHECK(ini_has_bom()); CHECK_INT(md5_text(section, buf), 32);
+}
+
+/* 섹션 이름의 앞 공백은 INI에서 지워지므로, 공백으로 시작하는 폴더와 그냥 같은 이름의 폴더가 한 칸을 같이 쓰면 안 된다 */
+static void sections_keep_their_leading_spaces(void) {
+    ShelfEntry out[4]; wchar_t spaced[64], plain[64];
+    reset(); game(L" lead", L"diavo.exe", "diavolo"); game(L"lead", L"diavo.exe", "diavolc");     /* 크기가 같고 내용이 다르다 */
+    CHECK_INT(shelf_list(home, out, 4), 2);
+    CHECK_INT(md5_text(L"v\\ lead\\diavo.exe", spaced), 32); CHECK_INT(md5_text(L"v\\lead\\diavo.exe", plain), 32);
+    CHECK(wcscmp(spaced, plain) != 0);
+}
+
+/* 폴더 이름이 길어도 " (exe)" 구분이 이름 끝에 남고 이름은 63칸을 넘지 않는다. 같은 이름의 다른 폴더는 경로로 구별한다
+   (표시 이름은 폴더 앞부분이 같으면 겹칠 수 있다) */
+static void long_folder_names_keep_the_exe_suffix(void) {
+    ShelfEntry out[8]; wchar_t longa[80], longb[80]; int n, suffixed = 0, distinct = 1;
+    reset();
+    for (int i = 0; i < 70; i++) longa[i] = L'a';
+    longa[70] = 0; wcscpy(longb, longa); longb[69] = L'b';
+    game(longa, L"diavo.exe", "x"); game(longa, L"diavoH.exe", "y"); game(longb, L"diavo.exe", "x"); game(longb, L"diavoH.exe", "y");
+    n = shelf_list(home, out, 8);
+    CHECK_INT(n, 4);
+    for (int i = 0; i < n; i++) {
+        if (ends_with(out[i].name, L" (diavo)") || ends_with(out[i].name, L" (diavoH)")) suffixed++;
+        if (wcslen(out[i].name) >= 64) distinct = 0;
+        for (int j = 0; j < i; j++) if (!wcscmp(out[i].path, out[j].path)) distinct = 0;
+    }
+    CHECK_INT(suffixed, 4); CHECK(distinct);
+}
+
+/* home\ 의 길이를 237칸으로 맞춘다. 그러면 diavo_lang\versions.ini는 260칸이라 MAX_PATH를 넘고,
+   versions\a는 CreateDirectoryW가 만들 수 있는 길이(247칸) 안이고, versions\a\diavo.exe는 257칸이다 */
+static void a_cache_path_too_long_still_lists(void) {
+    ShelfEntry out[4]; wchar_t name[MAX_PATH], tmp[MAX_PATH]; int k;
+    reset();
+    k = 236 - (int)wcslen(base);
+    for (int i = 0; i < k; i++) name[i] = L'h';
+    name[k] = 0;
+    swprintf(tmp, MAX_PATH, L"%ls%ls", base, name); CreateDirectoryW(tmp, NULL);
+    swprintf(home, MAX_PATH, L"%ls%ls\\", base, name);
+    swprintf(vers, MAX_PATH, L"%lsversions\\", home);
+    mkdir_in(home, L"versions");
+    game(L"a", L"diavo.exe", "diavolo");
+    CHECK_INT(shelf_list(home, out, 4), 1);
+    CHECK(out[0].build == NULL); CHECK(!wcscmp(out[0].name, L"a"));
+}
+
+/* 저장된 해시가 한글 자리에서 같은 바이트로 줄어들 때(U+0137 → '7') 그것을 믿지 않는다 */
+static void cached_refuses_non_ascii_digits(void) {
+    ShelfEntry out[4]; wchar_t sect[MAX_PATH], poison[40];
+    reset(); game(L"hex", L"diavo.exe", "diavolo");
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL);
+    if (first_section(sect)) {
+        poison[0] = 0x0137; wcscpy(poison + 1, MD5_08 + 1);
+        WritePrivateProfileStringW(sect, L"md5", poison, ini);
+    }
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL);
+}
+
+/* 대문자 DIAVO.EXE도 실행 파일이다. 디렉터리 이름 diavo.exe는 실행 파일이 아니다 */
+static void shelf_names_are_case_blind_and_files_only(void) {
+    ShelfEntry out[8]; wchar_t dir[MAX_PATH];
+    reset(); game(L"upper", L"DIAVO.EXE", "x"); game(L"upper2", L"DiavoH.EXE", "y");
+    mkdir_in(vers, L"subdir"); swprintf(dir, MAX_PATH, L"%lssubdir\\", vers); mkdir_in(dir, L"diavo.exe");
+    CHECK_INT(shelf_list(home, out, 8), 2);
+    CHECK(index_of(out, 2, L"upper") >= 0); CHECK(index_of(out, 2, L"upper2") >= 0); CHECK(index_of(out, 2, L"subdir") < 0);
+}
+
+/* [나 ]가 든 폴더는 캐시에 적지 않는다. 적으면 INI 파일이 깨진다 */
+static void brackets_in_a_folder_name_are_never_cached(void) {
+    ShelfEntry out[4];
+    reset(); game(L"a[b]c", L"diavo.exe", "diavolo"); game(L"ok", L"diavo.exe", "diavolo!");
+    CHECK_INT(shelf_list(home, out, 4), 2);
+    CHECK(!ini_mentions(L"a[b]c")); CHECK(ini_mentions(L"ok"));
+}
+
+/* 새 방식으로 저장하다 끊긴 상태들. 어느 순간에 끊겨도 답은 맞고 캐시는 다시 채워진다 */
+static void an_interrupted_store_is_recovered(void) {
+    ShelfEntry out[4]; wchar_t sect[MAX_PATH], buf[64];
+    reset(); game(L"cut", L"diavo.exe", "diavolo");
+    CHECK_INT(shelf_list(home, out, 4), 1);
+    if (!first_section(sect)) return;
+    WritePrivateProfileStringW(sect, L"md5", NULL, ini);                                       /* 1: md5만 지운 상태 */
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL); CHECK_INT(md5_text(sect, buf), 32);
+    WritePrivateProfileStringW(sect, L"md5", NULL, ini); WritePrivateProfileStringW(sect, L"size", L"1", ini);   /* 2: 크기만 새 것 */
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL); CHECK_INT(md5_text(sect, buf), 32);
+    WritePrivateProfileStringW(sect, L"time", L"0000000000000000", ini); WritePrivateProfileStringW(sect, L"md5", MD5_08, ini);   /* 3: 시각도 어긋나고 md5는 옛것 */
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL);
+    CHECK_INT(md5_text(sect, buf), 32); CHECK(wcscmp(buf, MD5_08) != 0);
+}
+
+TEST_MAIN(RUN(knows_the_table) RUN(lists_the_versions_folder) RUN(recognises_and_caches_by_hash) RUN(read_only_ini_still_answers)
+    RUN(a_zero_byte_or_ansi_ini_is_replaced) RUN(sections_keep_their_leading_spaces) RUN(long_folder_names_keep_the_exe_suffix)
+    RUN(a_cache_path_too_long_still_lists) RUN(cached_refuses_non_ascii_digits) RUN(shelf_names_are_case_blind_and_files_only)
+    RUN(brackets_in_a_folder_name_are_never_cached) RUN(an_interrupted_store_is_recovered))
