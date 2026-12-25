@@ -248,7 +248,36 @@ static void an_interrupted_store_is_recovered(void) {
     CHECK_INT(md5_text(sect, buf), 32); CHECK(wcscmp(buf, MD5_08) != 0);
 }
 
+/* 있지만 열 수 없는 캐시 파일은 건드리지 않는다. 이번에는 캐시를 쓰지 않고 다시 잰다 */
+static void a_cache_that_cannot_be_opened_is_left_alone(void) {
+    ShelfEntry out[4]; size_t size = 0, again = 0; unsigned char *before, *after; HANDLE h;
+    reset(); game(L"open", L"diavo.exe", "diavolo");
+    CHECK_INT(shelf_list(home, out, 4), 1);
+    before = file_read(ini, &size); CHECK(before != NULL);
+    h = CreateFileW(ini, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);   /* 독점으로 연다 */
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    after = file_read(ini, &again);
+    CHECK(before && after && size == again && !memcmp(before, after, size));
+    free(before); free(after);
+}
+
+/* 삭제 공유만 허락하며 열고 있는 캐시 파일도 건드리지 않는다. 읽을 수 없으니 옮기는 것도 안 된다 */
+static void a_cache_held_with_delete_sharing_only_is_left_alone(void) {
+    ShelfEntry out[4]; size_t size = 0, again = 0; unsigned char *before, *after; HANDLE h;
+    reset(); game(L"open2", L"diavo.exe", "diavolo");
+    CHECK_INT(shelf_list(home, out, 4), 1);
+    before = file_read(ini, &size); CHECK(before != NULL);
+    h = CreateFileW(ini, GENERIC_READ, FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE);
+    CHECK_INT(shelf_list(home, out, 4), 1); CHECK(out[0].build == NULL);
+    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    after = file_read(ini, &again);
+    CHECK(before && after && size == again && !memcmp(before, after, size));
+    free(before); free(after);
+}
+
 TEST_MAIN(RUN(knows_the_table) RUN(lists_the_versions_folder) RUN(recognises_and_caches_by_hash) RUN(read_only_ini_still_answers)
+    RUN(a_cache_that_cannot_be_opened_is_left_alone) RUN(a_cache_held_with_delete_sharing_only_is_left_alone)
     RUN(a_zero_byte_or_ansi_ini_is_replaced) RUN(sections_keep_their_leading_spaces) RUN(long_folder_names_keep_the_exe_suffix)
     RUN(a_cache_path_too_long_still_lists) RUN(cached_refuses_non_ascii_digits) RUN(shelf_names_are_case_blind_and_files_only)
     RUN(brackets_in_a_folder_name_are_never_cached) RUN(an_interrupted_store_is_recovered))

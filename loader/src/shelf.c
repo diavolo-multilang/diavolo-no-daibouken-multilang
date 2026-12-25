@@ -27,11 +27,14 @@ static int plain(const wchar_t *section) { return !wcspbrk(section, L"[]"); }
    머리표만 든 새 파일을 임시 이름으로 만들어 옮긴다. 옮기지 못하면 0 */
 static int ini_ready(const wchar_t *ini) {
     static const unsigned char bom[2] = {0xFF, 0xFE};
-    unsigned char head[2] = {0, 0}; DWORD got = 0; wchar_t tmp[MAX_PATH]; int ok;
+    unsigned char head[2] = {0, 0}; DWORD got = 0; wchar_t tmp[MAX_PATH]; int ok, read_ok;
     HANDLE f = CreateFileW(ini, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
-    if (f != INVALID_HANDLE_VALUE) {
-        ReadFile(f, head, 2, &got, NULL);
+    if (f == INVALID_HANDLE_VALUE) {
+        if (GetLastError() != ERROR_FILE_NOT_FOUND) return 0;                          /* 있는데 못 연다. 남이 쓰는 중일 수 있으니 건드리지 않고 이번에는 캐시를 쓰지 않는다 */
+    } else {
+        read_ok = ReadFile(f, head, 2, &got, NULL);
         CloseHandle(f);
+        if (!read_ok) return 0;                                                        /* 있는데 못 읽는다. 건드리지 않는다 */
         if (got == 2 && head[0] == bom[0] && head[1] == bom[1]) return 1;
     }
     if (!fits(swprintf(tmp, MAX_PATH, L"%ls.tmp", ini))) return 0;
