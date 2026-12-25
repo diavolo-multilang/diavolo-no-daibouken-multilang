@@ -43,7 +43,7 @@ KEY = dict(F1=0x3b, F6=0x40, Z=0x2c, X=0x2d, A=0x1e, S=0x1f, C=0x2e, F=0x21, Q=0
            UP=0xc8, DOWN=0xd0, LEFT=0xcb, RIGHT=0xcd)
 VK = dict(F9=0x78, UP=0x26, DOWN=0x28, LEFT=0x25, RIGHT=0x27, ENTER=0x0d, ESC=0x1b, Z=0x5a, X=0x58)
 LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', 'DiavoDialogWindow', '#32770'
-OVERLAYS = ('UAC Input Indicator', 'UAC_InputIndicatorOverlayWnd')      # 보이지 않는 데스크톱에서 창이 초점을 받으면 Windows가 띄우는 것
+GAME_SIZE = (400, 300)          # 게임 창은 420x340(F1을 누르면 그 두 배)이다. Windows의 입력 도우미가 띄우는 창은 이보다 작다
 EFFECTS = {0: '이동', 0xfc: '오류', 0x1c0: '결정'}      # effects에서의 거리 → 메뉴에서 나는 효과음
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
 
@@ -55,6 +55,7 @@ for lib, name, res, args in (
     (k32, 'VirtualProtectEx', W.BOOL, [W.HANDLE, C.c_void_p, C.c_size_t, W.DWORD, C.POINTER(W.DWORD)]),
     (k32, 'WriteProcessMemory', W.BOOL, [W.HANDLE, C.c_void_p, C.c_char_p, C.c_size_t, C.c_void_p]),
     (k32, 'ReadProcessMemory', W.BOOL, [W.HANDLE, C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]),
+    (k32, 'FlushInstructionCache', W.BOOL, [W.HANDLE, C.c_void_p, C.c_size_t]),
     (u32, 'CreateDesktopW', W.HANDLE, [W.LPCWSTR, W.LPCWSTR, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]),
     (u32, 'SetThreadDesktop', W.BOOL, [W.HANDLE]),
     (u32, 'GetThreadDesktop', W.HANDLE, [W.DWORD]),
@@ -422,15 +423,20 @@ class Game:
         def cb(h, _):
             p = W.DWORD(); u32.GetWindowThreadProcessId(h, C.byref(p))
             if p.value == self.pi.pid and u32.IsWindowVisible(h):
-                cls = C.create_unicode_buffer(100); u32.GetClassNameW(h, cls, 100)
-                r = W.RECT(); u32.GetClientRect(h, C.byref(r)); out.append((h, cls.value, r.right * r.bottom))
+                cls = C.create_unicode_buffer(100); r = W.RECT()
+                # 보는 사이에 사라진 창은 클래스를 읽지 못한다
+                if u32.GetClassNameW(h, cls, 100) and u32.GetClientRect(h, C.byref(r)) and r.right * r.bottom:
+                    out.append((h, cls.value, r.right * r.bottom))
             return True
         u32.EnumWindows(cb, 0)
         return out
 
     def window(self, cls=None):
         """게임 창. cls를 주면 그 클래스의 창"""
-        found = [w for w in self.windows() if (w[1] == cls if cls else w[1] not in (LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX, *OVERLAYS))]
+        def game(w):
+            r = W.RECT(); u32.GetClientRect(w[0], C.byref(r))
+            return w[1] not in (LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX) and r.right >= GAME_SIZE[0] and r.bottom >= GAME_SIZE[1]
+        found = [w for w in self.windows() if (w[1] == cls if cls else game(w))]
         return max(found, key=lambda w: w[2])[0] if found else None
 
     def title(self, cls=None):
@@ -528,12 +534,19 @@ class Game:
     # ---- 조작 ----
     def tap(self, *names, hold=0.06, gap=0.25, sure=True):
         """키를 차례로 누른다. 게임이 딱 한 번 읽는 동안만 눌러서, PC가 바빠도 놓치거나 두 번 먹히지 않는다.
+        게임이 누른 것을 읽으면 뗀 것을 읽는 차례까지 지난 뒤에 다음으로 간다. 누른 것을 처리하는 장면이 길 때 곧바로 다시 누르면
+        두 장면이 이어서 눌린 것으로 보여 게임이 둘째를 모른다.
         길게 누를 때와 sure를 끌 때는 hold초 동안 누른다. 대사가 나오는 동안에는 게임이 키를 드문드문 읽으므로, 거듭 누르는 곳에서는 sure를 끈다"""
         for n in names:
             key = self.inj + KEY[n]; once = sure and hold < 0.3; end = time.time() + 1
             self.write_at(key, b'\1' if once else b'\xff'); time.sleep(hold)
             while once and time.time() < end and self.alive() and self.read_at(key, 1) != b'\0':
                 time.sleep(0.005)
+            if once and self.alive() and self.read_at(key, 1) == b'\0':
+                # 읽은 그 차례가 아직 세어지지 않았을 수 있어 둘을 기다린다. 창이 떠서 게임이 더 읽지 않으면 3초에 그만둔다
+                seen, end = self.frames(), time.time() + 3
+                while time.time() < end and self.alive() and self.frames() < seen + 2:
+                    time.sleep(0.005)
             if self.alive():
                 self.write_at(key, b'\0')
             time.sleep(gap)
@@ -637,10 +650,14 @@ class Game:
             if any((x, y) == (145, 90) for x, y, *_ in self.texts(0.2)):      # 첫 줄 「게임 속도」
                 break
             self.tap('X', 'X', 'X')
+        else:
+            raise AssertionError('설정 화면이 열리지 않는다')
         for _ in range(10):
             if row in (None, self.read(self.addr['setting'], 1)[0]):
                 break
             self.tap('DOWN', gap=0.12)
+        if row not in (None, self.read(self.addr['setting'], 1)[0]):
+            raise AssertionError(f'설정 화면의 {row}번째 줄로 가지 못한다 (지금 {self.read(self.addr["setting"], 1)[0]})')
         time.sleep(0.2)
 
     def offline(self):

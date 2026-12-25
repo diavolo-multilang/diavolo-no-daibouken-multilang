@@ -1,9 +1,14 @@
 """게임 시험의 도구(tests/ingame/harness.py) 가운데 게임 없이 볼 수 있는 것"""
 import ctypes as C
 import ctypes.wintypes as W
+import os
+import struct
 import sys
 import tempfile
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import common
@@ -55,3 +60,82 @@ class Follow(unittest.TestCase):
         flags = W.DWORD()
         self.assertFalse(C.windll.kernel32.GetHandleInformation(W.HANDLE(old.process), C.byref(flags)))
         g._release(g.pi); g.pi = None
+
+
+class Windows(unittest.TestCase):
+    """게임 창은 실제 크기가 있는 창이다. Windows의 입력 도우미 창은 크기가 없거나 작다. 보이지 않는 데스크톱의 진짜 창으로 본다"""
+
+    def test_takes_only_a_window_of_a_real_size_for_the_games(self):
+        u32 = C.WinDLL('user32'); create = u32.CreateWindowExW; create.restype = W.HWND
+        create.argtypes = [W.DWORD, W.LPCWSTR, W.LPCWSTR, W.DWORD, C.c_int, C.c_int, C.c_int, C.c_int, W.HWND, W.HMENU, W.HINSTANCE, C.c_void_p]
+        u32.DestroyWindow.argtypes = [W.HWND]
+        g = harness.Game.__new__(harness.Game); g.pi = harness.PROCESS_INFORMATION(None, None, os.getpid(), 0)
+        g.desktop = harness.u32.CreateDesktopW(f'diavo-windows-{os.getpid()}', None, None, 0, 0x10000000, None)
+        self.addCleanup(harness.u32.CloseDesktop, g.desktop)
+
+        def shown(*sizes):
+            """sizes의 창을 한 스레드가 만들어 둔 동안 다른 스레드가 본다. 창이 있는 스레드는 데스크톱을 다시 고를 수 없다"""
+            made, ready, done = [], threading.Event(), threading.Event()
+
+            def own():
+                harness.u32.SetThreadDesktop(g.desktop)
+                made.extend(create(0, 'STATIC', 'x', 0x90000000, 0, 0, w, h, None, None, None, None) for w, h in sizes)    # WS_POPUP | WS_VISIBLE
+                ready.set(); done.wait()
+                for w in made:
+                    u32.DestroyWindow(w)
+            owner = threading.Thread(target=own); owner.start(); ready.wait()
+            try:
+                with ThreadPoolExecutor(1) as pool:
+                    return made, pool.submit(lambda: (g.window(), [w[0] for w in g.windows()], g.window('Static'))).result()
+            finally:
+                done.set(); owner.join()
+        made, (game, listed, static) = shown((0, 0), (200, 200))
+        self.assertEqual((game, listed, static), (None, [made[1]], made[1]))
+        made, (game, _, _) = shown((420, 340))
+        self.assertEqual(game, made[0])
+
+
+class Tap(unittest.TestCase):
+    """게임이 누른 것을 처리하느라 오래 걸려도, 다음에 누르기 전에 뗀 것을 읽게 한다. 게임 대신, 넣어 둔 코드가 하는 일을 하는 스레드를 쓴다"""
+
+    def test_every_press_is_seen_as_one(self):
+        g = harness.Game.__new__(harness.Game); memory = (C.c_ubyte * 0x1000)(); g.inj = C.addressof(memory)
+        g.pi = harness.PROCESS_INFORMATION(harness.k32.OpenProcess(0x1FFFFF, False, os.getpid()), None, os.getpid(), 0)
+        self.addCleanup(harness.k32.CloseHandle, g.pi.process)
+        key, stop, presses = harness.KEY['Z'], threading.Event(), []
+
+        def game():
+            held = 0
+            while not stop.is_set():
+                raw = memory[key]                               # 읽기: 255가 아니면 하나 줄이고, 읽은 횟수를 센다
+                if raw and raw != 255:
+                    memory[key] = raw - 1
+                struct.pack_into('<I', memory, 0x400, struct.unpack_from('<I', memory, 0x400)[0] + 1)
+                held = held + 1 if raw else 0
+                if held == 1:                                   # 새로 눌린 것만 안다. 첫 번째의 일은 오래 걸린다
+                    presses.append(time.time())
+                    if len(presses) == 1:
+                        time.sleep(0.6)
+                time.sleep(1 / 60)
+        thread = threading.Thread(target=game); thread.start()
+        try:
+            g.tap('Z', 'Z', 'Z', gap=0.15); time.sleep(0.1)
+        finally:
+            stop.set(); thread.join()
+        self.assertEqual(len(presses), 3)
+
+
+class Settings(unittest.TestCase):
+    """설정 화면이 열리지 않았거나 그 줄에 가지 못했으면 그 자리에서 알린다. 게임이 하는 대답만 바꿔 넣는다"""
+
+    def test_says_when_the_screen_or_the_row_is_not_reached(self):
+        g = harness.Game.__new__(harness.Game); g.addr = {'setting': 0}
+        g.tap, g.texts, g.read = (lambda *a, **k: None), (lambda *a, **k: []), (lambda *a: bytes([0]))
+        for row in (None, 7):
+            with self.assertRaisesRegex(AssertionError, '설정 화면이 열리지'):
+                g.open_settings(row)
+        g.texts = lambda *a, **k: [(145, 90, 0, 0, '게임 속도')]
+        with self.assertRaisesRegex(AssertionError, '7번째 줄'):
+            g.open_settings(7)
+        g.read = lambda *a: bytes([7])
+        g.open_settings(7); g.open_settings()
