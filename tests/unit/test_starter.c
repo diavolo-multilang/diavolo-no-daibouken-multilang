@@ -1132,8 +1132,12 @@ static void shortcut_creation_and_foreign_protection(void) {
             wchar_t got_exe[MAX_PATH] = {0}, got_dir[MAX_PATH] = {0};
             CHECK(SUCCEEDED(sl->lpVtbl->GetPath(sl, got_exe, MAX_PATH, NULL, 0)));
             CHECK(SUCCEEDED(sl->lpVtbl->GetWorkingDirectory(sl, got_dir, MAX_PATH)));
-            CHECK(!_wcsicmp(got_exe, exe));
-            CHECK(!_wcsicmp(got_dir, gdir));
+            /* TEMP가 짧은 이름이면 (GitHub의 PC도 그렇다) 셸은 긴 이름으로 돌려준다 */
+            wchar_t want_exe[MAX_PATH] = {0}, want_dir[MAX_PATH] = {0}, long_dir[MAX_PATH] = {0};
+            CHECK(GetLongPathNameW(exe, want_exe, MAX_PATH) && GetLongPathNameW(gdir, want_dir, MAX_PATH));
+            CHECK(GetLongPathNameW(got_dir, long_dir, MAX_PATH) != 0);
+            CHECK(!_wcsicmp(got_exe, want_exe));
+            CHECK(!_wcsicmp(long_dir, want_dir));
             pf->lpVtbl->Release(pf);
         }
         sl->lpVtbl->Release(sl);

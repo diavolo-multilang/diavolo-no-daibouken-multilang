@@ -356,6 +356,16 @@ int starter_launch_game(const wchar_t *exe_path) {
     return 1;
 }
 
+/* 비교용 경로: 짧은 이름(ABCDEF~1 꼴)도 긴 이름으로 편다 */
+static int comparable_path(const wchar_t *path, wchar_t out[STARTER_PATH_MAX]) {
+    wchar_t full[STARTER_PATH_MAX];
+    DWORD n = GetFullPathNameW(path, STARTER_PATH_MAX, full, NULL);
+    if (!n || n >= STARTER_PATH_MAX) return 0;
+    n = GetLongPathNameW(full, out, STARTER_PATH_MAX);
+    if (!n || n >= STARTER_PATH_MAX) wcscpy(out, full); /* 없는 파일이면 그대로 비교한다 */
+    return 1;
+}
+
 static int shortcut_points_to(const wchar_t *lnk_path, const wchar_t *want_exe) {
     IShellLinkW *sl = NULL; IPersistFile *pf = NULL; int same = 0;
     if (SUCCEEDED(CoCreateInstance(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&sl)) && sl) {
@@ -363,8 +373,7 @@ static int shortcut_points_to(const wchar_t *lnk_path, const wchar_t *want_exe) 
             if (SUCCEEDED(pf->lpVtbl->Load(pf, lnk_path, STGM_READ))) {
                 wchar_t got[MAX_PATH] = {0}, got_full[STARTER_PATH_MAX], want_full[STARTER_PATH_MAX];
                 if (SUCCEEDED(sl->lpVtbl->GetPath(sl, got, MAX_PATH, NULL, SLGP_RAWPATH)) && got[0]
-                    && GetFullPathNameW(got, STARTER_PATH_MAX, got_full, NULL)
-                    && GetFullPathNameW(want_exe, STARTER_PATH_MAX, want_full, NULL)) {
+                    && comparable_path(got, got_full) && comparable_path(want_exe, want_full)) {
                     same = !_wcsicmp(got_full, want_full);
                 }
             }
