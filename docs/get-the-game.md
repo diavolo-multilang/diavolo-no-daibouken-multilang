@@ -9,6 +9,7 @@
 | 版 · 버전 · Version | ダウンロード · 받는 곳 · Download | `diavo.exe` MD5 |
 |---|---|---|
 | **0.16-10** (おすすめ · 추천 · recommended) | [getuploader 382](https://u7.getuploader.com/1243448/download/382) | `cdabc2a2644077cfb11c8f7a36435999` |
+| **0.16-12 The Run** | [getuploader 192](https://uu.getuploader.com/123567/download/192) | `6562942706e4bacb95407a1148ac3f09` |
 | 0.16-03 | [getuploader 303](https://u7.getuploader.com/1243448/download/303) | `efe26dc065d4fa7ffe3edbc2142fecb7` |
 
 展開用のパスワード · 압축 비밀번호 · Archive password: [디아볼로의 대모험 마이너 갤러리](https://gall.dcinside.com/mgallery/board/view/?id=diavolonodaibouken&no=45) (韓国語 · 한국어 · in Korean)

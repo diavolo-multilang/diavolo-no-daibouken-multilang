@@ -1,6 +1,6 @@
 # language: ko
 # name: 한국어
-# version: 2026.12.5
+# version: 2026.12.6
 # font: hangul.otf | 본고딕
 # font: NanumSquareB.ttf | 나눔스퀘어
 # width: 96

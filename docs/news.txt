@@ -1,13 +1,13 @@
-version: 2026.12.5
-ko: 게임 안에서 새 번역을 받아 바꿀 수 있습니다.
-ko: 고른 언어가 없으면 켤 때 언어 창이 뜹니다.
-ko: 0.16-03과 0.16-10의 세이브를 서로 이어 합니다.
-ko: versions 폴더에 넣은 다른 버전을 골라 켤 수 있습니다.
-en: You can now get new translations inside the game.
-en: A language window appears if none is chosen yet.
-en: Saves carry over between 0.16-03 and 0.16-10.
-en: Versions you put in the versions folder can be picked.
-ja: ゲームの中から新しい翻訳を入れられます。
-ja: 言語を選んでいなければ、起動時に選ぶ画面が出ます。
-ja: 0.16-03と0.16-10のセーブを引き継げます。
-ja: versionsフォルダに入れた別の版を選んで起動できます。
+version: 2026.12.6
+ko: 0.16-12 「더 런」을 번역했습니다.
+ko: 게임 폴더를 놓기만 하면 되는 도우미가 생겼습니다.
+ko: 더 런의 세이브는 다른 버전과 섞지 마세요.
+ko: 어색한 문장은 GitHub에 알려 주세요.
+en: 0.16-12 "The Run" is now translated.
+en: A helper installs the game from a dropped folder.
+en: Do not mix saves of The Run with other versions.
+en: Please report awkward lines on GitHub.
+ja: 0.16-12「The Run」に対応しました。
+ja: フォルダーを置くだけの導入ツールができました。
+ja: The Runのセーブは他の版と混ぜないでください。
+ja: 不自然な文はGitHubでお知らせください。
