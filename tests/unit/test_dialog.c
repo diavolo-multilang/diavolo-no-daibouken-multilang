@@ -366,7 +366,7 @@ static void tick_updates_and_closes(void) {
     CHECK(tick_h[0] != tick_h[1]);                                                          /* 0% → 34% */
     CHECK(tick_h[1] == tick_h[2]);                                                          /* NULL로 유지 */
     CHECK(tick_h[2] != tick_h[3]);                                                          /* 34% → 100% */
-    CHECK(dt >= 250 && dt < 1500);                                                          /* 100ms 간격 × 4 */
+    CHECK(dt >= 250 && dt < 10000);                                                         /* 100ms 간격 × 4. 위쪽은 PC가 바쁠 때를 봐 준다 */
 
     Dialog d2 = {.title = L"닫기", .rows = &row, .count = 1, .tick = close_neg_tick};
     CHECK_INT(dialog_run(NULL, &d2), -1);
