@@ -285,10 +285,20 @@ static void set_aside(const SavesIo *io, const wchar_t *folder, const wchar_t *k
     }
     if (m) unlock_saves(m);
 }
+/* 바꾸기가 실패해 다른 버전의 크기로 남은 칸 수. The Run의 세이브는 set_aside가 센다 */
+static int unconverted(const wchar_t *folder, int record) {
+    int left = 0;
+    for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
+        wchar_t path[MAX_PATH]; long long size = 0; unsigned char head[SAVE_HEAD];
+        if (name_of(path, folder, slot, L".dat") && size_of(path, &size) == 1 && needs(size, record)) left += saves_kind(head, read_head(path, head, SAVE_HEAD), size) != SAVE_RUN;
+    }
+    return left;
+}
 /* 바꾸기를 먼저 끝낸다. 그래야 바꾸기가 실패해 백업을 지울 때(undo) 따로 옮긴 파일이 kept에 아직 없다 */
 SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io) {
     int record = saves_record(built), other = built == 0x61c94b52u ? SAVE_OLD : record ? SAVE_RUN : SAVE_UNKNOWN;
     SavesDone done = {saves_fix_with(folder, kept, record, io), 0, 0};
     if (other != SAVE_UNKNOWN) set_aside(io, folder, kept, other, &done);
+    if (done.converted < 0) done.stuck += unconverted(folder, record);
     return done;
 }

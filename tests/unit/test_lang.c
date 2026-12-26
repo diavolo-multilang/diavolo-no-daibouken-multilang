@@ -65,8 +65,8 @@ static void loads_only_translation_files(void) {
     CHECK(!wcscmp(lang_label(KO, LABEL_SAVES_ASIDE), L"따로 옮김")); CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_ASIDE), L"別のバージョンのセーブを別の場所に移しました"));
     CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_ASIDE), L"Saves from another version were moved aside"));
     CHECK(!wcscmp(lang_label(KO, LABEL_SAVES_STUCK), L"못 옮김")); CHECK(!wcscmp(lang_label(KO, LABEL_SAVES_RISK), L"사라질 수 있음"));
-    CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_STUCK), L"別のバージョンのセーブを移せませんでした")); CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_RISK), L"その枠をロードすると元のセーブが消えることがあります"));
-    CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_STUCK), L"Saves from another version could not be moved")); CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_RISK), L"Loading that slot may destroy the original save"));
+    CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_STUCK), L"別のバージョンのセーブを処理できませんでした")); CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_RISK), L"その枠をロードすると元のセーブが消えることがあります"));
+    CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_STUCK), L"Saves from another version could not be handled")); CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_RISK), L"Loading that slot may destroy the original save"));
     CHECK(!wcscmp(lang_label(JA, LABEL_UPDATE_FOUND), L"新しい翻訳があります")); CHECK(!wcscmp(lang_label(EN, LABEL_SHELF_NOTE), L"Each version keeps its own saves"));
     for (int i = LABEL_ON; i < LABELS; i++) CHECK(i == LABEL_OK || wcscmp(lang_label(JA, i), lang_label(EN, i)));     /* 일본어에도 창의 말이 모두 있다 */
     CHECK_STR(lang_code(KO), "ko"); CHECK_STR(lang_code(JA), "ja");

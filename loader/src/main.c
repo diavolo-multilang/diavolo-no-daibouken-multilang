@@ -60,7 +60,7 @@ static void tell_saves(int lang, int title, int body) {
     dialog_run(NULL, &d);
 }
 /* 다른 버전의 세이브를 이 버전 것으로 바꾸고, 읽으면 안 되는 것은 따로 옮긴다. 한 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다.
-   옮기지 못한 칸이 있으면 게임이 그것을 읽기 전에 알린다. 그 칸이 남아 있는 동안은 켤 때마다 뜬다 */
+   바꾸거나 옮기지 못한 칸이 있으면 게임이 그것을 읽기 전에 알린다. 그 칸이 남아 있는 동안은 켤 때마다 뜬다 */
 static void settle_saves(const Image *game, int lang) {
     wchar_t name[40]; SYSTEMTIME t; GetLocalTime(&t);
     swprintf(name, 40, L"saves\\%04d-%02d-%02d %02d%02d%02d\\", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);

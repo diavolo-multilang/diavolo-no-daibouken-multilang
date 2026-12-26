@@ -682,12 +682,12 @@ static void a_failed_conversion_never_touches_what_was_set_aside(void) {
     wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; io.move = move_fails_for_03;
     table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG); put_slot(save, 3, old03, SAVE_SMALL);
     SavesDone done = saves_settle(save, kept, BUILD10, &io);
-    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1); CHECK_INT(done.stuck, 0);
+    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1); CHECK_INT(done.stuck, 1);      /* 바꾸지 못한 칸도 게임이 잘못 읽으므로 센다 */
     CHECK(whole(kept, 1, run, SAVE_BIG)); CHECK(whole(save, 3, old03, SAVE_SMALL)); CHECK(!exists(kept, L"03.dat"));
     table_scene(save, kept); put_slot(save, 1, old03, SAVE_SMALL); put_slot(save, 3, run, SAVE_BIG);
     io.write = short_backup_write;
     done = saves_settle(save, kept, BUILD10, &io);
-    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1); CHECK_INT(done.stuck, 0);
+    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1); CHECK_INT(done.stuck, 1);      /* 바꾸지 못한 칸도 게임이 잘못 읽으므로 센다 */
     CHECK(whole(kept, 3, run, SAVE_BIG)); CHECK(whole(save, 1, old03, SAVE_SMALL)); CHECK(!exists(kept, L"01.dat"));
 }
 
