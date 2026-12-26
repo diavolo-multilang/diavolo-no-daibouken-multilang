@@ -269,6 +269,10 @@ def tour(build, lang):
         check(dialog(g, text['update_no_line']) and tree(g) == before, f'{tag} 받다가 끊기면 연결하지 못했다고 하고 아무것도 바꾸지 않는다')
         key(g, 'ESC'); closed(g)
 
+        window('ok', 'update_found', 'found5'); s.mode = 'tamper'; key(g, 'ENTER')
+        check(dialog(g, text['update_bad']) and tree(g) == before, f'{tag} 알린 것과 다른 파일은 깔지 않는다')
+        key(g, 'ENTER'); closed(g)
+
         window('ok', 'update_found', 'found3')
         held = k32.CreateFileW(str(g.dir / 'diavo_lang' / 'en.txt'), 0x80000000, 0, None, 3, 0, None)      # 다른 프로그램이 붙들고 있는 파일
         try:

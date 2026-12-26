@@ -67,7 +67,7 @@ def cut_off_all(folder):
 class Server:
     """127.0.0.1에서 새 판의 update.txt와 압축 파일을 주고, 받은 요청을 차례대로 적는다. mode로 대답을 바꾼다:
     ok, latest(깔린 것과 같은 버전), drop(대답 없이 끊는다), 404, sign(서명이 틀림), format(다른 형식), slow(압축 파일을 천천히),
-    cut(압축 파일을 중간에 끊는다), hold(update.txt를 go를 켤 때까지 조금씩)"""
+    cut(압축 파일을 중간에 끊는다), tamper(압축 파일의 한 바이트가 다르다), hold(update.txt를 go를 켤 때까지 조금씩)"""
     def __init__(self, work):
         self.mode, self.requests, self.go = 'ok', [], threading.Event()
         outer = self
@@ -155,6 +155,8 @@ class Server:
             old, new = ((b'diavolo-multilang update 1', b'diavolo-multilang update 2') if mode == 'format'
                         else (f'version: {self.version}'.encode(), f'version: {self.installed}'.encode()))
             body = self.signed(body[:body.rindex(b'sign: ')].replace(old, new, 1))
+        if not text and mode == 'tamper':                     # 길이는 같고 내용만 다르다
+            body = body[:-1] + bytes([body[-1] ^ 1])
         h.send_response(200); h.send_header('Content-Length', str(len(body))); h.end_headers()
         try:
             if text and mode == 'hold':                            # 받는 쪽이 기다리다 끊지 않게 조금씩 보낸다
