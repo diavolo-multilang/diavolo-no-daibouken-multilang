@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "codes.h"
 #include "lang.h"
+#include "log.h"
 #include "patterns.h"
 #include <stdio.h>
 #include <string.h>
@@ -102,7 +103,8 @@ static int __cdecl on_show(int x, int y, int picture, int transparent) {
 
 /* ---- 타이틀 메뉴. 게임이 넷째 줄을 그리고 고를 때 부르는 함수를 바꾼다 ---- */
 static DWORD title_drawn; static int title_seen;                  /* 타이틀 메뉴를 마지막으로 그린 때 */
-int menu_on_title(void) { return title_seen && GetTickCount() - title_drawn < 300; }
+static const int *screen;   /* 게임이 지금 화면을 적어 두는 칸. 9가 타이틀 메뉴다. 타이틀 메뉴는 세이브를 고르거나 지우는 화면 뒤에도 그려져 그린 것만으로는 모른다 */
+int menu_on_title(void) { return title_seen && GetTickCount() - title_drawn < 300 && screen && *screen == 9; }
 static int __cdecl on_title_row(int x, int y, const char *text, unsigned color, int font, unsigned edge, int vertical) {
     MenuWords w; menu_words(PICK_LANGUAGE, &w); (void)text; (void)color;
     title_drawn = GetTickCount(); title_seen = 1;
@@ -128,6 +130,10 @@ int menu_install(const Image *im) {
     unsigned char *title_row = find(im, code, im->text_size, PATTERN_TITLE_ROW), *title_ok = find(im, code, im->text_size, PATTERN_TITLE_OK);
     unsigned char *panel = find(im, code, im->text_size, PATTERN_PANEL);
     if (!drawing || !title_row || !title_ok || !panel) return 0;
+    unsigned char *number = find(im, title_ok - 0x400, 0x400, "C7 05 ?? ?? ?? ?? 09 00 00 00 C7 05");      /* mov [화면], 9 */
+    screen = number ? *(const int **)(number + 2) : NULL;
+    if (screen) log_line("title screen number at %08x", (unsigned)(size_t)screen);
+    else log_line("title screen not found: new versions are only offered from F9");
     for (int i = 0; i < 3; i++) {
         int times = 0;
         for (unsigned char *p = drawing; p < drawing + DRAWING; p++)

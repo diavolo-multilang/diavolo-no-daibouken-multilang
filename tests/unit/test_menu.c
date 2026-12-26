@@ -98,6 +98,24 @@ static void changes_nothing_when_one_place_is_different(void) {
     }
     Image own; CHECK(image_open(&own, GetModuleHandleW(NULL))); CHECK(!menu_install(&own));
 }
+/* 화면 번호를 적는 자리를 못 찾아도 「언어」 줄은 놓는다. 앞의 시험이 바꾼 것과 섞이지 않게 사본을 펼친다 */
+static void keeps_the_rows_without_the_screen_number(void) {
+    for (int i = 0; i < 2; i++) {
+        wchar_t name[32], path[600], temp[MAX_PATH], copy[MAX_PATH];
+        swprintf(name, 32, L"DIAVO_EXE_%S", BUILDS[i].build);
+        if (!GetEnvironmentVariableW(name, path, 600)) continue;
+        GetTempPathW(MAX_PATH, temp); GetTempFileNameW(temp, L"dia", 0, copy);
+        unsigned char *m = CopyFileW(path, copy, FALSE) ? (unsigned char *)LoadLibraryExW(copy, NULL, DONT_RESOLVE_DLL_REFERENCES) : NULL;
+        Image im; CHECK(m && image_open(&im, m)); if (!m) continue;
+        unsigned char *number = m + BUILDS[i].title_ok - 10 - 816, other = 10;     /* title_ok는 모양의 처음에서 10바이트 뒤의 call */
+        CHECK(number[0] == 0xC7 && number[1] == 0x05 && number[6] == 9);
+        CHECK(image_poke(number + 6, &other, 1));
+        lang_use(JA); CHECK(menu_install(&im));
+        CHECK(called(m + BUILDS[i].title_row) < m || called(m + BUILDS[i].title_row) >= m + im.text + im.text_size);
+        CHECK(!menu_on_title());
+        FreeLibrary((HMODULE)m); DeleteFileW(copy);
+    }
+}
 TEST_MAIN(RUN(load_languages) RUN(says_the_language_in_its_own_words) RUN(shows_the_code_when_the_name_cannot_be_drawn_or_is_too_long) RUN(says_the_font_and_the_sound_effects) RUN(has_a_row_for_everything_that_can_be_chosen)
           RUN(moves_only_into_out_of_and_between_our_rows)
-          RUN(changes_nothing_when_one_place_is_different) RUN(changes_the_same_places_in_both_builds))
+          RUN(changes_nothing_when_one_place_is_different) RUN(changes_the_same_places_in_both_builds) RUN(keeps_the_rows_without_the_screen_number))
