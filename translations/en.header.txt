@@ -1,6 +1,6 @@
 # language: en
 # name: English
-# version: 2026.12.4
+# version: 2026.12.5
 # help: ↑↓ Select   Enter Apply   Esc Close
 # original: original
 # name_title: Name

@@ -16,7 +16,24 @@ It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` a
 
 1. Download the zip file from [Releases](../../releases).
 2. Put `winmm.dll` and the `diavo_lang` folder from it next to `diavo.exe` of the original Japanese game.
-3. Start the game and choose "Language" on the title menu. During the game, open A → Setup → System → Language, or press F9.
+3. Start the game. A window asks for the language the first time. Later, use "Language" on the title menu. During the game, open A → Setup → System → Language, or press F9.
+
+### Updates
+
+From now on, updates happen inside the game. When there is a new translation, the title screen tells you, and "Update now" downloads it, replaces the files and restarts the game. **You do not have to move your save files.** Translations up to 2026.12.4 cannot do this yet, so please copy the files over by hand this one time.
+
+The game connects to the release page of this repository once a day to check. It sends no information about you, and you can turn it off under "Check for updates" in the F9 window. Only files with our signature are installed.
+
+### Only the latest version, or several
+
+- **Only the latest version:** the steps above are all you need. We recommend 0.16-10.
+- **Several versions:** make a folder named `versions` in the game folder and put other versions that you have into it, each in its own folder. A window then lets you choose when you start the game. 0.16-03 and 0.16-10 are translated; other versions start in Japanese. 0.15 and older are not tested.
+
+**This repository and its releases never contain the game itself, in any version**, because its makers do not allow others to distribute it. You have to add the files yourself. All known versions are listed in [this table](docs/versions.tsv).
+
+If you put saves of 0.16-03 into 0.16-10 or the other way round, they are converted when the game starts, and the original files are kept.
+
+### Also good to know
 
 It does not work with a `diavo.exe` that was already patched. Moving save files, naming items and removing the translation are explained in the [player guide](docs/README-player-en.txt).
 
@@ -46,7 +63,7 @@ A language is one text file in the `diavo_lang` folder. Copy `en.txt` under anot
 
 ## How it works
 
-The game loads `winmm.dll` from its own folder first. This DLL points the game to the translated lines, adds the "Language" rows, and shows the F9 window and the window for naming items. Sound still goes to the real `winmm.dll` of Windows. If it does not know the `diavo.exe` it finds, it changes nothing and tells you why.
+The game loads `winmm.dll` from its own folder first. This DLL points the game to the translated lines, adds the "Language" rows, shows the F9 window and the window for naming items, and checks for and installs updates. Sound still goes to the real `winmm.dll` of Windows. If it does not know the `diavo.exe` it finds, it changes nothing and tells you why.
 
 Building and testing are described in [README.md](README.md#만들기와-시험) (in Korean); the commands there are the same for every language.
 

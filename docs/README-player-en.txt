@@ -12,7 +12,8 @@ If a line looks wrong or awkward, please tell us. The address is under "Feedback
 1. Open the folder of the original (Japanese) game. That is where diavo.exe is.
 2. Put winmm.dll and the diavo_lang folder from this zip file next to diavo.exe.
 3. Run diavo.exe. You do not need to install fonts or change any Windows settings.
-The game starts in the language of your Windows if there is a translation for it, and in English if there is not.
+The first time, a window asks for the language. Choose with the up and down keys and press Enter.
+It does not ask again. You can also turn off "Check for updates" there.
 
 
 == Changing the language
@@ -30,19 +31,41 @@ Press Esc if you want to use the game's own letter grid. "Type it", the first it
 == If you used a game that was already patched
 A patched diavo.exe cannot be used with this. Please prepare the original game in a new folder.
 You can copy your save files and continue: 00.dat, and the .dat files whose names start with 01, 02 or 03
-(01.dat, 01n.dat, 01e.dat and so on). Save files only work between games of the same version.
-The version is at the bottom right of the title screen, for example "version 0.16 -10".
-In a different version, items and enemies get mixed up, and once you save, there is no way back. Keep a copy.
+(01.dat, 01n.dat, 01e.dat and so on). Saves of 0.16-03 and 0.16-10 are not alike, but if you put one into
+the other version and start the game, it converts them and tells you. The files as they were before are kept in
+diavo_lang\saves, sorted by date. Saves of any other version (0.15 and so on) cannot be converted. Do not put
+them in: items and enemies can get mixed up.
 
 
 == Updating
-Copy winmm.dll and the diavo_lang folder from the new zip file over the old ones. Your chosen language is kept.
-If you edited en.txt yourself, it is overwritten too. First copy it under another name, such as my-en.txt,
-and change "English" on its second line to something else. Then you can choose it separately.
+When there is a new translation, the title screen tells you. "Update now" downloads it, replaces the files and
+restarts the game. Saves and settings are not touched, so there is nothing to move. After "Later" it does not ask
+again that day. "Check now" in the F9 window checks at any time. If you update in a dungeon, the new translation
+starts the next time you run the game.
+- It only connects to our release page on GitHub, once a day at most, and sends no information about you.
+  As with any web site, GitHub can see the IP address that connects.
+- To turn it off, set "Check for updates" to "Off" in the F9 window. Then it connects only when you choose "Check now".
+- Only files signed by us are installed. If something interrupts the update, everything goes back to how it was.
+- Translation files that you edited are moved to diavo_lang\mine. To keep using one, put it in diavo_lang under
+  another name, such as my-en.txt, and change "English" on its second line to something else.
+Translations up to 2026.12.4 cannot do this. Just this once, copy winmm.dll and the diavo_lang folder from the new
+zip file over the old ones. Your chosen language is kept. An en.txt that you edited is overwritten, so copy it first.
+
+
+== Choosing another version
+Make a folder named versions in the game folder and put other versions that you have into it, each in its own folder.
+A window then lets you choose when you start the game.
+  <game folder>\diavo.exe, winmm.dll, diavo_lang
+  <game folder>\versions\0.15\diavo.exe, data.dat ...
+- We do not hand out the game itself. Its makers do not allow others to distribute it.
+- 0.16-03 and 0.16-10 are translated. Other versions start in Japanese. 0.15 and older are not tested.
+- Each version keeps its saves in its own folder. The chosen language is shared.
+- winmm.dll is copied into the folder of the version you start. If another winmm.dll is already there, it is left alone.
 
 
 == Removing
 Delete winmm.dll and the diavo_lang folder and the game is as it was. The original files are never changed.
+If you started versions from the versions folder, delete winmm.dll there too.
 
 
 == Fixing the translation

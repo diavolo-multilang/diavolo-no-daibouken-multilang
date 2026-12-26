@@ -43,8 +43,18 @@ Pull Request를 만들면 자동 검사가 돌아갑니다. 칸보다 길거나 
 
 ## 배포하기 (관리자)
 
-1. `translations/ko.header.txt`와 `en.header.txt`의 `version`을 똑같이 올립니다. 형식은 `연도.월.번호`입니다.
+1. `translations/ko.header.txt`와 `en.header.txt`의 `version`을 똑같이 올립니다. 형식은 `연도.월.번호`입니다. `docs/news.txt`에 같은 버전과, 게임 안에서 보일 소식을 언어마다 네 줄까지 적습니다. 한 줄은 60자까지입니다.
 2. `python tests/run.py --ingame`과 `python tests/ingame/soak.py 1 2 3`을 돌립니다.
-3. `python tools/package.py`로 묶음을 만듭니다. Windows Defender 검사까지 마치고 SHA-256을 보여 줍니다.
+3. `python tools/package.py`로 묶음을 만듭니다. Windows Defender 검사까지 마치고 SHA-256을 보여 줍니다. 서명 열쇠가 있으면 묶음을 알리는 `build/update.txt`도 생깁니다.
 4. 커밋하고 올린 뒤, GitHub 자동 검사의 마지막 줄에 나온 `winmm.dll`의 SHA-256이 3번에서 나온 값과 같은지 봅니다. 같은 소스에서는 같은 파일이 나와야 합니다. 다르면 배포하지 않습니다.
-5. [Releases](../../releases)에 묶음을 올립니다. 바뀐 점과 SHA-256을 함께 적습니다.
+5. [Releases](../../releases)에 묶음과 `update.txt`를 함께 올립니다. 태그는 번역 버전과 똑같이 적습니다(예: `2026.12.5`). 바뀐 점과 SHA-256을 함께 적습니다. 게임은 가장 최근 배포판의 `update.txt`를 읽으므로, 이 파일을 빠뜨리면 새 번역을 알리지 못합니다.
+6. 지난 번역이 든 게임을 켜서 업데이트가 되는지 한 번 확인합니다.
+
+### 서명 열쇠
+
+게임 안 업데이트는 이 저장소의 열쇠로 서명한 것만 설치합니다. 공개 열쇠는 `loader/src/source.c`에 있고, 비밀 열쇠는 관리자의 PC에만 있습니다.
+
+- `python tools/sign.py --new`가 열쇠를 만들고 공개 열쇠를 보여 줍니다. 한 번만 합니다.
+- `python tools/sign.py --backup <파일>`로 비밀 열쇠를 따로 보관합니다. 잃어버리면 이미 나간 번역은 새 번역을 받지 못하고, 모두가 한 번 직접 덮어써야 합니다. 이 파일은 저장소에 올리거나 남에게 보내지 않습니다.
+
+이 프로젝트를 복제해 따로 배포하려면 `loader/src/source.c`의 주소와 공개 열쇠를 자기 것으로 바꾸세요. 그대로 두면 이 저장소의 번역으로 업데이트됩니다.

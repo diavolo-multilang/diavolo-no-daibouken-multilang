@@ -50,7 +50,24 @@ How to use it and more: [English README](README.en.md).
 
 1. [Releases](../../releases)에서 압축 파일을 받습니다.
 2. 안에 든 `winmm.dll`과 `diavo_lang` 폴더를 일본어 원본 게임의 `diavo.exe` 옆에 넣습니다.
-3. 게임을 켜고 타이틀 메뉴의 「언어」에서 고릅니다. 게임 중에는 A → 설정 → 시스템의 「언어」에서 바꾸거나 F9를 누릅니다.
+3. 게임을 켜면 언어를 고르는 창이 뜹니다. 나중에는 타이틀 메뉴의 「언어」에서 바꾸고, 게임 중에는 A → 설정 → 시스템의 「언어」에서 바꾸거나 F9를 누릅니다.
+
+### 업데이트
+
+다음부터는 게임 안에서 업데이트합니다. 새 번역이 나오면 타이틀 화면에서 알려 주고, 「지금 업데이트」를 고르면 받아서 바꾼 뒤 게임을 다시 켭니다. **세이브 파일을 옮길 필요가 없습니다.** 2026.12.4 이전 번역에는 이 기능이 없으니, 이번 한 번만 위의 방법으로 덮어써 주세요.
+
+하루에 한 번 이 저장소의 배포 페이지에 접속해 확인합니다. 보내는 정보는 없고, F9 창의 「업데이트 확인」에서 끌 수 있습니다. 서명을 확인한 파일만 설치합니다.
+
+### 최신 버전만 쓰기, 여러 버전 쓰기
+
+- **최신 버전만:** 위의 방법대로 하면 됩니다. 0.16-10을 권합니다.
+- **여러 버전:** 게임 폴더에 `versions` 폴더를 만들고, 가지고 있는 다른 버전을 폴더째 넣으면 켤 때 고르는 창이 뜹니다. 번역되는 것은 0.16-03과 0.16-10이고, 다른 버전은 일본어 그대로 켜집니다. 0.15 이하는 시험하지 못했습니다.
+
+**어떤 버전의 게임 본체도 이 저장소와 배포 파일에 넣지 않습니다.** 제작진이 다시 나눠 주는 것을 허락하지 않았기 때문입니다. 파일은 가진 분이 직접 넣어야 합니다. 지금까지 나온 버전은 [버전 표](docs/versions.tsv)에 정리했습니다.
+
+0.16-03과 0.16-10의 세이브는 서로 넣으면 켤 때 맞게 바꾸고, 원래 파일을 따로 남깁니다.
+
+### 그 밖에
 
 기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 저장 파일 옮기기, 한글로 이름 짓기, 지우기는 [설명서](docs/README-player.txt)에 있습니다.
 
@@ -69,9 +86,9 @@ How to use it and more: [English README](README.en.md).
 
 ## 어떻게 동작하나
 
-`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, F9 언어 창과 이름 입력창을 띄웁니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
+`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, F9 언어 창과 이름 입력창을 띄웁니다. 업데이트 확인과 내려받기도 여기서 합니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
 
-자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md), [4단계](docs/superpowers/specs/2026-12-25-stage4-english-design.md), [5단계](docs/superpowers/specs/2026-12-25-stage5-pictures-design.md), [6단계](docs/superpowers/specs/2026-12-25-stage6-options-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
+자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md), [4단계](docs/superpowers/specs/2026-12-25-stage4-english-design.md), [5단계](docs/superpowers/specs/2026-12-25-stage5-pictures-design.md), [6단계](docs/superpowers/specs/2026-12-25-stage6-options-design.md), [8단계](docs/superpowers/specs/2026-12-26-stage8-update-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
 
 ## 폴더
 
