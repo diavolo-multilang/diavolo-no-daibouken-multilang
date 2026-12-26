@@ -79,7 +79,7 @@ def tour(job):
         return out
 
 
-builds = [b for b in ('10', '03') if available(b)]
+builds = [b for b in ('10', '03', 'run') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 jobs = [(b, k) for b in builds for k in ('ja', 'original')]

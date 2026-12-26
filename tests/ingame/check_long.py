@@ -27,7 +27,7 @@ def play(job):
         cut = g.log().count('too long, cut to'); check(0 < cut <= 256, f'{what} 기록에 남는다: 자른 문장 {cut}개')
 
 
-jobs = [(b, n) for b in ('10', '03') if available(b) for n in (30, 2000)]
+jobs = [(b, n) for b in ('10', '03', 'run') if available(b) for n in (30, 2000)]
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(play, jobs)

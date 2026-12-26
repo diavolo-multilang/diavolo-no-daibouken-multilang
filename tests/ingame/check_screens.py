@@ -120,7 +120,7 @@ def tour(job):
     check(not odd, f'{what}: 다른 언어의 글자나 전각 숫자·부호가 없다 {odd[:8] or ""}')
 
 
-jobs = [(b, lang) for b in ('10', '03') if available(b) for lang in ('en', 'ko')]
+jobs = [(b, lang) for b in ('10', '03', 'run') if available(b) for lang in ('en', 'ko')]
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(tour, jobs)

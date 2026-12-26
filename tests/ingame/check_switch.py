@@ -47,7 +47,7 @@ def read_only(build):
         os.chmod(g.dir / 'diavo_lang' / 'settings.ini', stat.S_IWRITE)
 
 
-jobs = [(names_and_memory, b) for b in ('10', '03') if available(b)] + [(read_only, '10')] * available('10')
+jobs = [(names_and_memory, b) for b in ('10', '03', 'run') if available(b)] + [(read_only, '10')] * available('10')
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(lambda j: j[0](j[1]), jobs)

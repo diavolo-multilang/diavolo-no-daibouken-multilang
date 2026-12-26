@@ -14,5 +14,5 @@ def run(build):
         check(g.untouched(), f'-{build} 원본 파일이 그대로')
 
 
-parallel(run, [b for b in ('10', '03') if available(b)])
+parallel(run, [b for b in ('10', '03', 'run') if available(b)])
 check.done()

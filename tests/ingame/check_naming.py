@@ -9,7 +9,8 @@ import devenv
 
 # 이름 짓는 물건의 번호, 커서, 글자판 종류, 이름 칸(40바이트씩), 이름을 지었는지, 기록. 시험에서만 쓰는 위치
 AT = {'10': dict(item=0xc19a4c, cursor=0xcd35ac, charset=0xcac1ee, names=0xcbf3d8, named=0xca88d8, history=0xcb7730),
-      '03': dict(item=0xc15a4c, cursor=0xccf0c8, charset=0xca909a, names=0xcbaef8, named=0xca4400, history=None)}
+      '03': dict(item=0xc15a4c, cursor=0xccf0c8, charset=0xca909a, names=0xcbaef8, named=0xca4400, history=None),
+      'run': dict(item=0xc1da4c, cursor=0xcd75a4, charset=0xcb1572, names=0xcc33d0, named=0xcac8d8, history=0xcbb728)}
 GRID, ORIGINAL_GRID = '직접 입력　삭제　취소　기록　확인', '全角カナ　消す　やめる　履歴　決定'
 
 check = Check()
@@ -114,7 +115,7 @@ def saved(_):
         check(g.quit() == 0, '일본어로 저장하고 정상으로 끝난다')
 
 
-jobs = [(window, b) for b in ('10', '03') if available(b)] + [(saved, 0)] * (available('10') and devenv.SAVES.exists())
+jobs = [(window, b) for b in ('10', '03', 'run') if available(b)] + [(saved, 0)] * (available('10') and devenv.SAVES.exists())
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(lambda j: j[0](j[1]), [j for j in jobs if len(sys.argv) < 2 or j[0].__name__ == sys.argv[1]])

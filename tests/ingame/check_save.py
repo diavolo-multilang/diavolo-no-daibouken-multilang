@@ -66,7 +66,7 @@ def dungeon(_):
         loader_off(g); play(g, '던전 저장 → 로더 없는 원본', scene)
 
 
-jobs = [(korean_and_original, b) for b in ('10', '03') if available(b)] + [(old_patch, 0)] * (available('kr') and available('10'))
+jobs = [(korean_and_original, b) for b in ('10', '03', 'run') if available(b)] + [(old_patch, 0)] * (available('kr') and available('10'))
 jobs += [(dungeon, 0)] * (available('10') and devenv.SAVES.exists())
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)

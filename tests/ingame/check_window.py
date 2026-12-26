@@ -9,12 +9,14 @@ import time
 from harness import LANG_WINDOW, VK, Check, Game, available, u32
 
 check = Check()
-if not available('10'):
+BUILD = sys.argv[1] if len(sys.argv) > 1 else '10'
+TITLE_LINE = {'10': 0x15ffc8, 'run': 0x161168}[BUILD]      # 타이틀 메뉴 첫 줄의 주소를 넘기는 자리
+if not available(BUILD):
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 
 
 def text(g):
-    return g.read_at(g.u32(0x15ffc8), 24).split(b'\0')[0]     # 타이틀 메뉴 첫 줄
+    return g.read_at(g.u32(TITLE_LINE), 24).split(b'\0')[0]     # 타이틀 메뉴 첫 줄
 
 
 def height(g):
@@ -26,7 +28,7 @@ def saved(g):
     ini = configparser.ConfigParser(); ini.read(g.dir / 'diavo_lang' / 'settings.ini'); return {s: dict(ini[s]) for s in ini.sections()}
 
 
-with Game('10', f'window-{os.getpid()}') as g:
+with Game(BUILD, f'window-{os.getpid()}') as g:
     g.start().wait_menu()
     korean = text(g)
     g.post_key(VK['F9'], repeat=True); time.sleep(0.3)

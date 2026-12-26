@@ -160,7 +160,7 @@ def one_more(build):
         check(g.quit() == 0, f'-{build} 언어가 넷일 때도 정상으로 끝난다')
 
 
-builds = [b for b in ('10', '03') if available(b)]
+builds = [b for b in ('10', '03', 'run') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(lambda job: job[0](job[1]), [(part, b) for b in builds for part in (languages, looks, one_more)], 6)

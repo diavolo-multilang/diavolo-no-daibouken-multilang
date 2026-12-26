@@ -35,7 +35,7 @@ def look(build):
               f'-{build} F9로 일본어를 고르면 일본어로 나온다: {causes.get("26")}')
 
 
-builds = [b for b in ('10', '03') if available(b)]
+builds = [b for b in ('10', '03', 'run') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(look, builds); check.done()

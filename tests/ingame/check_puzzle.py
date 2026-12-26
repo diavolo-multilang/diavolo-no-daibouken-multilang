@@ -9,7 +9,7 @@ from codes import encode
 
 check = Check()
 HINT = '  [F9: 언어 / Language]'
-VERSION = {'10': ' ver0.16 -10', '03': ' ver0.16 -03'}
+VERSION = {'10': ' ver0.16 -10', '03': ' ver0.16 -03', 'run': ' ver0.16 -12 The Run'}
 
 
 def open_puzzles(g):
@@ -52,7 +52,7 @@ def hangul_path(build):
     with_files(build, '한글 이름', Path(tempfile.gettempdir()) / 'diavo-test' / '한글 폴더')
 
 
-builds = [b for b in ('10', '03') if available(b)]
+builds = [b for b in ('10', '03', 'run') if available(b)]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(lambda job: job[0](job[1]), [(test, b) for test in (new_folder, with_files, hangul_path) for b in builds])
