@@ -1,0 +1,33 @@
+/* 파일 속성과 매니페스트, 내장 번역 묶음(RCDATA). 개인 정보·PC 경로·권한 상승 유발 단어 없음 */
+#include <windows.h>
+#include "version.h"
+#include "resource.h"
+
+1 RT_MANIFEST "starter.manifest"
+IDR_PACKAGE_ZIP RCDATA "package.zip"
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "ProductName", "Diavolo no Daibouken Starter"
+      VALUE "FileDescription", "Multi-language starter for the free game 'Diavolo no Daibouken' 0.16"
+      VALUE "Comments", "Unpacks the user's own game archive and places the multi-language translation beside it. Contains no game files."
+      VALUE "FileVersion", VERSION
+      VALUE "ProductVersion", VERSION
+      VALUE "InternalName", "Diavolo-Starter"
+      VALUE "OriginalFilename", "Diavolo-Starter.exe"
+      VALUE "LegalCopyright", "Unlicense (public domain)."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

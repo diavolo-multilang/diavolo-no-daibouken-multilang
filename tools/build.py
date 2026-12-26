@@ -4,6 +4,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -16,11 +17,14 @@ from devenv import BUILD, ROOT
 
 GEN, OBJ, DIST, TESTS = BUILD / 'gen', BUILD / 'obj', BUILD / 'dist', BUILD / 'tests'
 SRC, MINHOOK = ROOT / 'loader' / 'src', ROOT / 'loader' / 'third_party' / 'minhook'
+STARTER_SRC, STARTER_OBJ = ROOT / 'starter' / 'src', OBJ / 'starter'
 CC = devenv.TOOLCHAIN / 'i686-w64-mingw32-clang.exe'
 FLAGS = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-missing-braces', 
          '-D_WIN32_WINNT=0x0A00', '-DWIN32_LEAN_AND_MEAN',
          '-I', GEN, '-I', SRC, '-I', MINHOOK / 'include']
 LINK = ['-static', '-Wl,--no-insert-timestamp', '-luser32', '-lgdi32', '-lshlwapi', '-limm32', '-lbcrypt', '-lwinhttp', '-lws2_32']
+STARTER_LINK = ['-static', '-Wl,--no-insert-timestamp', '-mwindows', '-luser32', '-lgdi32', '-lbcrypt', '-lshell32', '-lole32', '-luuid']
+STARTER_SHARED = ('zip.c', 'crypt.c', 'file.c', 'news.c', 'install.c', 'panel.c')
 
 
 def run(*command):
@@ -40,15 +44,17 @@ def generate():
     gen_tables.generate(GEN)
 
 
-def objects(sources):
+def objects(sources, out_dir=OBJ, extra_inc=()):
     """바뀐 것만 다시 컴파일한다"""
-    OBJ.mkdir(parents=True, exist_ok=True)
-    shared = max(p.stat().st_mtime for p in [*SRC.glob('*.h'), *GEN.glob('*.inc'), *GEN.glob('*.h'), *(ROOT / 'tests' / 'unit').glob('*.h'), Path(__file__)])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    headers = [*SRC.glob('*.h'), *STARTER_SRC.glob('*.h'), *GEN.glob('*.inc'), *GEN.glob('*.h'), *(ROOT / 'tests' / 'unit').glob('*.h'), Path(__file__)]
+    shared = max(p.stat().st_mtime for p in headers)
+    incs = ['-I', ROOT / 'tests' / 'unit', '-I', STARTER_SRC, *extra_inc]
 
     def one(src):
-        out = OBJ / (src.stem + '.o')
+        out = out_dir / (src.stem + '.o')
         if not out.exists() or out.stat().st_mtime < max(shared, src.stat().st_mtime):
-            cc('-c', '-o', out, src, '-I', ROOT / 'tests' / 'unit', *(['-w'] if MINHOOK in src.parents else []))
+            cc('-c', '-o', out, src, *incs, *(['-w'] if MINHOOK in src.parents else []))
         return out
     with ThreadPoolExecutor(6) as pool:
         return list(pool.map(one, sources))
@@ -58,6 +64,53 @@ def core_sources():
     """시험 실행 파일에도 함께 넣는, DLL 진입 부분을 뺀 소스"""
     return [p for p in sorted(SRC.glob('*.c')) if p.name not in ('main.c', 'proxy.c')] \
         + [MINHOOK / 'src' / n for n in ('buffer.c', 'hook.c', 'trampoline.c', 'hde/hde32.c')]
+
+
+def starter_core_sources():
+    """자동 설치 도우미의 진입 부분을 뺀 소스"""
+    return [p for p in sorted(STARTER_SRC.glob('*.c')) if p.name != 'main.c']
+
+
+def pack_dist_zip(out):
+    """build/dist의 번역 파일들을 배포 묶음과 같은 형식으로 압축한다"""
+    ver_text = (DIST / 'diavo_lang' / 'version.txt').read_text(encoding='ascii')
+    ver = ver_text.splitlines()[0].removeprefix('version: ')
+    year, month, _ = map(int, ver.split('.'))
+    entries = {'winmm.dll': (DIST / 'winmm.dll').read_bytes()}
+    for p in sorted((DIST / 'diavo_lang').iterdir()):
+        if p.is_file():
+            entries[f'diavo_lang/{p.name}'] = p.read_bytes()
+    tmp = out.with_suffix('.tmp')
+    with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, data in sorted(entries.items()):
+            info = zipfile.ZipInfo(name, (year, month, 1, 0, 0, 0)); info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, data)
+    data = tmp.read_bytes(); tmp.unlink()
+    if not out.exists() or out.read_bytes() != data:
+        out.write_bytes(data)
+    return out
+
+
+def build_starter(zip_path=None, out=BUILD / 'Diavolo-Starter.exe'):
+    """번역 묶음을 리소스로 품은 Diavolo-Starter.exe를 만든다 (네트워크 라이브러리 링크 없음)"""
+    if not (STARTER_SRC / 'main.c').exists():
+        return None
+    pkg = GEN / 'package.zip'
+    if zip_path is not None:
+        data = Path(zip_path).read_bytes()
+        if not pkg.exists() or pkg.read_bytes() != data:
+            pkg.write_bytes(data)
+    else:
+        pack_dist_zip(pkg)
+    starter_parts = objects([STARTER_SRC / 'main.c', *starter_core_sources()], out_dir=STARTER_OBJ)
+    shared_parts = objects([SRC / n for n in STARTER_SHARED])
+    res_o = STARTER_OBJ / 'starter_res.o'
+    res_deps = [STARTER_SRC / 'starter.rc', STARTER_SRC / 'starter.manifest', STARTER_SRC / 'resource.h', SRC / 'version.h', pkg]
+    if not res_o.exists() or res_o.stat().st_mtime < max(p.stat().st_mtime for p in res_deps):
+        run(CC.with_name('i686-w64-mingw32-windres.exe'), '-I', STARTER_SRC, '-I', SRC, '-I', GEN,
+            STARTER_SRC / 'starter.rc', '-O', 'coff', '-o', res_o)
+    cc('-o', out, *starter_parts, *shared_parts, res_o, *STARTER_LINK)
+    return out
 
 
 def build_dll():
@@ -105,8 +158,12 @@ def build_files():
 
 def build_tests():
     core, tests = objects(core_sources()), objects(sorted((ROOT / 'tests' / 'unit').glob('test_*.c')))
+    starter_core = objects(starter_core_sources(), out_dir=STARTER_OBJ) if STARTER_SRC.exists() else []
+    def link_one(o):
+        extra = [*starter_core, '-lshell32', '-lole32', '-luuid'] if o.stem == 'test_starter' else []
+        cc('-o', TESTS / (o.stem + '.exe'), o, *core, *LINK, *extra)
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(lambda o: cc('-o', TESTS / (o.stem + '.exe'), o, *core, *LINK), tests))
+        list(pool.map(link_one, tests))
 
 
 if __name__ == '__main__':
@@ -116,6 +173,9 @@ if __name__ == '__main__':
     opt = ap.parse_args()
     generate()
     build_dll()
+    starter = build_starter()
     if opt.tests:
         build_tests()
     print('만듦:', DIST / 'winmm.dll')
+    if starter:
+        print('만듦:', starter)

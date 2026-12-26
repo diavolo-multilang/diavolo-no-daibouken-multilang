@@ -1,0 +1,4 @@
+#ifndef STARTER_RESOURCE_H
+#define STARTER_RESOURCE_H
+#define IDR_PACKAGE_ZIP 101
+#endif

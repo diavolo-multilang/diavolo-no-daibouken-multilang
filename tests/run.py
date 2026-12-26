@@ -39,6 +39,7 @@ def main():
     results = []
     if (build.SRC / 'main.c').exists():
         build.build_dll()
+    build.build_starter()
     build.build_tests()
     with ThreadPoolExecutor(4) as pool:
         python = [sys.executable, '-X', 'utf8', '-m', 'unittest', 'discover', '-s', 'tests/tools', '-t', 'tests/tools', '-p']

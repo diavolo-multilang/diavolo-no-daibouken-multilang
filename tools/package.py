@@ -92,13 +92,27 @@ def write_update(zip_path, secret):
     path.write_bytes(announce(zip_path, secret))
     print('만듦:', path.name)
 
+def make_starter(zip_path, scan=True, out=BUILD / 'Diavolo-Starter.exe'):
+    """완성된 번역 묶음을 품은 Diavolo-Starter.exe를 만들고 백신 검사한다"""
+    starter = build.build_starter(zip_path=zip_path, out=out)
+    if scan and starter:
+        scan_with_defender(starter)
+    return starter
+
+
 def main():
     (BUILD / 'update.txt').unlink(missing_ok=True)                             # 만들다 멈춰도 지난번 것이 남지 않게
     build.generate(); build.build_dll()
     out = make()
     print('만듦:', out.relative_to(ROOT), f'({out.stat().st_size:,}바이트)')
     write_update(out, sign.load())
-    for name, path in ((out.name, out), ('winmm.dll', build.DIST / 'winmm.dll')):
+    starter = make_starter(out)
+    if starter:
+        print('만듦:', starter.relative_to(ROOT), f'({starter.stat().st_size:,}바이트)')
+    items = [(out.name, out), ('winmm.dll', build.DIST / 'winmm.dll')]
+    if starter:
+        items.append((starter.name, starter))
+    for name, path in items:
         print('SHA-256', hashlib.sha256(path.read_bytes()).hexdigest(), name)
 
 
