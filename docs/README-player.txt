@@ -6,6 +6,9 @@ Windows 10에서 시험했습니다. 그보다 오래된 Windows에서는 켜지
 
 
 ■ 설치
+게임 본체는 들어 있지 않습니다. 없다면 여기에서 받는 곳을 확인하세요.
+  https://github.com/diavolo-multilang/diavolo-no-daibouken-multilang/blob/master/docs/get-the-game.md
+
 1. 원본(일본어) 게임 폴더를 엽니다. diavo.exe가 있는 곳입니다.
 2. 압축 파일에 든 winmm.dll과 diavo_lang 폴더를 diavo.exe 옆에 넣습니다.
 3. diavo.exe를 실행합니다. 글꼴을 설치하거나 Windows 설정을 바꿀 필요는 없습니다.

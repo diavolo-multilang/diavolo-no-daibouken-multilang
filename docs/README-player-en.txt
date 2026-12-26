@@ -9,6 +9,9 @@ If a line looks wrong or awkward, please tell us. The address is under "Feedback
 
 
 == Install
+The game itself is not included. If you do not have it, see where to get it:
+  https://github.com/diavolo-multilang/diavolo-no-daibouken-multilang/blob/master/docs/get-the-game.md
+
 1. Open the folder of the original (Japanese) game. That is where diavo.exe is.
 2. Put winmm.dll and the diavo_lang folder from this zip file next to diavo.exe.
 3. Run diavo.exe. You do not need to install fonts or change any Windows settings.

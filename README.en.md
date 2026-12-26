@@ -14,9 +14,10 @@ It is tested with 0.16-03 and 0.16-10. The original `diavo.exe` and `data.dat` a
 
 ## How to use
 
-1. Download the zip file from [Releases](../../releases).
-2. Put `winmm.dll` and the `diavo_lang` folder from it next to `diavo.exe` of the original Japanese game.
-3. Start the game. A window asks for the language the first time. Later, use "Language" on the title menu. During the game, open A → Setup → System → Language, or press F9.
+1. If you do not have the game yet, get the original 0.16-10 from [where to get the game](docs/get-the-game.md) and unpack it. The download site closes soon.
+2. Download the translation zip file from [Releases](../../releases).
+3. Put `winmm.dll` and the `diavo_lang` folder from it next to `diavo.exe` of the original Japanese game.
+4. Start the game. A window asks for the language the first time. Later, use "Language" on the title menu. During the game, open A → Setup → System → Language, or press F9.
 
 ### Updates
 
