@@ -96,6 +96,9 @@ static void loader_init(void) {
     folder_find(self);
     log_open(folder_lang(L"log.txt"));
     log_line("Diavolo language loader " VERSION);
+    /* 다른 번역 로더(diavo_locale.dll)가 이미 이 게임을 번역한다. 팬 모음집의 게임 가운데 그것을 가져오는 것이 있다.
+       그런 폴더를 versions\에 넣으면 버전 고르기가 우리 winmm.dll을 거기에 복사해, 두 로더가 같은 게임을 바꾸게 된다 */
+    if (GetModuleHandleW(L"diavo_locale.dll")) { log_line("another translation (diavo_locale.dll) is in use: nothing changed"); return; }
     settings_open(folder_lang(L"settings.ini"));
     if (!install_clean(folder_home(L""))) log_line("update: an unfinished update could not be undone yet");     /* 번역을 읽기 전에 끊긴 업데이트를 되돌린다 */
     if (folder_shelved()) install_forget_old(folder_here(L""));     /* 그 버전에서 업데이트하고 남은 옛 로더 */

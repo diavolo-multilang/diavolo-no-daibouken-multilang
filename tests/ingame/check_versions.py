@@ -4,13 +4,16 @@
 import configparser
 import ctypes as C
 import shutil
+import struct
+import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
 import server
-from harness import BOX, DIALOG_WINDOW, LANG_WINDOW, ROOT, SOURCES, VK, Check, Game, available, devenv, sha256
+from harness import BOX, DIALOG_WINDOW, LANG_WINDOW, ROOT, SOURCES, VK, Check, Game, available, devenv, japanese, sha256
+from check_convert import to_three
 import analyze
 
 check = Check()
@@ -324,7 +327,85 @@ def esc_leaves_other_saves():
         check(g.quit() == 0, '정상으로 끝난다')
 
 
+def stand_in_locale(dst):
+    """우리가 만든 diavo_locale.dll. 함수 하나를 내보내고 0을 돌려준다. 프로젝트와 같은 32비트 컴파일러로 만든다"""
+    work = Path(tempfile.mkdtemp(prefix='diavo-locale-'))
+    try:
+        src = work / 'stand_in.c'
+        src.write_text('__declspec(dllexport) int diavo_locale_stand_in(void) { return 0; }\n', encoding='ascii')
+        subprocess.run([str(devenv.TOOLCHAIN / 'i686-w64-mingw32-clang.exe'), '-std=c11', '-O2', '-shared', '-o', str(dst), str(src)],
+                       check=True, capture_output=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def add_locale_import(path):
+    """실행 파일 끝에 섹션을 하나 붙여 diavo_locale.dll의 diavo_locale_stand_in을 가져오게 한다. 원래 가져오기 항목과 코드는 그대로다"""
+    up = lambda x, a: (x + a - 1) // a * a
+    b = bytearray(path.read_bytes()); exe = analyze.Exe(path)
+    pe = struct.unpack_from('<I', b, 0x3c)[0]; opt = pe + 24
+    count, opt_size = struct.unpack_from('<H', b, pe + 6)[0], struct.unpack_from('<H', b, pe + 20)[0]
+    align, falign = struct.unpack_from('<II', b, opt + 32)
+    rows, at = [], exe.offset(struct.unpack_from('<I', b, opt + 96 + 8)[0])      # 가져오기 표: 끝의 빈 항목 전까지
+    while bytes(b[at:at + 20]) != bytes(20):
+        rows.append(bytes(b[at:at + 20])); at += 20
+    n, va = len(rows), up(max(v + s for v, s, _, _ in exe.sections.values()), align)
+    fn, dll = b'diavo_locale_stand_in', b'diavo_locale.dll'
+    D = (n + 2) * 20; ilt, iat, hint = D, D + 8, D + 16                   # 항목 n개 + 새 항목 + 빈 항목
+    dll_at = hint + 2 + len(fn) + 1
+    body = bytearray(dll_at + len(dll) + 1)
+    body[:n * 20] = b''.join(rows)
+    struct.pack_into('<5I', body, n * 20, va + ilt, 0, 0, va + dll_at, va + iat)
+    struct.pack_into('<II', body, ilt, va + hint, 0); struct.pack_into('<II', body, iat, va + hint, 0)
+    body[hint + 2:hint + 2 + len(fn)] = fn; body[dll_at:dll_at + len(dll)] = dll
+    raw_at, raw_size, hdr = up(len(b), falign), up(len(body), falign), opt + opt_size + count * 40
+    assert bytes(b[hdr:hdr + 40]) == bytes(40) and hdr + 40 <= min(r for _, _, r, _ in exe.sections.values() if r), '섹션 표에 빈 자리가 없다'
+    struct.pack_into('<8sIIIIIIHHI', b, hdr, b'.dlocale', len(body), va, raw_size, raw_at, 0, 0, 0, 0, 0xC0000040)
+    b += bytes(raw_at - len(b)) + bytes(body) + bytes(raw_size - len(body))
+    struct.pack_into('<H', b, pe + 6, count + 1)
+    struct.pack_into('<I', b, opt + 56, up(va + len(body), align))           # SizeOfImage
+    struct.pack_into('<II', b, opt + 96 + 8, va, D)                          # 가져오기 표의 위치와 크기
+    path.write_bytes(b)
+
+
+def other_translation_loader():
+    """diavo_locale.dll(다른 번역 로더)이 이미 올라온 실행 파일은 로더가 아무것도 하지 않는다. 창도, 고치기도, 설정도, 세이브 변환도 없이 원래 게임으로 켜진다"""
+    chunks = sorted(devenv.SAVES.glob('0[1-3].dat'))
+    if not chunks:
+        print('건너뜀: -10 세이브가 없음'); return
+
+    def prepare(folder):
+        locale = folder / 'versions' / 'locale'
+        copy_game('10', locale)
+        add_locale_import(locale / 'diavo.exe')
+        stand_in_locale(locale / 'diavo_locale.dll')
+        (locale / chunks[0].name).write_bytes(to_three(chunks[0].read_bytes()))      # -03 모양의 세이브
+
+    with Game('03', 'ver-locale', prepare=prepare) as g:
+        locale = g.dir / 'versions' / 'locale'; save = locale / chunks[0].name; before = save.read_bytes()
+        g.start()
+        if not check(wait_chooser(g), '다른 번역: 버전 창이 뜬다'):
+            return
+        press_dialog(g, 'DOWN', 'ENTER')                                  # 커서는 0(주 게임) → 1(locale)
+        g.follow(exe='versions/locale/diavo.exe', build='10')
+        g.wait(lambda: g.window(BOX) or g.window(DIALOG_WINDOW) or g.window(), 40, 0.05)
+        check(not g.window(BOX) and not g.window(DIALOG_WINDOW), '다른 번역: 변환 창이나 안내창이 뜨지 않는다')
+        press_dialog(g, 'ENTER')                                          # 창이 떴다면 닫고 이어서 본다
+        g.wait_menu()
+        log = g.log(); told = 'another translation (diavo_locale.dll) is in use: nothing changed' in log
+        check(told and not any(line.strip().endswith('ready') for line in log.splitlines()), '다른 번역: 기록에 그 한 줄만 있고 준비됨이라고 적지 않는다')
+        if not told:
+            print('     기록 끝:', log.splitlines()[-4:])
+        check(save.read_bytes() == before, '다른 번역: -03 세이브를 바이트 그대로 둔다')
+        check(not (g.dir / 'diavo_lang' / 'saves').exists(), '다른 번역: 세이브 백업 폴더도 만들지 않는다')
+        check(g.changed_code() == [] and japanese([t for *_, t in g.texts(0.3)]), '다른 번역: 원래 코드 그대로 일본어 타이틀이 나온다')
+        g.post_key(VK['F9']); time.sleep(1)
+        check(not g.window(LANG_WINDOW) and 'F9' not in g.title(), '다른 번역: F9를 눌러도 아무것도 뜨지 않는다')
+        check(g.quit() == 0, '다른 번역: 정상으로 끝난다')
+
+
 CASES = {
+    'locale': other_translation_loader,
     'esc': esc_leaves_other_saves,
     'main': main_and_other_full,
     'reverse': reverse_direction,
