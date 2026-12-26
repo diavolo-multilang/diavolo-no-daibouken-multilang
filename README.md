@@ -339,12 +339,13 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 
 ## ライセンス · 라이선스 · License
 
-[Unlicense](LICENSE) — コード · 코드 · code
+[LICENSE](LICENSE)
 
 <details>
 <summary><b>日本語</b></summary>
 
-- このリポジトリで作ったコード：[Unlicense](LICENSE)。どなたでも条件なしに使い、直し、配布できます。
+- このリポジトリで作ったコードと翻訳：[プロジェクト独自のライセンス](LICENSE)。どなたでも読んで確かめ、使い、修正を送ることができます。**許可なく別の場所で配布したり、別のプロジェクトを作ったり、収益化したりすることはできません。** 管理者の活動が 1 年止まった場合は、非営利で引き継げます。
+- 2026.12.5 までのコードは Unlicense で公開したもので、そのまま Unlicense が適用されます。
 - 書体（`assets/`）：Noto Sans CJK KR の一部である `hangul.otf`、NanumSquare Bold、Gmarket Sans Medium。いずれも SIL Open Font License 1.1（`assets/OFL.txt`）です。
 - 画像の中の文字（`translations/pictures/`）は Gmarket Sans、NanumSquare、Bebas Neue で描きました。いずれも SIL Open Font License 1.1 です。韓国語の効果音は、書体を使わずプログラムで描きました。
 - `loader/third_party/minhook`：MinHook、BSD 2-Clause License
@@ -355,7 +356,8 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 <details>
 <summary><b>한국어</b></summary>
 
-- 이 저장소에서 만든 코드: [Unlicense](LICENSE). 저작권자를 두지 않습니다. 누구나 조건 없이 쓰고, 고치고, 배포할 수 있습니다.
+- 이 저장소에서 만든 코드와 번역: [프로젝트 자체 라이선스](LICENSE). 누구나 읽고 확인하고, 쓰고, 고친 것을 보낼 수 있습니다. **허락 없이 다른 곳에 배포하거나, 별도의 프로젝트를 만들거나, 수익화할 수는 없습니다.** 관리자의 활동이 1년 멈추면 비영리로 이어받을 수 있습니다.
+- 2026.12.5까지의 코드는 Unlicense로 공개한 것이라 Unlicense가 그대로 적용됩니다.
 - 글꼴(`assets/`): 본고딕(Noto Sans CJK KR)의 일부인 `hangul.otf`, 나눔스퀘어 Bold, G마켓 산스 Medium. 모두 SIL Open Font License 1.1 (`assets/OFL.txt`)
 - 그림 속의 글자(`translations/pictures/`)는 G마켓 산스, 나눔스퀘어, Bebas Neue로 그렸습니다. 모두 SIL Open Font License 1.1입니다. 효과음은 글꼴을 쓰지 않고 프로그램으로 그렸습니다.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
@@ -366,7 +368,8 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 <details>
 <summary><b>English</b></summary>
 
-- Code made in this repository: [Unlicense](LICENSE). Anyone may use, change and share it without conditions.
+- Code and translations made in this repository: [our own project license](LICENSE). Anyone may read and check them, use them, and send us changes. **You may not distribute them elsewhere, make a separate project out of them or make money from them without permission.** If the maintainers are inactive for a year, others may continue the project without commercial use.
+- Code up to 2026.12.5 was published under the Unlicense and stays under it.
 - The fonts in `assets/`: `hangul.otf` (part of Noto Sans CJK KR), NanumSquare Bold and Gmarket Sans Medium, all under the SIL Open Font License 1.1 (`assets/OFL.txt`)
 - The words drawn into the pictures (`translations/pictures/`) use Gmarket Sans, NanumSquare and Bebas Neue, all under the SIL Open Font License 1.1. The Korean sound effects are drawn by a program without a font.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License

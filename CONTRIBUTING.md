@@ -54,7 +54,7 @@ Excel で保存すると、引用符や `=` で始まる文が変わってしま
 
 作り方は下の「ビルドとテスト」にあります。コードを直したら `python tests/run.py` に合格する必要があります。画面やセーブに影響する変更は、オリジナルのゲームがある PC で `python tests/run.py --ingame` も実行してください。
 
-送っていただいたコードも [Unlicense](LICENSE) で公開され、誰でも条件なしに使えるようになります。
+送っていただいたコードと翻訳は、このプロジェクトの[ライセンス](LICENSE)で使われ、配布されます。Pull Request を送ると、これに同意したことになります。
 
 `translations/codes.tsv` は順番を変えず、後ろに足すだけにしてください。セーブの中のハングルの名前がこの番号で書かれているため、順番が変わると別の文字になります。
 
@@ -121,7 +121,7 @@ python tools/package.py            配布ファイル → build/diavolo-multilan
 - `python tools/sign.py --new` が鍵を作り、公開鍵を表示します。一度だけ行います。
 - `python tools/sign.py --backup <ファイル>` で秘密鍵を別に保管します。失うと、すでに配布した翻訳は新しい翻訳を受け取れず、全員が一度手作業で上書きすることになります。このファイルはリポジトリに載せたり、人に送ったりしません。
 
-このプロジェクトを複製して別に配布するときは、`loader/src/source.c` のアドレスと公開鍵を自分のものに変えてください。そのままにすると、このリポジトリの翻訳に更新されます。
+許可を得て、または[ライセンス](LICENSE)の 10 にしたがって別に配布するときは、`loader/src/source.c` のアドレスと公開鍵を自分のものに変えてください。そのままにすると、このリポジトリの翻訳に更新されます。
 
 </details>
 
@@ -177,7 +177,7 @@ Pull Request를 만들면 자동 검사가 돌아갑니다. 칸보다 길거나 
 
 방법은 아래의 「만들기와 시험」에 있습니다. 코드를 고쳤으면 `python tests/run.py`를 통과해야 합니다. 화면이나 저장 파일에 영향을 주는 변경은 원본 게임이 있는 PC에서 `python tests/run.py --ingame`도 돌려 주세요.
 
-보내 주신 코드도 [Unlicense](LICENSE)로 공개되어, 누구나 조건 없이 쓸 수 있게 됩니다.
+보내 주신 코드와 번역은 이 프로젝트의 [라이선스](LICENSE)로 쓰이고 배포됩니다. Pull Request를 보내면 여기에 동의하는 것입니다.
 
 `translations/codes.tsv`의 순서는 바꾸지 말고 뒤에 더하기만 합니다. 저장 파일의 한글 이름이 이 코드로 적혀 있어서, 순서가 바뀌면 다른 글자가 됩니다.
 
@@ -244,7 +244,7 @@ python tools/package.py            배포 묶음        → build/diavolo-multil
 - `python tools/sign.py --new`가 열쇠를 만들고 공개 열쇠를 보여 줍니다. 한 번만 합니다.
 - `python tools/sign.py --backup <파일>`로 비밀 열쇠를 따로 보관합니다. 잃어버리면 이미 나간 번역은 새 번역을 받지 못하고, 모두가 한 번 직접 덮어써야 합니다. 이 파일은 저장소에 올리거나 남에게 보내지 않습니다.
 
-이 프로젝트를 복제해 따로 배포하려면 `loader/src/source.c`의 주소와 공개 열쇠를 자기 것으로 바꾸세요. 그대로 두면 이 저장소의 번역으로 업데이트됩니다.
+허락을 받거나 [라이선스](LICENSE) 10항에 따라 따로 배포할 때는 `loader/src/source.c`의 주소와 공개 열쇠를 자기 것으로 바꾸세요. 그대로 두면 이 저장소의 번역으로 업데이트됩니다.
 
 </details>
 
@@ -300,7 +300,7 @@ A language is one text file in the `diavo_lang` folder. Copy `en.txt` under anot
 
 See "Building and testing" below. Changed code has to pass `python tests/run.py`. If the change affects the screen or save files, please also run `python tests/run.py --ingame` on a PC that has the original game.
 
-Code you send is also published under the [Unlicense](LICENSE), so anyone may use it without conditions.
+Code and translations you send are used and distributed under this project's [license](LICENSE). By sending a pull request you agree to this.
 
 Never change the order in `translations/codes.tsv`; only add to its end. Korean names in save files are written with these codes, so a different order would turn them into other letters.
 
@@ -367,6 +367,6 @@ Updates inside the game are only installed if they are signed with this reposito
 - `python tools/sign.py --new` makes the key and shows the public key. This is done once.
 - `python tools/sign.py --backup <file>` keeps a separate copy of the private key. If it is lost, translations that are already out can no longer receive new ones, and everybody has to copy the files over by hand once. Never upload this file or send it to anyone.
 
-If you fork this project and release your own version, change the address and the public key in `loader/src/source.c` to your own. Otherwise it will update to the translation of this repository.
+If you release your own version with permission or under section 10 of the [license](LICENSE), change the address and the public key in `loader/src/source.c` to your own. Otherwise it will update to the translation of this repository.
 
 </details>

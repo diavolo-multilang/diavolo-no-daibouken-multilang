@@ -1,24 +1,126 @@
-This is free and unencumbered software released into the public domain.
+diavolo-multilang project license, version 1.0 (2026-12-26)
+Copyright (c) 2026 diavolo-multilang
 
-Anyone is free to copy, modify, publish, use, compile, sell, or
-distribute this software, either in source code form or as a compiled
-binary, for any purpose, commercial or non-commercial, and by any
-means.
+한국어 / 日本語 / English
+세 언어의 뜻이 다르면 한국어를 따릅니다.
+三つの言語で意味が異なる場合は、韓国語を優先します。
+If the three languages differ, the Korean text applies.
 
-In jurisdictions that recognize copyright laws, the author or authors
-of this software dedicate any and all copyright interest in the
-software to the public domain. We make this dedication for the benefit
-of the public at large and to the detriment of our heirs and
-successors. We intend this dedication to be an overt act of
-relinquishment in perpetuity of all present and future rights to this
-software under copyright law.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-OTHER DEALINGS IN THE SOFTWARE.
+==== 한국어 ====
 
-For more information, please refer to <https://unlicense.org>
+이 저장소에서 만든 코드, 번역문, 그림 속의 글자에 적용합니다.
+
+누구나 할 수 있는 것
+ 1. 소스를 읽고, 안전한지 확인하고, 직접 빌드하는 것.
+ 2. 공식 배포판을 받아 쓰는 것, 자기 PC에서 혼자 쓰려고 고치는 것.
+ 3. 이 프로젝트에 보내려고 복제(fork)해서 고치고, Pull Request로 보내는 것.
+
+허락 없이 할 수 없는 것
+ 4. 고친 것이든 고치지 않은 것이든 다른 곳에서 배포하는 것.
+    공식 배포 페이지로 거는 링크는 괜찮습니다.
+ 5. 이 코드나 번역으로 별도의 프로젝트를 만드는 것.
+ 6. 돈을 받거나, 광고나 후원에 쓰는 것.
+ 7. 이 프로젝트의 공식 배포판인 것처럼 보이게 하는 것.
+
+참가자
+ 8. Pull Request가 받아들여지면 참가자가 됩니다. 보낸 사람은 그 내용을 이
+    프로젝트가 이 라이선스로 쓰고, 고치고, 배포하는 것을 허락합니다.
+ 9. 저장소에 실제로 합치고 배포하는 것은 관리자만 합니다.
+
+이어받기
+10. 관리자의 마지막 배포나 답변에서 1년이 지나면, 누구나 이름을 바꾸고 출처를
+    적어 비영리로 이어서 개발하고 배포할 수 있습니다.
+
+적용하지 않는 것
+11. MinHook(BSD 2-Clause)과 글꼴(SIL Open Font License 1.1)은 각각의
+    라이선스를 따릅니다.
+12. 게임, 일본어 원문, 원작의 권리는 각각의 권리자에게 있습니다. 다른 분에게서
+    이어받은 부분의 권리는 그분에게 있습니다.
+13. 이 라이선스로 바꾸기 전에 Unlicense로 공개한 코드(2026.12.5까지의 배포판과
+    커밋 2457f58까지의 소스)에는 Unlicense가 그대로 적용됩니다.
+
+보증 없음
+14. 있는 그대로 제공합니다. 사용해서 생긴 문제를 만든 사람들이 책임지지
+    않습니다.
+
+
+==== 日本語 ====
+
+このリポジトリで作ったコード、翻訳文、画像の中の文字に適用します。
+
+どなたでもできること
+ 1. ソースを読み、安全かどうかを確かめ、自分でビルドすること。
+ 2. 公式の配布版を入手して使うこと。自分の PC で自分だけが使うために直すこと。
+ 3. このプロジェクトに送るために複製（fork）して直し、Pull Request で送ること。
+
+許可なくできないこと
+ 4. 直したものでも、そのままのものでも、ほかの場所で配布すること。
+    公式の配布ページへのリンクはかまいません。
+ 5. このコードや翻訳を使って、別のプロジェクトを作ること。
+ 6. 代金を受け取ること、広告や寄付の募集に使うこと。
+ 7. このプロジェクトの公式の配布版であるかのように見せること。
+
+参加者
+ 8. Pull Request が受け入れられると参加者になります。送った人は、その内容を
+    このプロジェクトがこのライセンスで使い、直し、配布することを許可します。
+ 9. リポジトリへの統合と配布は、管理者だけが行います。
+
+引き継ぎ
+10. 管理者の最後の配布または返答から 1 年が過ぎた場合は、どなたでも、名前を
+    変え、出典を記したうえで、非営利で開発と配布を引き継ぐことができます。
+
+適用しないもの
+11. MinHook（BSD 2-Clause）と書体（SIL Open Font License 1.1）は、それぞれの
+    ライセンスに従います。
+12. ゲーム、日本語の原文、原作の権利は、それぞれの権利者に帰属します。ほかの方
+    から引き継いだ部分の権利は、その方に帰属します。
+13. このライセンスに変える前に Unlicense で公開したコード（2026.12.5 までの配布版と、
+    コミット 2457f58 までのソース）には、引き続き Unlicense が適用されます。
+
+無保証
+14. 現状のまま提供します。使用によって生じた問題について、作成者は責任を
+    負いません。
+
+
+==== English ====
+
+This license covers the code, the translations and the words drawn into
+pictures that were made in this repository.
+
+What anyone may do
+ 1. Read the source, check that it is safe, and build it.
+ 2. Download and use the official releases, and change them on your own PC for
+    your own use only.
+ 3. Fork the repository in order to contribute to this project, and send your
+    changes as a pull request.
+
+What needs permission
+ 4. Distributing it anywhere else, changed or unchanged. Links to the official
+    release page are welcome.
+ 5. Making a separate project out of this code or translation.
+ 6. Charging money for it, or using it for advertising or to collect donations.
+ 7. Making something look like an official release of this project.
+
+Participants
+ 8. You become a participant when your pull request is accepted. By sending it,
+    you allow this project to use, change and distribute it under this license.
+ 9. Only the maintainers merge changes into the repository and make releases.
+
+Continuing the project
+10. If one year passes after the maintainers' last release or reply, anyone may
+    continue to develop and distribute the project under a different name, with
+    credit and without commercial use.
+
+What this license does not cover
+11. MinHook (BSD 2-Clause) and the fonts (SIL Open Font License 1.1) keep their
+    own licenses.
+12. The rights to the game, its Japanese text and the original work belong to
+    their owners. The rights to parts taken over from other people belong to
+    those people.
+13. Code published under the Unlicense before this change (releases up to
+    2026.12.5 and the source up to commit 2457f58) stays under the Unlicense.
+
+No warranty
+14. It is provided as it is. The people who made it are not liable for any
+    problem that comes from using it.
