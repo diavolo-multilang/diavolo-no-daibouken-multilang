@@ -1,7 +1,14 @@
 /* 버전 표와 versions 폴더 목록. 해시는 크기와 고친 시각이 같으면 diavo_lang\versions.ini에 적어 둔 것을 쓴다 */
 #include "shelf.h"
 #include "crypt.h"
+#include "dialog.h"
 #include "file.h"
+#include "folder.h"
+#include "install.h"
+#include "lang.h"
+#include "log.h"
+#include "relaunch.h"
+#include "settings.h"
 #include <shlwapi.h>
 #include <stdlib.h>
 #include <string.h>
@@ -181,4 +188,79 @@ int shelf_list(const wchar_t *home, ShelfEntry *out, int cap) {
     for (int i = 0; i < count; i++) out[i] = all[i];
     free(all);
     return count;
+}
+
+static void format_side(wchar_t out[64], const Build *b, int tongue) {
+    if (b && b->translated) { wcsncpy(out, lang_name(tongue), 63); out[63] = 0; }
+    else if (b && b->date[0]) swprintf(out, 64, L"%hs  日本語", b->date);
+    else wcscpy(out, L"日本語");
+}
+/* home\versions\ 아래의 상대 경로. [versions] last에 적는다 */
+static const wchar_t *relative_path(const wchar_t *home, const wchar_t *path) {
+    size_t n = wcslen(home) + 9;                                                     /* "<home>versions\" */
+    if (wcslen(path) > n) return path + n;
+    const wchar_t *slash = wcsrchr(path, L'\\');
+    return slash ? slash + 1 : path;
+}
+/* 주 폴더의 실행 파일도 같은 versions.ini로 알아본다. 알려진 버전이면 그 번호, 모르면 실행 파일 이름 */
+static const Build *main_info(const wchar_t *home, wchar_t name[64]) {
+    wchar_t exe[1024], ini[MAX_PATH], section[MAX_PATH];
+    DWORD len = GetModuleFileNameW(NULL, exe, 1024);
+    const wchar_t *base = L"diavo.exe", *slash;
+    if (len && len < 1024) { slash = wcsrchr(exe, L'\\'); base = slash ? slash + 1 : exe; }
+    const wchar_t *cache = fits(swprintf(ini, MAX_PATH, L"%lsdiavo_lang\\versions.ini", home))
+        && fits(swprintf(section, MAX_PATH, L"m\\%ls", base)) ? ini : NULL;
+    const Build *b = len && len < 1024 ? recognise(cache, section, exe) : NULL;
+    if (b) swprintf(name, 64, L"%hs", b->version);
+    else { wcsncpy(name, base, 63); name[63] = 0; }
+    return b;
+}
+/* 고른 다른 버전을 켠다. 번역할 수 있거나 모르는 판에만 우리 winmm.dll을 넣어 두고, 실패해도 실행은 막지 않는다 */
+static int start_entry(const wchar_t *home, const ShelfEntry *e) {
+    const wchar_t *rel = relative_path(home, e->path);
+    if (!e->build || e->build->translated) {
+        wchar_t dir[MAX_PATH]; size_t n = dir_len(e) + 1;
+        wmemcpy(dir, e->path, n); dir[n] = 0;
+        if (!install_dll(folder_here(L"winmm.dll"), dir)) log_line("shelf: winmm.dll not copied for %ls", rel);
+    }
+    if (!relaunch(e->path)) { log_line("shelf: could not start %ls", rel); return 0; }
+    settings_write(L"versions", L"last", rel);
+    return 1;
+}
+
+int shelf_run(void) {
+    if (folder_shelved() || lang_count() < 2) return 0;
+    wchar_t home[1024]; wcsncpy(home, folder_home(L""), 1023); home[1023] = 0;
+    ShelfEntry *list = calloc(SHELF_MAX, sizeof *list);
+    if (!list) return 0;
+    int n = shelf_list(home, list, SHELF_MAX);
+    if (n <= 0) { free(list); return 0; }
+
+    DialogRow *rows = calloc((size_t)n + 1, sizeof *rows);
+    wchar_t (*sides)[64] = calloc((size_t)n + 1, sizeof *sides);
+    if (!rows || !sides) { free(sides); free(rows); free(list); return 0; }
+
+    int tongue = lang_first(GetUserDefaultUILanguage()), selected = 0;
+    wchar_t main_name[64], last[64];
+    const Build *main_build = main_info(home, main_name);
+    format_side(sides[0], main_build, tongue);
+    rows[0] = (DialogRow){main_name, sides[0]};
+    settings_read(L"versions", L"last", last);
+    for (int i = 0; i < n; i++) {
+        format_side(sides[i + 1], list[i].build, tongue);
+        rows[i + 1] = (DialogRow){list[i].name, sides[i + 1]};
+        if (last[0] && !_wcsicmp(relative_path(home, list[i].path), last)) selected = i + 1;
+    }
+
+    Dialog d = {.title = lang_label(tongue, LABEL_SHELF_TITLE), .foot = lang_label(tongue, LABEL_SHELF_NOTE), .rows = rows, .count = n + 1, .selected = selected};
+    int leave = 1;
+    for (;;) {
+        int picked = dialog_run(NULL, &d);
+        if (picked < 0) break;
+        if (picked == 0) { settings_write(L"versions", L"last", L""); leave = 0; break; }
+        if (start_entry(home, &list[picked - 1])) break;
+        d.selected = picked;
+    }
+    free(sides); free(rows); free(list);
+    return leave;
 }
