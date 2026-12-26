@@ -83,7 +83,7 @@
 
 - **更新：** 新しい翻訳が出ると、タイトル画面でお知らせします。ゲームの中でダウンロードして入れ替えるので、**セーブを移す必要はありません**。2026.12.4 以前をお使いの方は、一度だけ手作業で上書きしてください。
 - **通信：** 1 日 1 回、このリポジトリの配布ページを確認します。個人情報は送りません。F9 の画面で止められます。署名を確認できたファイルだけを入れます。
-- **セーブ：** 0.16-03 と 0.16-10 のセーブは、もう一方に入れると起動時に変換します。元のファイルは `diavo_lang\saves` に残します。**The Run のセーブは形が違うため変換できません。ほかの版と入れ替えないでください。**
+- **セーブ：** 0.16-03 と 0.16-10 のセーブは、もう一方に入れると起動時に変換します。元のファイルは `diavo_lang\saves` に残します。The Run のセーブは形が違うため変換しません。The Run と 0.16-03・0.16-10 のセーブを入れ違えると、起動時に版の合わないセーブを `diavo_lang\saves` に移して知らせます。
 - **ほかの版：** ゲームのフォルダーに `versions` フォルダーを作り、お持ちの版をフォルダーごと入れると、起動時に選べます。翻訳されるのは 0.16-03、0.16-10、0.16-12「The Run」で、ほかの版は日本語のまま起動します。0.15 以前は確認していません。
 - **ゲーム本体は、どの版もここでは配布しません。** 制作者が再配布を許可していないためです。これまでの版は[一覧表](docs/versions.tsv)にまとめました。
 
@@ -214,7 +214,7 @@
 
 - **업데이트:** 새 번역이 나오면 타이틀 화면에서 알려 줍니다. 게임 안에서 받아 바꾸므로 **세이브 파일을 옮길 필요가 없습니다**. 2026.12.4 이전 번역을 쓰고 있다면 한 번만 직접 덮어써 주세요.
 - **통신:** 하루에 한 번 이 저장소의 배포 페이지를 확인합니다. 개인 정보는 보내지 않고, F9 창에서 끌 수 있습니다. 서명을 확인한 파일만 설치합니다.
-- **세이브:** 0.16-03과 0.16-10의 세이브는 서로 넣으면 켤 때 맞게 바꿉니다. 원래 파일은 `diavo_lang\saves`에 남깁니다. **더 런의 세이브는 모양이 달라 바꾸지 못합니다. 다른 버전과 서로 넣지 마세요.**
+- **세이브:** 0.16-03과 0.16-10의 세이브는 서로 넣으면 켤 때 맞게 바꿉니다. 원래 파일은 `diavo_lang\saves`에 남깁니다. 더 런의 세이브는 모양이 달라 바꾸지 못합니다. 더 런과 0.16-03·0.16-10의 세이브를 서로 넣으면, 켤 때 버전이 다른 세이브를 `diavo_lang\saves`로 옮기고 창으로 알립니다.
 - **다른 버전:** 게임 폴더에 `versions` 폴더를 만들고 가지고 있는 버전을 폴더째 넣으면 켤 때 고를 수 있습니다. 번역되는 것은 0.16-03, 0.16-10, 0.16-12 「더 런」이고, 다른 버전은 일본어 그대로 켜집니다. 0.15 이하는 시험하지 못했습니다.
 - **어떤 버전의 게임 본체도 여기서 나눠 주지 않습니다.** 제작진이 다시 나눠 주는 것을 허락하지 않았기 때문입니다. 지금까지 나온 버전은 [버전 표](docs/versions.tsv)에 있습니다.
 - 기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 세이브 옮기기와 이름 짓기는 [설명서](docs/README-player.txt)에 있습니다.
@@ -348,7 +348,7 @@ There are no fixed dates, and the order may change.
 
 - **Updates:** the title screen tells you when there is a new translation. It is downloaded and replaced inside the game, so **you do not have to move your save files**. If you have 2026.12.4 or older, please copy the files over by hand once.
 - **Connection:** the game checks the release page of this repository once a day. It sends no personal information, and you can turn it off in the F9 window. Only files with our signature are installed.
-- **Saves:** saves of 0.16-03 and 0.16-10 are converted when you put them into the other version and start the game. The original files are kept in `diavo_lang\saves`. **Saves of The Run have a different layout and cannot be converted, so do not move them between it and other versions.**
+- **Saves:** saves of 0.16-03 and 0.16-10 are converted when you put them into the other version and start the game. The original files are kept in `diavo_lang\saves`. Saves of The Run have a different layout and cannot be converted. If saves of The Run and of 0.16-03 or 0.16-10 end up in each other's game, the ones from the other version are moved to `diavo_lang\saves` at start, and a window tells you.
 - **Other versions:** make a folder named `versions` in the game folder and put other versions you have into it, each in its own folder. You can then choose one when the game starts. 0.16-03, 0.16-10 and 0.16-12 "The Run" are translated; other versions start in Japanese. 0.15 and older are not tested.
 - **We do not distribute the game itself, in any version**, because its makers do not allow others to do so. All known versions are listed in [this table](docs/versions.tsv).
 - It does not work with a `diavo.exe` that was already patched. Moving saves and naming items are explained in the [player guide](docs/README-player-en.txt).

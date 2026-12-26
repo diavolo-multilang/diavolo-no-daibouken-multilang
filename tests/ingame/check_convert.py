@@ -1,7 +1,9 @@
 """세이브 바꾸기가 게임 안에서 맞게 도는지. -10 던전 세이브를 -03에 넣고, -03이 저장한 것을 다시 -10에 넣는다.
 창은 한 번만 뜨고 제목은 그 언어의 번역 줄과 같다. 바꾸기 전 파일은 백업 폴더에 바이트 그대로 남고,
 같은 폴더에서 다시 바꾸면 백업 폴더가 하나 더 생긴다. 처음 켤 때는 언어 창이 먼저 뜬다.
-한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh (없으면 모두)."""
+다른 버전에서 온 세이브는 여섯 짝을 모두 넣어 본다. -10과 -03은 서로 바꾸고, The Run(run)이 끼면 따로 옮긴다. 세이브는 원본 게임 셋이
+새 게임을 시작해 만든다. 옆 칸의 자기 세이브는 그대로 남아 불러진다.
+한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh, cross, both (없으면 모두)."""
 import re
 import shutil
 import struct
@@ -11,7 +13,7 @@ import time
 from pathlib import Path
 
 import savefile
-from harness import DIALOG_WINDOW, LANG_WINDOW, ROOT, VK, Check, Game, available, ini_text, u32
+from harness import DIALOG_WINDOW, LANG_WINDOW, ROOT, VK, Check, Game, available, ini_text, japanese_codepage, u32
 import devenv
 
 check = Check()
@@ -94,6 +96,22 @@ def header(lang, key):
     raise AssertionError(f'{lang} 머리글에 {key}가 없다')
 
 
+def title_of(lang, key):
+    """창의 제목. 일본어는 번역 파일이 없어 loader/src/lang.c에서 읽는다"""
+    if lang != 'ja':
+        return header(lang, key)
+    return re.search(rf'\[LABEL_{key.upper()}\] = L"(.*?)"', (ROOT / 'loader' / 'src' / 'lang.c').read_text(encoding='utf-8'))[1]
+
+
+def diary(lang, n):
+    """n번 칸이 비었을 때 일기 목록에 나오는 줄 (translations/strings.tsv)"""
+    ja = f'{"１２３"[n - 1]}： ボス日記を作る'
+    if lang == 'ja':
+        return ja
+    rows = (line.split('\t') for line in (ROOT / 'translations' / 'strings.tsv').read_text(encoding='utf-8').splitlines())
+    return next(cells[{'ko': 2, 'en': 3}[lang]] for cells in rows if cells[1:2] == [ja])
+
+
 def different(a, b):
     """화면이 다른 정도(%). 언어에 따라 달라지는 오른쪽 칸은 뺀다"""
     a, b = (im.crop((0, 0, im.width * 340 // 420, im.height)).resize((340, 340)).convert('L').tobytes() for im in (a, b))
@@ -106,17 +124,18 @@ def differs(mem, base, vol, allowed):
             if mem[i][j] != base[i][j] and j not in allowed and (i, j) not in vol]
 
 
-def dialog_once(g, name, lang):
-    """세이브 창이 한 번 뜨고, 제목은 그 언어의 saves_done 줄과 같다. 확인을 누르고 창이 닫힐 때까지 기다린다"""
+def dialog_once(g, name, lang, key='saves_done', then=False):
+    """세이브 창이 한 번 뜨고, 제목은 그 언어의 key 줄과 같다. 확인을 누르고 창이 닫힐 때까지 기다린다.
+    then이면 다음 창이 이어 뜨므로, 이 창의 제목이 사라질 때까지만 기다린다"""
     if not g.wait(lambda: dialogs(g), 40, 0.05):
         check(False, f'{name}: 세이브 창이 뜨지 않았다')
         return False
     check(len(dialogs(g)) == 1, f'{name}: 세이브 창은 한 번만 뜬다')
     title = g.title(DIALOG_WINDOW)
-    check(title == header(lang, 'saves_done'), f'{name}: 창의 제목이 {lang}의 saves_done 줄과 같다 「{title}」')
+    check(title == title_of(lang, key), f'{name}: 창의 제목이 {lang}의 {key} 줄과 같다 「{title}」')
     g.shot(f'dialog_{name}', DIALOG_WINDOW)
     g.post_key(VK['ENTER'], DIALOG_WINDOW)
-    check(g.wait(lambda: not dialogs(g), 10, 0.05), f'{name}: 확인을 누르면 창이 닫힌다')
+    check(g.wait(lambda: not dialogs(g) or then and g.title(DIALOG_WINDOW) != title, 10, 0.05), f'{name}: 확인을 누르면 창이 닫힌다')
     return True
 
 
@@ -285,17 +304,118 @@ def fresh():
         check(g.quit() == 0, '세이브 없는 새 게임이 정상으로 끝난다')
 
 
-CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh')
+def home_saves(folder):
+    """원본 게임 셋이 새 게임을 시작해 집에서 저장한 1번 칸의 파일. {버전: {이름: 경로}}"""
+    shutil.rmtree(folder, ignore_errors=True); folder.mkdir()
+    made = {}
+    for build in ('10', '03', 'run'):
+        with Game(build, f'convert-home-{build}', loader=False) as g:
+            g.start(patch=japanese_codepage); g.wait_menu(); g.begin(); time.sleep(1.0)
+            check(g.quit() == 0, f'원본 -{build}이 새 게임을 저장하고 끝난다')
+            (folder / build).mkdir()
+            for n, p in files_of(g.dir).items():
+                if SLOT.match(n):
+                    shutil.copyfile(p, folder / build / n)
+        made[build] = files_of(folder / build)
+        sizes = {n: p.stat().st_size for n, p in made[build].items()}
+        check(sizes.get('01.dat') == SIZE.get(build, SIZE['10']), f'원본 -{build}의 세이브 {sizes}')
+    return made
+
+
+def slot_as(files, number):
+    """1번 칸의 파일(01.dat, 01n.dat)을 number번 칸의 이름으로"""
+    return {number + n[2:]: p for n, p in files.items()}
+
+
+def language(lang):
+    def put(folder):
+        (folder / 'diavo_lang' / 'settings.ini').write_bytes(f'[loader]\r\nlanguage={lang}\r\n'.encode())
+    return put
+
+
+def kept_folders(g):
+    """따로 둔 폴더마다의 파일 바이트"""
+    return [{p.name: p.read_bytes() for p in f.iterdir()} for f in sorted((g.dir / 'diavo_lang' / 'saves').glob('*'))]
+
+
+def settled(g):
+    """이번 켜기에 세이브를 바꾸거나 옮긴 로그 줄"""
+    return re.findall(r'saves: \d+ (?:converted|set aside)[^\n]*', g.log())
+
+
+# (세이브를 만든 버전, 넣는 게임, 언어). -10과 -03은 서로 바꾸고, The Run이 끼면 옮긴다. 옮김 창은 세 언어로 본다
+PAIRS = (('10', '03', 'ko'), ('03', '10', 'ko'), ('run', '10', 'ko'), ('run', '03', 'en'), ('10', 'run', 'ja'), ('03', 'run', 'ko'))
+CONVERT = {('10', '03'): to_three, ('03', '10'): to_ten}
+
+
+def cross(homes):
+    """다른 버전의 세이브를 1번 칸에, 넣는 게임의 세이브를 2번 칸에 둔다"""
+    for src, dst, lang in PAIRS:
+        name, convert = f'cross_{src}_{dst}', CONVERT.get((src, dst))
+        foreign, own = slot_as(homes[src], '01'), slot_as(homes[dst], '02')
+        with Game(dst, name, saves={**foreign, **own}, prepare=language(lang)) as g:
+            g.start()
+            if not dialog_once(g, name, lang, 'saves_done' if convert else 'saves_aside'):
+                continue
+            g.wait_menu()
+            expected = slots(own)
+            if convert:
+                expected |= slots(foreign) | {'01.dat': convert(foreign['01.dat'].read_bytes())}
+            check(slots(files_of(g.dir)) == expected, f'{name}: 게임 폴더에 {"바꾼 1번 칸과 " if convert else ""}2번 칸만 있다 {sorted(slots(files_of(g.dir)))}')
+            check(kept_folders(g) == [slots(foreign)], f'{name}: 원래의 1번 칸이 따로 둔 폴더에 바이트 그대로 있다')
+            line = f'saves: 1 {"converted from the other" if convert else "set aside from another"} version'
+            check(settled(g) == [line], f'{name}: 로그에 한 줄 {settled(g)}')
+
+            g.choose(0); time.sleep(1.0)
+            drawn = {t[4] for t in g.texts()}
+            empty = [n for n in (1, 2, 3) if diary(lang, n) in drawn]
+            check(empty == ([3] if convert else [1, 3]), f'{name}: 일기 목록에서 빈 칸은 {empty}')
+            g.tap('DOWN', gap=0.3); g.tap('Z'); g.skip()
+            g.shot(f'convert_{name}_slot2')
+            check(slots(files_of(g.dir)) == expected, f'{name}: 2번 칸을 불러와도 파일이 바이트 그대로다')
+            check(g.quit() == 0, f'{name}: 2번 칸을 저장하고 정상으로 끝난다')
+            after = slots(files_of(g.dir))
+            check(all(after.get(n) == d for n, d in expected.items() if n[:2] != '02') and ('01.dat' in after) == bool(convert),
+                  f'{name}: 저장한 뒤에도 1번 칸은 그대로다 {sorted(after)}')
+
+            quiet_start(g, f'{name} 다시 켜기')
+            check(not settled(g) and len(kept_folders(g)) == 1 and slots(files_of(g.dir)) == after, f'{name}: 다시 켜면 아무것도 바꾸거나 옮기지 않는다')
+            check(g.quit() == 0, f'{name}: 다시 켠 게임이 정상으로 끝난다')
+
+
+def both(homes):
+    """바꿀 것과 옮길 것이 함께 있으면 바꿈 창이 먼저, 옮김 창이 그다음이다"""
+    ten, own, run = slot_as(homes['10'], '01'), slot_as(homes['03'], '02'), slot_as(homes['run'], '03')
+    with Game('03', 'convert-both', saves={**ten, **own, **run}) as g:
+        g.start()
+        if not dialog_once(g, 'both_done', 'ko', 'saves_done', then=True) or not dialog_once(g, 'both_aside', 'ko', 'saves_aside'):
+            return
+        g.wait_menu()
+        expected = slots(ten) | slots(own) | {'01.dat': to_three(ten['01.dat'].read_bytes())}
+        check(slots(files_of(g.dir)) == expected, f'둘 다: 1번 칸은 바뀌고 3번 칸은 없다 {sorted(slots(files_of(g.dir)))}')
+        check(kept_folders(g) == [slots(ten) | slots(run)], '둘 다: 원래의 1번 칸과 3번 칸이 폴더 하나에 있다')
+        check(settled(g) == ['saves: 1 converted from the other version', 'saves: 1 set aside from another version'], f'둘 다: 로그 {settled(g)}')
+        check(g.quit() == 0, '둘 다: 정상으로 끝난다')
+
+
+CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh', 'cross', 'both')
+DUNGEON = ('ten_to_three', 'three_to_ten', 'first_language')          # 던전 세이브가 있어야 하는 시험
 
 if __name__ == '__main__':
     dungeon = {p.name: p for p in devenv.SAVES.glob('0*.dat')}
-    if not (available('10') and available('03') and any(CHUNK.match(n) for n in dungeon)):
-        print('건너뜀: -10과 -03 원본 게임, 던전 세이브가 있어야 한다')
+    if not (available('10') and available('03')):
+        print('건너뜀: -10과 -03 원본 게임이 있어야 한다')
         sys.exit(0)
     cases = sys.argv[1:] or list(CASES)
     if [c for c in cases if c not in CASES]:
         print(f'모르는 시험: {[c for c in cases if c not in CASES]}')
         sys.exit(2)
+    if not any(CHUNK.match(n) for n in dungeon):
+        print('건너뜀: 던전 세이브가 없다')
+        cases = [c for c in cases if c not in DUNGEON]
+    if not available('run'):
+        print('건너뜀: The Run 원본 게임이 없다')
+        cases = [c for c in cases if c not in ('cross', 'both')]
     made = None
     if {'ten_to_three', 'three_to_ten'} & set(cases):
         made = ten_to_three(dungeon, reference(dungeon))        # 한 번만 돌리고, 결과를 three_to_ten에 넘긴다
@@ -306,6 +426,13 @@ if __name__ == '__main__':
             first_language(dungeon)
         elif case == 'fresh':
             fresh()
-    for tag in ('03', '10'):
+    if {'cross', 'both'} & set(cases):
+        homes = home_saves(Path(tempfile.gettempdir()) / 'diavo-convert-home')
+        for case in cases:
+            if case == 'cross':
+                cross(homes)
+            elif case == 'both':
+                both(homes)
+    for tag in ('03', '10', 'home'):
         shutil.rmtree(Path(tempfile.gettempdir()) / f'diavo-convert-{tag}', ignore_errors=True)
     check.done()
