@@ -2,6 +2,7 @@
    DllMain 안에서는 글꼴을 열거나 창을 만들 수 없으므로, 진입점을 잠깐 바꿔 그때로 미룬다. */
 #include <windows.h>
 #include <wchar.h>
+#include "dialog.h"
 #include "folder.h"
 #include "glyph.h"
 #include "guard.h"
@@ -15,6 +16,7 @@
 #include "patcher.h"
 #include "pictures.h"
 #include "relaunch.h"
+#include "saves.h"
 #include "settings.h"
 #include "shelf.h"
 #include "start.h"
@@ -51,11 +53,26 @@ static int named_like_the_game(void) {
     const wchar_t *slash = wcsrchr(path, L'\\');
     return !_wcsnicmp(slash ? slash + 1 : path, L"diavo", 5);
 }
+/* 다른 버전의 세이브를 이 버전 것으로 바꾼다. 바꾼 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다 */
+static void convert_saves(const Image *game, int lang) {
+    int record = saves_record(game->built), n;
+    wchar_t name[40]; SYSTEMTIME t; GetLocalTime(&t);
+    if (!record) return;
+    swprintf(name, 40, L"saves\\%04d-%02d-%02d %02d%02d%02d\\", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    n = saves_fix(folder_here(L""), folder_lang(name), record);
+    if (n < 0) { log_line("saves: from the other version, but they could not be converted: nothing changed"); return; }
+    if (!n) return;
+    log_line("saves: %d converted from the other version", n);
+    DialogRow ok = {lang_label(lang, LABEL_OK), NULL};
+    Dialog d = {lang_label(lang, LABEL_SAVES_DONE), NULL, lang_label(lang, LABEL_SAVES_KEPT), NULL, &ok, 1, 0, NULL};
+    dialog_run(NULL, &d);
+}
 /* 게임을 시작하기 전의 일. 창이 뜨는 동안 한 번 더 켜면 안 되므로 loader_init이 start_hold와 start_release 사이에서 부른다 */
 static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
-    /* ---- 게임을 시작하기 전: 버전 창과 세이브 바꾸기가 들어갈 자리. 알아본 게임이나 diavo*만 여기에 온다. 안내창보다 앞이어야 한다 ---- */
+    /* 여기까지 오는 것은 알아본 게임이나 diavo*뿐이다. 안내창보다 앞이어야 번역하지 않는 버전에서도 다른 버전을 고를 수 있다 */
     if (status != LOADER_NO_TRANSLATION && shelf_run()) { start_release(); ExitProcess(0); }
+    if (status == LOADER_OK) convert_saves(game, lang_first(windows));     /* 이 버전으로 하기로 정한 뒤, 게임이 세이브를 읽기 전 */
     if (status != LOADER_OK) {
         start_release();            /* 안내창이 떠 있는 동안 하나 더 켠 것이 10초를 기다리지 않게 */
         if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
