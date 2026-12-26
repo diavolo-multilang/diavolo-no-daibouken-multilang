@@ -538,11 +538,11 @@ static void starts_other_version_and_handles_dll_policy(void) {
     CHECK_INT(run_shelf(act_enter, NULL, &dr), 1); CHECK(dr.seen);
     CHECK(wait_child_out(out, reply)); CHECK(strstr(reply, "0.16-03") != NULL);
 
-    /* 3. 알려진 미지원 버전(0.08 옛판): winmm.dll을 넣지 않고 바로 켠다 */
+    /* 3. 번역하지 않는 버전(0.08 옛판)에도 winmm.dll을 넣는다: 한국어 윈도우에서 일본어가 깨지지 않는다 */
     DeleteFileW(out);
     CHECK_INT(run_shelf(act_up_enter, NULL, &dr), 1); CHECK(dr.seen);                           /* 2 → 1 */
     swprintf(dll_sub, MAX_PATH, L"%ls0.08 옛판\\winmm.dll", vers);
-    CHECK(!file_exists(dll_sub));
+    CHECK(same_file(dll_home, dll_sub));
     CHECK(wait_child_out(out, reply)); CHECK(strstr(reply, "0.08") != NULL);
     settings_read(L"versions", L"last", last); CHECK(!wcscmp(last, L"0.08 옛판\\diavo.exe"));
 
@@ -667,6 +667,15 @@ static void recognises_main_exe_with_cache_and_takes_shots(void) {
     CHECK(dr.seen && dr.rect.right >= 300 && dr.rect.right <= 600 && dr.rect.bottom <= 480);
 }
 
+/* 폴더 이름이 settings_read의 64자보다 길어도 지난번에 고른 줄에서 시작한다 */
+static void remembers_a_long_folder_name(void) {
+    static const wchar_t NAME[] = L"0123456789012345678901234567890123456789012345678901234567890123456789 긴 이름";
+    wchar_t last[MAX_PATH]; Driver dr;
+    setup_home(L"ko"); game(NAME, L"diavo.exe", "x");
+    swprintf(last, MAX_PATH, L"%ls\\diavo.exe", NAME); settings_write(L"versions", L"last", last);
+    CHECK_INT(run_shelf(act_up_enter, NULL, &dr), 0); CHECK(dr.seen);                           /* 1 → 0. 못 알아보면 0에서 1로 돌아간다 */
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     wchar_t child_out[MAX_PATH];
@@ -692,7 +701,7 @@ int main(void) {
     RUN(brackets_in_a_folder_name_are_never_cached) RUN(an_interrupted_store_is_recovered)
     RUN(skips_when_no_translation_is_loaded)
     load_langs();
-    RUN(skips_when_shelved_or_nothing_to_choose) RUN(chooses_main_game_and_esc_leaves)
+    RUN(skips_when_shelved_or_nothing_to_choose) RUN(chooses_main_game_and_esc_leaves) RUN(remembers_a_long_folder_name)
     RUN(starts_other_version_and_handles_dll_policy) RUN(retries_when_relaunch_fails)
     RUN(recognises_main_exe_with_cache_and_takes_shots)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;

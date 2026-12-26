@@ -215,14 +215,13 @@ static const Build *main_info(const wchar_t *home, wchar_t name[64]) {
     else { wcsncpy(name, base, 63); name[63] = 0; }
     return b;
 }
-/* 고른 다른 버전을 켠다. 번역할 수 있거나 모르는 판에만 우리 winmm.dll을 넣어 두고, 실패해도 실행은 막지 않는다 */
+/* 고른 다른 버전을 켠다. 번역하지 않는 판에도 우리 winmm.dll을 넣는다: 한국어 윈도우에서 일본어가 깨지지 않게 하는 일은 버전을 가리지 않는다(hooks.c).
+   넣지 못해도 실행은 막지 않는다 */
 static int start_entry(const wchar_t *home, const ShelfEntry *e) {
     const wchar_t *rel = relative_path(home, e->path);
-    if (!e->build || e->build->translated) {
-        wchar_t dir[MAX_PATH]; size_t n = dir_len(e) + 1;
-        wmemcpy(dir, e->path, n); dir[n] = 0;
-        if (!install_dll(folder_here(L"winmm.dll"), dir)) log_line("shelf: winmm.dll not copied for %ls", rel);
-    }
+    wchar_t dir[MAX_PATH]; size_t n = dir_len(e) + 1;
+    wmemcpy(dir, e->path, n); dir[n] = 0;
+    if (!install_dll(folder_here(L"winmm.dll"), dir)) log_line("shelf: winmm.dll not copied for %ls", rel);
     if (!relaunch(e->path)) { log_line("shelf: could not start %ls", rel); return 0; }
     settings_write(L"versions", L"last", rel);
     return 1;
@@ -249,7 +248,7 @@ int shelf_run(void) {
     for (int i = 0; i < n; i++) {
         format_side(sides[i + 1], list[i].build, tongue);
         rows[i + 1] = (DialogRow){list[i].name, sides[i + 1]};
-        if (last[0] && !_wcsicmp(relative_path(home, list[i].path), last)) selected = i + 1;
+        if (last[0] && !_wcsnicmp(relative_path(home, list[i].path), last, 63)) selected = i + 1;      /* last에는 63자까지만 들어온다 */
     }
 
     Dialog d = {.title = lang_label(tongue, LABEL_SHELF_TITLE), .foot = lang_label(tongue, LABEL_SHELF_NOTE), .rows = rows, .count = n + 1, .selected = selected};
