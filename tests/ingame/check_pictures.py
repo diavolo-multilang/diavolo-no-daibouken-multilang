@@ -109,7 +109,9 @@ def every_region(build):
         tiles = [(r, at, n) for r in regions for at in r.at for n in sorted(sheets.get(r.sheet, ()))]; paint = lambda: p.paint([(n, at, r.size) for r, at, n in tiles])
         known = [pictures.picture_sum(im) in r.sums for (r, _, _), im in zip(tiles, paint())]; tiles = [t for t, k in zip(tiles, known) if k]; japanese = paint()
         lost = sorted({(r.id, at) for r in regions for at in r.at} - {(r.id, at) for r, at, _ in tiles})
-        check(lost == ([('name-hidden-iron-prison', (980, 1000))] if build == '03' else []), f'-{build} 일본어: 표의 {sum(len(r.at) for r in regions)}곳을 {len(tiles)}번 찾는다 (이 판에 없는 곳: {lost})')
+        missing = [('name-hidden-iron-prison', (980, 1000))] if build == '03' else []
+        missing += [] if build == 'run' else [('fx-bogoa', (960, 2720)), ('fx-gaon-2', (960, 2760))]      # 0.16-12에만 있는 효과음
+        check(lost == sorted(missing), f'-{build} 일본어: 표의 {sum(len(r.at) for r in regions)}곳을 {len(tiles)}번 찾는다 (이 판에 없는 곳: {lost})')
 
         made = {}
         for lang in pictures.tsv.LANGS:
@@ -171,7 +173,7 @@ def on_its_own(job):
         check(min(best.values()) > 0.98, f'-{build} {lang}: 던전 입장 화면의 이름과 층 {[round(v, 2) for v in best.values()]}')
 
 
-jobs = [(every_region, b) for b in ('10', '03') if available(b)] + [(on_its_own, (b, lang)) for b in ('10', '03') if available(b) for lang in pictures.tsv.LANGS]
+jobs = [(every_region, b) for b in ('10', '03', 'run') if available(b)] + [(on_its_own, (b, lang)) for b in ('10', '03', 'run') if available(b) for lang in pictures.tsv.LANGS]
 if not jobs:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 parallel(lambda j: j[0](j[1]), jobs)

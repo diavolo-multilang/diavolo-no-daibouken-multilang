@@ -120,7 +120,7 @@ LOOK = {                               # 그림마다 다른 색과 모양
     'biri-yellow': dict(line=(255, 252, 0)), 'biri-blue': dict(line=(203, 241, 252)), 'biri-pink': dict(line=(210, 134, 203)), 'biri-green': dict(line=(83, 159, 52)),
     'rariho': dict(turns=(45, 50), shrink=.92), 'butsuri': HOLLOW, 'jakiin': HOLLOW, 'bunyaa': HOLLOW, 'bashaa': dict(**HOLLOW, fold=True),
     'dozu-1': dict(ink=BLACK, line=CREAM), 'dozu-2': dict(ink=BLACK, line=CREAM), 'gabaa': dict(ink=BLACK, line=CREAM), 'pun': dict(ink=BLACK, line=CREAM),
-    'goon-1': dict(ink=BLACK, line=WHITE), 'goon-2': dict(ink=WHITE, line=BLACK), 'gan-1': dict(ink=BLACK, line=WHITE), 'gan-2': dict(ink=WHITE, line=BLACK),
+    'goon-1': dict(ink=BLACK, line=WHITE), 'goon-2': dict(ink=WHITE, line=BLACK), 'gan-1': dict(ink=BLACK, line=WHITE), 'gan-2': dict(ink=WHITE, line=BLACK), 'gaon-2': dict(ink=WHITE, line=BLACK),
     'boyoon': dict(ink=WHITE, line=EDGE), 'dojuu': dict(ink=(255, 0, 0), line=EDGE), 'bakaa': dict(ink=WHITE, line=INK), 'dohyuu': dict(ink=(95, 159, 191), line=EDGE), 'doggon': dict(ink=(237, 229, 0), line=EDGE)}
 
 

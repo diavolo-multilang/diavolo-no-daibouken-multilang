@@ -39,11 +39,14 @@ static int copy(const Pic *p, const BaseImage *im, const unsigned char *from, in
     return graph;
 }
 
+/* 뒤 버전은 같은 그림 아래에 줄을 더 붙이기도 한다(0.16-12: 2800 → 3000). 글자는 내용으로 다시 확인하므로 키가 가장 가까운 그림의 자리를 쓴다 */
 static void find_texts(int lang, int graph, const BaseImage *im, int (*make)(const BaseImage *)) {
-    int places = 0, known = 0;
+    int places = 0, known = 0, tall = 0;
+    for (const Pic *p = files[lang]->pics; p < files[lang]->pics + files[lang]->count; p++)
+        if (p->sheet_w == im->w && p->sheet_h <= im->h && p->sheet_h > tall) tall = p->sheet_h;
     for (int i = 0; i < files[lang]->count; i++) {
         const Pic *p = files[lang]->pics + i; int ours = -1;
-        if (p->sheet_w != im->w || p->sheet_h != im->h) continue;
+        if (p->sheet_w != im->w || p->sheet_h != tall) continue;
         for (int k = 0; k < p->places; k++, places++) {
             const unsigned char *from = im->pixels + p->at[k].y * im->pitch + p->at[k].x;
             if (count == SPOTS || !picfile_knows(p, picfile_sum(from, im->pitch, p->w, p->h, im->palette))) continue;
@@ -51,7 +54,7 @@ static void find_texts(int lang, int graph, const BaseImage *im, int (*make)(con
             spots[count++] = (struct Spot){lang, p->effect, graph, p->at[k].x, p->at[k].y, p->w, p->h, ours}; known++;
         }
     }
-    if (places) log_line("picture %dx%d: %d of %d texts, language %d", im->w, im->h, known, places, lang);
+    if (known || (places && tall == im->h)) log_line("picture %dx%d: %d of %d texts, language %d", im->w, im->h, known, places, lang);
 }
 void pictures_freed(int graph, int (*release)(int)) {
     int kept = 0, last = -1;

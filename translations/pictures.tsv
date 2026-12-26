@@ -124,3 +124,5 @@ fx-doon	effect	1200x1200	0,710	255x112	10,10 239x99	075d2331	empty	ドーン	두
 fx-don	effect	1200x1200	150,850	130x150	15,9 107x131	f28db1e9	empty	ドン	두웅!		정식판의 말
 fx-doshuu	effect	1200x1200	0,1000	80x80	1,2 73x77	8279b0d6	empty	ドシュウッ	푸슈욱!		정식판의 プシュウウ
 fx-guruu	effect	1200x1200	0,1120	40x40	0,0 40x40	64e10198	empty	グルル	으르르…		짐승이 으르렁거리는 말풍선
+fx-bogoa	effect	1280x2800	960,2720	40x40	0,0 40x39	3c0a6c8e	empty	ボゴァッ	퍼걱!		0.16-12(The Run)의 새 적의 타격음
+fx-gaon-2	effect	1280x2800	960,2760	40x40	1,2 37x38	2a826196	empty	ガオォン	가오온!		0.16-12(The Run)의 새 적의 공격음. 「ガオン=가온」과 같은 말을 늘였다

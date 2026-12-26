@@ -50,6 +50,12 @@ static void ignores_pictures_it_does_not_know(void) {
     fresh(); sheet.w = 7; pictures_made(81, &sheet, make, release); sheet.w = 8; CHECK_INT(made, 0); at(81, 2, 1, 2, 1, 81, 2, 1);
     fresh(); sheet.kind[4] = 4; pictures_made(82, &sheet, make, release); CHECK_INT(made, 0); at(82, 2, 1, 2, 1, 82, 2, 1);
 }
+static void finds_its_texts_on_a_taller_sheet(void) {      /* 0.16-12의 그림 모음은 아래에 줄이 더 붙었다. 글자의 자리는 그대로다 */
+    static unsigned char tall[8 * 6]; fresh(); memcpy(tall, pixels, sizeof pixels); sheet.pixels = tall;
+    sheet.h = 6; pictures_made(95, &sheet, make, release); CHECK_INT(made, 1); at(95, 2, 1, 2, 1, 500, 0, 0); at(95, 5, 2, 2, 1, 500, 0, 0);
+    sheet.h = 3; pictures_made(96, &sheet, make, release); at(96, 2, 1, 2, 1, 96, 2, 1);      /* 더 작은 그림은 다른 그림이다 */
+    sheet.h = 4; sheet.pixels = pixels;
+}
 static void keeps_the_original_when_ours_cannot_be_made(void) {
     fresh(); answer = -1; pictures_made(83, &sheet, make, release); at(83, 2, 1, 2, 1, 83, 2, 1); at(83, 5, 2, 2, 1, 83, 5, 2);
 }
@@ -94,6 +100,6 @@ static void finds_the_functions_of_the_game(void) {
         CHECK(image_find(&x, PATTERN_FREE_HANDLE, &n) == m + known[i].release); CHECK_INT(n, 1);
     }
 }
-TEST_MAIN(RUN(draws_our_picture_instead) RUN(leaves_everything_else_alone) RUN(ignores_pictures_it_does_not_know) RUN(keeps_the_original_when_ours_cannot_be_made)
+TEST_MAIN(RUN(draws_our_picture_instead) RUN(leaves_everything_else_alone) RUN(ignores_pictures_it_does_not_know) RUN(finds_its_texts_on_a_taller_sheet) RUN(keeps_the_original_when_ours_cannot_be_made)
           RUN(forgets_a_picture_whose_number_is_used_again) RUN(sound_effects_can_be_left_as_they_are)
           RUN(our_pictures_go_away_with_the_one_of_the_game) RUN(broken_files_change_nothing) RUN(finds_the_functions_of_the_game))
