@@ -8,6 +8,10 @@
 int  update_checks(void);           /* 확인하는가. [update] check=off가 아니면 1 */
 void update_set_checks(int on);     /* 적어 둔다. 적지 못해도 이번에는 따른다 */
 
+void update_start(void);            /* ui_start 뒤에. 때가 되었으면 작업 스레드에서 하루의 확인을 시작한다 */
+void update_idle(HWND window);      /* 게임의 스레드에서 화면 사이에. 새 판을 알게 되었고 타이틀 메뉴가 보이면 window 위에 묻는다 */
+void update_ask(HWND window);       /* F9 창의 「지금 확인」: 지금 확인하고 언제나 창으로 답한다 */
+
 /* 아래는 창 없는 부분 */
 typedef enum { UPDATE_NEWER, UPDATE_LATEST, UPDATE_NO_LINE, UPDATE_BAD, UPDATE_BY_HAND, UPDATE_BLOCKED, UPDATE_DONE } UpdateResult;
 void update_installed(const wchar_t *home, wchar_t out[24]);      /* 깔린 버전: version.txt의 것, 없거나 깨졌으면 읽은 번역 머리말 가운데 가장 높은 것 */

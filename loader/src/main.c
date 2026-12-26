@@ -6,6 +6,7 @@
 #include "glyph.h"
 #include "guard.h"
 #include "hooks.h"
+#include "install.h"
 #include "lang.h"
 #include "naming.h"
 #include "log.h"
@@ -18,6 +19,7 @@
 #include "shelf.h"
 #include "start.h"
 #include "ui.h"
+#include "update.h"
 #include "version.h"
 #include "winapi.h"
 
@@ -68,6 +70,7 @@ static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     if (!pictures_install(game)) log_line("drawing functions not found: texts in pictures stay Japanese");
     lang_use(lang_first(windows));
     ui_start();
+    update_start();
 }
 static void loader_init(void) {
     static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed"};
@@ -77,6 +80,7 @@ static void loader_init(void) {
     log_open(folder_lang(L"log.txt"));
     log_line("Diavolo language loader " VERSION);
     settings_open(folder_lang(L"settings.ini"));
+    if (!install_clean(folder_home(L""))) log_line("update: an unfinished update could not be undone yet");     /* 번역을 읽기 전에 끊긴 업데이트를 되돌린다 */
     if (!image_open(&game, GetModuleHandleW(NULL))) { log_line("not the game: nothing changed"); return; }
     log_line("game: built %08x, code %u bytes; windows: language %04x, code page %u", game.built, game.text_size, windows, GetACP());
     LoaderStatus status = check(&game);

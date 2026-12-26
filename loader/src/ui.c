@@ -7,10 +7,11 @@
 
 #define TITLE L"언어 / 言語 / Language"
 enum { TOP = 44, ROW = 28, GAP = 13, SIDE = PANEL_SIDE, BOTTOM = 42, ARROW = 14 };
-enum { CHECK_UPDATES = PICKS };                  /* 선 아래의 줄은 Pick이거나 우리 창에만 있는 것이다 */
+enum { CHECK_UPDATES = PICKS, ASK_UPDATE };      /* 선 아래의 줄은 Pick이거나 우리 창에만 있는 것이다. ASK_UPDATE는 「지금 확인」: 고를 값이 없다 */
 
 static HWND asked_from;                         /* F9를 받은 창 */
 static int asked, is_open, selected, chosen;    /* selected와 chosen은 줄 번호 */
+static int ask_update;                          /* 「지금 확인」을 골랐다. 창을 닫은 뒤에 한다 */
 static int tongue;                              /* 창에 쓰는 언어. 첫 창에서는 아직 바꾸기 전이라 지금 언어와 다르다 */
 static int order[64], languages, rows;          /* 언어 줄 → 언어 번호. 번역이 먼저고 일본어 원문이 마지막 */
 static int options[8];                          /* 그 아래의 줄: 글꼴, 효과음 글자, 업데이트 확인. 고를 것이 없는 줄은 없다 */
@@ -19,7 +20,9 @@ static int pressed;                               /* 마우스 단추를 누른 
 
 static int top_of(int row) { return TOP + ROW * row + (row >= languages ? GAP : 0); }      /* 언어와 나머지 사이에 줄을 하나 긋는다 */
 /* 선 아래 한 줄의 이름, 고를 수 있는 수, 지금 고른 것, i번째의 이름과 글꼴(글꼴 이름은 그 글꼴로 쓴다) */
-static const wchar_t *label_of(int what) { return what == CHECK_UPDATES ? lang_label(tongue, LABEL_UPDATE_CHECK) : lang_pick_label(what); }
+static const wchar_t *label_of(int what) {
+    return what == CHECK_UPDATES ? lang_label(tongue, LABEL_UPDATE_CHECK) : what == ASK_UPDATE ? lang_label(tongue, LABEL_UPDATE_ASK) : lang_pick_label(what);
+}
 static int choices(int what) { return what == CHECK_UPDATES ? 2 : lang_choices(what); }
 static int current_of(int what) { return what == CHECK_UPDATES ? update_checks() : lang_chosen(what); }
 static const wchar_t *value_of(int what, int i) { return what == CHECK_UPDATES ? lang_label(tongue, i ? LABEL_ON : LABEL_OFF) : lang_choice(what, i); }
@@ -38,6 +41,7 @@ static void draw_language(HDC dc, const RECT *r, int y, int lang) {
     panel_say(dc, PANEL_SMALL, PANEL_PALE, r->right - SIDE - panel_width(PANEL_SMALL, version_of(lang)), y + 6, version_of(lang));
 }
 static void draw_option(HDC dc, const RECT *r, int y, int what) {
+    if (what == ASK_UPDATE) { panel_say(dc, PANEL_BIG, PANEL_WHITE, SIDE + 22, y + 3, label_of(what)); return; }
     int i = current_of(what), right = r->right - SIDE - ARROW; const wchar_t *family = family_of(what, i), *name = value_of(what, i); int left = right - panel_width_in(family, name);
     panel_say(dc, PANEL_BIG, PANEL_WHITE, SIDE + 22, y + 3, label_of(what));
     panel_say_in(dc, family, PANEL_WHITE, left, y + 3, name);
@@ -60,9 +64,10 @@ static void select_row(HWND w, int row) {
     if (row == selected) return;
     selected = row; InvalidateRect(w, NULL, FALSE);
 }
-/* 언어를 고르면 창을 닫고, 나머지는 바로 바꾸고 열어 둔다 */
+/* 언어를 고르거나 「지금 확인」이면 창을 닫고, 나머지는 바로 바꾸고 열어 둔다 */
 static void decide(HWND w, int row, int step) {
     if (row < languages) { chosen = row; is_open = 0; return; }
+    if (options[row - languages] == ASK_UPDATE) { ask_update = 1; is_open = 0; return; }
     int what = options[row - languages], n = choices(what);
     choose(what, (current_of(what) + n + step) % n); InvalidateRect(w, NULL, FALSE);
 }
@@ -79,7 +84,7 @@ static LRESULT CALLBACK on_message(HWND w, UINT message, WPARAM wp, LPARAM lp) {
     case WM_KEYDOWN:
         if (wp == VK_UP) select_row(w, (selected + rows - 1) % rows);
         else if (wp == VK_DOWN) select_row(w, (selected + 1) % rows);
-        else if ((wp == VK_LEFT || wp == VK_RIGHT) && !held && selected >= languages) decide(w, selected, wp == VK_LEFT ? -1 : 1);
+        else if ((wp == VK_LEFT || wp == VK_RIGHT) && !held && selected >= languages && options[selected - languages] != ASK_UPDATE) decide(w, selected, wp == VK_LEFT ? -1 : 1);
         else if ((wp == VK_RETURN || wp == 'Z') && !held) decide(w, selected, 1);                 /* Z와 X는 게임의 결정, 취소 키 */
         else if ((wp == VK_ESCAPE || wp == 'X' || wp == VK_F9) && !held) is_open = 0;
         return 0;
@@ -99,7 +104,7 @@ static LRESULT CALLBACK on_message(HWND w, UINT message, WPARAM wp, LPARAM lp) {
 
 /* 창을 띄우고 닫힐 때까지 기다린다. first는 처음 켤 때의 창: 선 아래에 업데이트 확인만 있고, 고른 언어는 적어만 둔다 */
 static void run(HWND owner, int first) {
-    rows = 0; chosen = -1; is_open = 1; pointer = pressed = -1; languages = lang_count();
+    rows = 0; chosen = -1; is_open = 1; pointer = pressed = -1; ask_update = 0; languages = lang_count();
     tongue = first ? lang_first(GetUserDefaultUILanguage()) : lang_current();
     int cx = max(panel_width(PANEL_SMALL, TITLE), panel_width(PANEL_SMALL, lang_help(tongue)));
     for (int i = 1; i <= languages; i++) {
@@ -112,6 +117,7 @@ static void run(HWND owner, int first) {
         options[rows++ - languages] = what;
         for (int i = 0; i < choices(what); i++) cx = max(cx, 22 + panel_width(PANEL_BIG, label_of(what)) + 40 + panel_width_in(family_of(what, i), value_of(what, i)) + 2 * ARROW);
     }
+    if (!first) { options[rows++ - languages] = ASK_UPDATE; cx = max(cx, 22 + panel_width(PANEL_BIG, label_of(ASK_UPDATE))); }
     HWND w = panel_create(owner, L"DiavoLangWindow", TITLE, on_message, cx + 2 * SIDE, top_of(rows - 1) + ROW + BOTTOM);
     if (!w) return;
     panel_run(w, w, &is_open, NULL);
@@ -121,7 +127,15 @@ static void run(HWND owner, int first) {
 }
 
 static void on_key(HWND window) { asked = 1; asked_from = GetAncestor(window, GA_ROOT); }
-static void on_idle(void) { if (asked) { asked = 0; run(asked_from, 0); } }
+static BOOL CALLBACK first_shown(HWND w, LPARAM out) {
+    if (!IsWindowVisible(w) || GetWindow(w, GW_OWNER)) return TRUE;
+    *(HWND *)out = w; return FALSE;
+}
+static void on_idle(void) {
+    if (asked) { asked = 0; run(asked_from, 0); if (ask_update) update_ask(asked_from); return; }
+    HWND game = NULL; EnumThreadWindows(GetCurrentThreadId(), first_shown, (LPARAM)&game);
+    update_idle(game);
+}
 
 void ui_start(void) { hooks_on_key(VK_F9, on_key); hooks_on_idle(on_idle); }
 void ui_first(void) { run(NULL, 1); }

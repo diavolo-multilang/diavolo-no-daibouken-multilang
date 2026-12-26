@@ -204,7 +204,7 @@ class Game:
     def spawn(self, env=None):
         """같은 데스크톱과 작업 개체에서 self.exe를 멈춘 채로 켠다. env는 환경 변수에 더할 것"""
         server.cut_off_all(self.dir)          # 어떤 시험의 로더도 GitHub에 닿지 않게, 프로세스를 켤 때마다 본다
-        si = STARTUPINFO();si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name; pi = PROCESS_INFORMATION()
+        si = STARTUPINFO(); si.cb = C.sizeof(si); si.desktop = 'WinSta0\\' + self.desktop_name; pi = PROCESS_INFORMATION()
         block = C.create_unicode_buffer(''.join(f'{k}={v}\0' for k, v in {**os.environ, **env}.items())) if env else None
         flags = 0x4 | (0x400 if env else 0)         # CREATE_SUSPENDED, CREATE_UNICODE_ENVIRONMENT
         if not k32.CreateProcessW(str(self.exe), None, None, None, False, flags, block, str(self.exe.parent), C.byref(si), C.byref(pi)):

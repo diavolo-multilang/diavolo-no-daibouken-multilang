@@ -4,6 +4,7 @@
 #include "patterns.h"
 #include <stdio.h>
 #include <string.h>
+#include <windows.h>
 
 typedef int (__cdecl *DrawFn)(int, int, const char *, unsigned, int, unsigned, int);
 typedef int (__cdecl *ShowFn)(int, int, int, int);
@@ -100,8 +101,11 @@ static int __cdecl on_show(int x, int y, int picture, int transparent) {
 }
 
 /* ---- 타이틀 메뉴. 게임이 넷째 줄을 그리고 고를 때 부르는 함수를 바꾼다 ---- */
+static DWORD title_drawn; static int title_seen;                  /* 타이틀 메뉴를 마지막으로 그린 때 */
+int menu_on_title(void) { return title_seen && GetTickCount() - title_drawn < 300; }
 static int __cdecl on_title_row(int x, int y, const char *text, unsigned color, int font, unsigned edge, int vertical) {
     MenuWords w; menu_words(PICK_LANGUAGE, &w); (void)text; (void)color;
+    title_drawn = GetTickCount(); title_seen = 1;
     return at.draw(x, y, w.title, *at.white, font, edge, vertical);
 }
 static int __cdecl on_title_ok(int sound, int type, int from_start) {   /* 결정 소리는 게임이 이미 냈다 */
