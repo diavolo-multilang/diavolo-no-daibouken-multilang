@@ -19,7 +19,7 @@
 1. [入手先](docs/get-the-game.md)からオリジナル版をダウンロードして展開します。0.16-10 か 0.16-12「The Run」がおすすめです。アップローダーは **2027 年 1 月 20 日に終了**します。
 2. [Releases](../../releases/latest) から `Diavolo-Starter.exe` をダウンロードして開きます。
 3. ゲームのフォルダーをウィンドウにドロップし、「ここに入れる」を選びます。
-4. 「今すぐ起動」を選び、言語を選びます。あとから F9 でも変えられます。
+4. 「今すぐ起動」を選び、言語を選びます。あとからタイトルメニューの「言語」でも変えられます。
 
 <details>
 <summary><b>導入ツールで使えるファイル、自分で入れる方法</b></summary>
@@ -49,17 +49,15 @@
 | [2026.12.7](../../releases/tag/2026.12.7) | The Run のセーブが 0.16-03・0.16-10 と混ざっても失われないようにしました。起動時に見分けて `diavo_lang\saves` に移し、画面で知らせます。変換できなかったときも知らせます。 |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12「The Run」に対応しました。ゲームのフォルダーか zip をドロップするだけで使える `Diavolo-Starter.exe` を加えました。日本語のご意見フォームを用意し、ライセンスを変更しました。 |
 | [2026.12.5](../../releases/tag/2026.12.5) | ゲームの中から翻訳を更新できるようになりました。初回起動時に言語を選ぶ画面が出ます。0.16-03 と 0.16-10 のセーブを引き継げます。`versions` フォルダーに入れた別の版を選んで起動できます。 |
-| [2026.12.4](../../releases/tag/2026.12.4) | 英語を追加しました。タイトルロゴやダンジョン名など、画像の中の文字も切り替わります。韓国語の効果音の文字と、3 種類の書体を選べるようになりました。 |
-| [2026.12.3](../../releases/tag/2026.12.3) | タイトルメニューとゲーム中の設定から言語を変えられるようになりました。 |
-| [2026.12.2](../../releases/tag/2026.12.2) | 韓国語版を初めて公開しました。アイテムの名前をキーボードで入力できます。 |
+| [2026.12.4](../../releases/tag/2026.12.4) · [2026.12.3](../../releases/tag/2026.12.3) · [2026.12.2](../../releases/tag/2026.12.2) | 韓国語版を初めて公開し、英語を追加しました。タイトルメニューとゲーム中の設定で言語を変えられます。画像の中の文字も切り替わります。韓国語の書体と効果音の文字を選べます。 |
 
 </details>
 
 <details>
 <summary><b>今後の計画</b></summary>
 
-1. **今**：新しい機能の追加をいったん止め、いただいたご意見をもとに翻訳の不自然なところや誤りを直します。
-2. **その次**：The Run に「スティール・ボール・ラン」拡張を加えた版。制作者の方から許可をいただいています。
+1. **開発中**：The Run に「スティール・ボール・ラン」拡張（全 50 階のレース）を加えた版。制作者の方から許可をいただいています。いただいたご意見による翻訳の修正も並行して行います。
+2. **次の版での整理**：F9 の言語画面をなくします。言語はタイトルメニューとゲーム中の設定で変えられます。
 3. **さらに先**：新しいコンテンツ。多くの方に遊んでいただけるようになれば、繁体字中国語、簡体字中国語、スペイン語、ロシア語も追加します。
 
 日程は決まっていません。順番は変わることがあります。
@@ -83,7 +81,7 @@
 <summary><b>更新、セーブ、ほかの版</b></summary>
 
 - **更新：** 新しい翻訳が出ると、タイトル画面でお知らせします。ゲームの中でダウンロードして入れ替えるので、**セーブを移す必要はありません**。2026.12.4 以前をお使いの方は、一度だけ手作業で上書きしてください。
-- **通信：** 1 日 1 回、このリポジトリの配布ページを確認します。個人情報は送りません。F9 の画面で止められます。署名を確認できたファイルだけを入れます。
+- **通信：** 1 日 1 回、このリポジトリの配布ページを確認します。個人情報は送りません。初回起動時の言語の画面で止められます。あとから止めるには、`diavo_lang\settings.ini` の `[update]` に `check=off` と書きます。署名を確認できたファイルだけを入れます。
 - **セーブ：** 0.16-03 と 0.16-10 のセーブは、もう一方に入れると起動時に変換します。元のファイルは `diavo_lang\saves` に残します。The Run のセーブは形が違うため変換しません。The Run と 0.16-03・0.16-10 のセーブを入れ違えると、起動時に版の合わないセーブを `diavo_lang\saves` に移して知らせます。
 - **ほかの版：** ゲームのフォルダーに `versions` フォルダーを作り、お持ちの版をフォルダーごと入れると、起動時に選べます。翻訳されるのは 0.16-03、0.16-10、0.16-12「The Run」で、ほかの版は日本語のまま起動します。0.15 以前は確認していません。
 - **ゲーム本体は、どの版もここでは配布しません。** 制作者が再配布を許可していないためです。これまでの版は[一覧表](docs/versions.tsv)にまとめました。
@@ -151,7 +149,7 @@
 1. [게임 받는 곳](docs/get-the-game.md)에서 원본을 받아 압축을 풉니다. 0.16-10이나 0.16-12 「더 런」을 권합니다. 올라와 있는 곳이 **2027년 1월 20일에 문을 닫습니다**.
 2. [Releases](../../releases/latest)에서 `Diavolo-Starter.exe`를 받아 켭니다.
 3. 게임 폴더를 창에 끌어다 놓고 「여기에 넣기」를 고릅니다.
-4. 「지금 켜기」를 고르고 언어를 고릅니다. 나중에 F9로도 바꿀 수 있습니다.
+4. 「지금 켜기」를 고르고 언어를 고릅니다. 나중에 타이틀 메뉴의 「언어」에서도 바꿀 수 있습니다.
 
 <details>
 <summary><b>도우미가 받는 파일, 직접 넣는 방법</b></summary>
@@ -181,17 +179,15 @@
 | [2026.12.7](../../releases/tag/2026.12.7) | 더 런의 세이브가 0.16-03, 0.16-10과 섞여도 사라지지 않게 했습니다. 켤 때 알아보고 `diavo_lang\saves`로 옮긴 뒤 창으로 알립니다. 세이브를 바꾸지 못했을 때도 알려 줍니다. |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12 「더 런」을 지원합니다. 게임 폴더나 zip을 끌어다 놓기만 하면 되는 `Diavolo-Starter.exe`를 더했습니다. 일본어 의견 양식을 만들고 라이선스를 바꾸었습니다. |
 | [2026.12.5](../../releases/tag/2026.12.5) | 게임 안에서 번역을 업데이트할 수 있습니다. 처음 켤 때 언어를 고르는 창이 뜹니다. 0.16-03과 0.16-10의 세이브를 서로 이어 할 수 있습니다. `versions` 폴더에 넣은 다른 버전을 골라 켤 수 있습니다. |
-| [2026.12.4](../../releases/tag/2026.12.4) | 영어를 더했습니다. 타이틀 로고와 던전 이름 등 그림 속의 글자도 바뀝니다. 한국어 효과음 글자와 글꼴 3가지를 고를 수 있습니다. |
-| [2026.12.3](../../releases/tag/2026.12.3) | 타이틀 메뉴와 게임 중 설정에서 언어를 바꿀 수 있습니다. |
-| [2026.12.2](../../releases/tag/2026.12.2) | 한국어판을 처음 공개했습니다. 아이템 이름을 키보드로 지을 수 있습니다. |
+| [2026.12.4](../../releases/tag/2026.12.4) · [2026.12.3](../../releases/tag/2026.12.3) · [2026.12.2](../../releases/tag/2026.12.2) | 한국어판을 처음 공개하고 영어를 더했습니다. 타이틀 메뉴와 게임 중 설정에서 언어를 바꿀 수 있고, 그림 속의 글자도 바뀝니다. 한국어 글꼴과 효과음 글자를 고를 수 있습니다. |
 
 </details>
 
 <details>
 <summary><b>앞으로의 계획</b></summary>
 
-1. **지금:** 새 기능 추가를 잠시 멈추고, 보내 주신 의견을 바탕으로 어색한 번역과 오류를 고칩니다.
-2. **그다음:** 더 런에 「스틸 볼 런」 확장을 더한 버전. 만든 분의 허락을 받았습니다.
+1. **개발 중:** 더 런에 「스틸 볼 런」 확장(전 50층 레이스)을 더한 버전. 만든 분의 허락을 받았습니다. 보내 주신 의견으로 번역을 고치는 일도 함께 합니다.
+2. **다음 버전에서 정리:** F9 언어 창을 없앱니다. 언어는 타이틀 메뉴와 게임 중 설정에서 바꿀 수 있습니다.
 3. **더 나중:** 새로운 콘텐츠. 프로젝트가 인기를 얻으면 중국어 번체, 중국어 간체, 스페인어, 러시아어도 더합니다.
 
 날짜는 정하지 않았고, 순서는 바뀔 수 있습니다.
@@ -215,7 +211,7 @@
 <summary><b>업데이트, 세이브, 다른 버전</b></summary>
 
 - **업데이트:** 새 번역이 나오면 타이틀 화면에서 알려 줍니다. 게임 안에서 받아 바꾸므로 **세이브 파일을 옮길 필요가 없습니다**. 2026.12.4 이전 번역을 쓰고 있다면 한 번만 직접 덮어써 주세요.
-- **통신:** 하루에 한 번 이 저장소의 배포 페이지를 확인합니다. 개인 정보는 보내지 않고, F9 창에서 끌 수 있습니다. 서명을 확인한 파일만 설치합니다.
+- **통신:** 하루에 한 번 이 저장소의 배포 페이지를 확인합니다. 개인 정보는 보내지 않고, 처음 켤 때 뜨는 언어 창에서 끌 수 있습니다. 나중에 끄려면 `diavo_lang\settings.ini`의 `[update]`에 `check=off`라고 적습니다. 서명을 확인한 파일만 설치합니다.
 - **세이브:** 0.16-03과 0.16-10의 세이브는 서로 넣으면 켤 때 맞게 바꿉니다. 원래 파일은 `diavo_lang\saves`에 남깁니다. 더 런의 세이브는 모양이 달라 바꾸지 못합니다. 더 런과 0.16-03·0.16-10의 세이브를 서로 넣으면, 켤 때 버전이 다른 세이브를 `diavo_lang\saves`로 옮기고 창으로 알립니다.
 - **다른 버전:** 게임 폴더에 `versions` 폴더를 만들고 가지고 있는 버전을 폴더째 넣으면 켤 때 고를 수 있습니다. 번역되는 것은 0.16-03, 0.16-10, 0.16-12 「더 런」이고, 다른 버전은 일본어 그대로 켜집니다. 0.15 이하는 시험하지 못했습니다.
 - **어떤 버전의 게임 본체도 여기서 나눠 주지 않습니다.** 제작진이 다시 나눠 주는 것을 허락하지 않았기 때문입니다. 지금까지 나온 버전은 [버전 표](docs/versions.tsv)에 있습니다.
@@ -286,7 +282,7 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 1. Get an original from [where to get the game](docs/get-the-game.md) and unpack it. We recommend 0.16-10 or 0.16-12 "The Run". The upload site **closes on 20 January 2027**.
 2. Download `Diavolo-Starter.exe` from [Releases](../../releases/latest) and open it.
 3. Drop the game folder onto the window and choose "Put it here".
-4. Choose "Start now", then a language. You can change it later with F9.
+4. Choose "Start now", then a language. You can change it later with "Language" on the title menu.
 
 <details>
 <summary><b>What the helper accepts, and how to do it by hand</b></summary>
@@ -316,17 +312,15 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 | [2026.12.7](../../releases/tag/2026.12.7) | Saves of The Run are no longer lost when they get mixed with 0.16-03 or 0.16-10. They are recognised at the start, moved to `diavo_lang\saves`, and a window tells you. You are also told when a save could not be converted. |
 | [2026.12.6](../../releases/tag/2026.12.6) | Support for 0.16-12 "The Run". `Diavolo-Starter.exe` was added: just drop your game folder or zip onto it. There are Japanese feedback forms now, and the license has changed. |
 | [2026.12.5](../../releases/tag/2026.12.5) | The translation can be updated inside the game. A window asks for the language at the first start. Saves carry over between 0.16-03 and 0.16-10. Other versions in the `versions` folder can be chosen at the start. |
-| [2026.12.4](../../releases/tag/2026.12.4) | English was added. Words inside pictures, such as the title logo and dungeon names, change too. Korean sound effect lettering and three Korean fonts can be chosen. |
-| [2026.12.3](../../releases/tag/2026.12.3) | The language can be changed on the title menu and in the in-game settings. |
-| [2026.12.2](../../releases/tag/2026.12.2) | First public Korean version. Items can be named with the keyboard. |
+| [2026.12.4](../../releases/tag/2026.12.4) · [2026.12.3](../../releases/tag/2026.12.3) · [2026.12.2](../../releases/tag/2026.12.2) | First public Korean version, then English. The language can be changed on the title menu and in the in-game settings, and words inside pictures change too. Korean fonts and sound effect lettering can be chosen. |
 
 </details>
 
 <details>
 <summary><b>What comes next</b></summary>
 
-1. **Now:** we stop adding features for a while and fix awkward lines and errors that you report.
-2. **Then:** The Run with the "Steel Ball Run" expansion. Its author has given permission.
+1. **In development:** The Run with the "Steel Ball Run" expansion, a race of 50 floors. Its author has given permission. Lines you report are fixed alongside.
+2. **Tidied up in the next version:** the F9 language window goes away. The language is changed on the title menu and in the in-game settings.
 3. **Later:** new content. If the project becomes popular, we also plan to add Traditional Chinese, Simplified Chinese, Spanish and Russian.
 
 There are no fixed dates, and the order may change.
@@ -350,7 +344,7 @@ There are no fixed dates, and the order may change.
 <summary><b>Updates, saves and other versions</b></summary>
 
 - **Updates:** the title screen tells you when there is a new translation. It is downloaded and replaced inside the game, so **you do not have to move your save files**. If you have 2026.12.4 or older, please copy the files over by hand once.
-- **Connection:** the game checks the release page of this repository once a day. It sends no personal information, and you can turn it off in the F9 window. Only files with our signature are installed.
+- **Connection:** the game checks the release page of this repository once a day. It sends no personal information, and you can turn it off in the language window at the first start. To turn it off later, write `check=off` under `[update]` in `diavo_lang\settings.ini`. Only files with our signature are installed.
 - **Saves:** saves of 0.16-03 and 0.16-10 are converted when you put them into the other version and start the game. The original files are kept in `diavo_lang\saves`. Saves of The Run have a different layout and cannot be converted. If saves of The Run and of 0.16-03 or 0.16-10 end up in each other's game, the ones from the other version are moved to `diavo_lang\saves` at start, and a window tells you.
 - **Other versions:** make a folder named `versions` in the game folder and put other versions you have into it, each in its own folder. You can then choose one when the game starts. 0.16-03, 0.16-10 and 0.16-12 "The Run" are translated; other versions start in Japanese. 0.15 and older are not tested.
 - **We do not distribute the game itself, in any version**, because its makers do not allow others to do so. All known versions are listed in [this table](docs/versions.tsv).
