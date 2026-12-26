@@ -58,9 +58,26 @@ static const char *body(const char *name) {
     p[fread(p, 1, 1023, f)] = 0; fclose(f);
     return p;
 }
+/* 만든 임시 폴더를 읽기 전용까지 지운다 */
+static void wipe(const wchar_t *dir) {
+    WIN32_FIND_DATAW d; wchar_t pattern[MAX_PATH], path[MAX_PATH];
+    swprintf(pattern, MAX_PATH, L"%ls*", dir);
+    HANDLE h = FindFirstFileW(pattern, &d);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!wcscmp(d.cFileName, L".") || !wcscmp(d.cFileName, L"..")) continue;
+            swprintf(path, MAX_PATH, L"%ls%ls", dir, d.cFileName);
+            if (d.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { wcscat(path, L"\\"); wipe(path); }
+            else { SetFileAttributesW(path, FILE_ATTRIBUTE_NORMAL); DeleteFileW(path); }
+        } while (FindNextFileW(h, &d));
+        FindClose(h);
+    }
+    RemoveDirectoryW(dir);
+}
 /* shelved면 versions\x의 게임이 켜진 것으로 본다. ko.txt의 버전은 2026.12.3, en.txt는 2026.12.10 */
 static void game_folder(int shelved) {
     static int made; wchar_t temp[MAX_PATH]; GetTempPathW(MAX_PATH, temp);
+    if (made) wipe(root);
     swprintf(root, MAX_PATH, L"%lsdiavo-autocheck-%lu-%d\\", temp, GetCurrentProcessId(), ++made); CreateDirectoryW(root, NULL);
     CreateDirectoryW(at("diavo_lang"), NULL); CreateDirectoryW(at("versions"), NULL); CreateDirectoryW(at("versions/x"), NULL);
     put_text("winmm.dll", "old dll"); put("versions/x/winmm.dll", OURS, sizeof OURS);
@@ -191,4 +208,4 @@ static void prepare(void) {
 }
 TEST_MAIN(prepare(); RUN(checks_unless_it_is_turned_off) RUN(writes_the_choice_down) RUN(follows_the_choice_when_it_cannot_be_saved) RUN(asks_the_server_once_a_day)
     RUN(knows_the_installed_version) RUN(decides_what_to_do_with_the_answer) RUN(installs_only_what_was_announced)
-    RUN(a_package_it_cannot_take_or_write_changes_nothing) RUN(brings_the_loader_to_the_version_it_was_started_from))
+    RUN(a_package_it_cannot_take_or_write_changes_nothing) RUN(brings_the_loader_to_the_version_it_was_started_from) wipe(root);)
