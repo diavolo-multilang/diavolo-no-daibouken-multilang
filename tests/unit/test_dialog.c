@@ -371,11 +371,14 @@ static void tick_updates_and_closes(void) {
     Dialog d2 = {.title = L"닫기", .rows = &row, .count = 1, .tick = close_neg_tick};
     CHECK_INT(dialog_run(NULL, &d2), -1);
 
-    /* 처음에 small이 NULL이어도 tick으로 채울 때 창이 뛰지 않고 그려진다 */
-    Dialog d3 = {.title = L"받는 중…", .small = NULL, .rows = &row, .count = 1, .tick = sample_tick};
+    /* small이 L""이면 줄을 비워 두어, tick으로 채울 때 창이 뛰지 않는다 */
+    Dialog d3 = {.title = L"받는 중…", .small = L"", .rows = &row, .count = 1, .tick = sample_tick};
     tick_step = 0; tick_same_rect = 1; memset(tick_h, 0, sizeof tick_h);
-    CHECK_INT(dialog_run(NULL, &d3), 0);
+    CHECK_INT(dialog_run(NULL, &d3), 0); RECT with = tick_r0;
     CHECK(tick_same_rect && tick_h[0] != tick_h[1] && tick_h[1] == tick_h[2] && tick_h[2] != tick_h[3]);
+    /* NULL이면 줄이 없다 */
+    d3.small = NULL; tick_step = 0;
+    CHECK_INT(dialog_run(NULL, &d3), 0); CHECK(tick_r0.bottom - tick_r0.top < with.bottom - with.top);
 }
 
 /* ---- 폭 300~600, 줄바꿈, 세 언어 조합과 4장 그림 저장 ---- */
