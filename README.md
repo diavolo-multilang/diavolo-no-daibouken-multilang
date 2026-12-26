@@ -109,8 +109,7 @@
 <summary><b>ご意見、翻訳や開発への参加</b></summary>
 
 - 不自然な翻訳や不具合は [Issues](../../issues/new/choose) へお寄せください。日本語でもかまいません。画面の画像と `diavo_lang\log.txt` があると助かります。`log.txt` にフォルダーの場所やユーザー名は入りません。
-- 翻訳の直し方と言語の追加：[英語の案内](README.en.md) · 用語：[用語集](translations/glossary.tsv)
-- ビルドとテスト：[CONTRIBUTING.md](CONTRIBUTING.md)（韓国語）
+- 翻訳の直し方、言語の追加、ビルドとテスト：[参加のしかた](CONTRIBUTING.md#日本語) · 名前と用語：[用語集](translations/glossary.tsv)
 
 </details>
 
@@ -222,7 +221,7 @@
 <summary><b>의견 보내기, 번역과 개발에 참여하기</b></summary>
 
 - 어색한 번역이나 오류는 [Issues](../../issues/new/choose)에 남겨 주세요. 화면 그림과 `diavo_lang\log.txt`가 있으면 찾기 쉽습니다. `log.txt`에는 폴더 경로나 사용자 이름이 들어 있지 않습니다.
-- 번역 고치기, 만들기와 시험: [CONTRIBUTING.md](CONTRIBUTING.md) · 말투와 표기: [번역 안내서](docs/translation-guide.md) · 이름과 용어: [용어표](translations/glossary.tsv)
+- 번역 고치기, 언어 더하기, 만들기와 시험: [함께 고치기](CONTRIBUTING.md#한국어) · 말투와 표기: [번역 안내서](docs/translation-guide.md) · 이름과 용어: [용어표](translations/glossary.tsv)
 
 </details>
 
@@ -332,8 +331,7 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 <summary><b>Feedback, translating and developing</b></summary>
 
 - Please report awkward lines and errors in [Issues](../../issues/new/choose). A screenshot and `diavo_lang\log.txt` help a lot. `log.txt` does not contain folder paths or your user name.
-- Fixing the translation, adding a language, how it works: [English guide](README.en.md) · Style: [translation guide](docs/translation-guide-en.md) · Names: [glossary](translations/glossary.tsv)
-- Building and testing: [CONTRIBUTING.md](CONTRIBUTING.md) (Korean)
+- Fixing the translation, adding a language, building and testing: [Contributing](CONTRIBUTING.md#english) · Style: [translation guide](docs/translation-guide-en.md) · Names: [glossary](translations/glossary.tsv)
 
 </details>
 

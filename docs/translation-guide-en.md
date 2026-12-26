@@ -1,6 +1,6 @@
 # Translation guide (English)
 
-Rules for changing the English text in `translations/strings.tsv`. How to send a change is described in [README.en.md](../README.en.md#fixing-the-translation). The guide for the Korean text is [translation-guide.md](translation-guide.md).
+Rules for changing the English text in `translations/strings.tsv`. How to send a change is described in [Contributing](../CONTRIBUTING.md#english). The guide for the Korean text is [translation-guide.md](translation-guide.md).
 
 ## 1. Reading the table
 
