@@ -130,4 +130,65 @@ static void reads_our_package(void) {
     free(data);
 }
 
-TEST_MAIN(RUN(unpacks_the_three_kinds) RUN(wants_the_exact_size) RUN(reads_the_list) RUN(refuses_what_it_cannot_trust) RUN(survives_damage) RUN(reads_our_package))
+/* zip_scan: 80바이트보다 긴 이름, 150개 넘는 항목, UTF-8/암호/미지원 방식/크기 제한·거짓 크기를 구별한다 */
+static void scans_general_archives(void) {
+    /* 1. 80바이트 넘는 이름 + UTF-8 플래그 + 데이터 서술자(bit 3) */
+    char longname[128]; memset(longname, 'x', 110); strcpy(longname + 110, "/diavo.exe");
+    Item one = {longname, FIXED, 8, 23, 0x800, 0x3248724c};
+    make(&one, 1);
+    ZipEntry old_e[2];
+    CHECK_INT(zip_list(zip, zip_size, old_e, 2), -1);                     /* 업데이터용 zip_list는 여전히 80바이트 제한을 지킨다 */
+    ZipItem item[2]; int count = -1;
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 1u << 20), ZIP_OK);
+    CHECK_INT(count, 1); CHECK_INT(item[0].name_len, strlen(longname));
+    CHECK(!memcmp(item[0].name, longname, item[0].name_len));
+    CHECK_INT(item[0].flags, 0x800);
+    unsigned char *out = zip_unpack_item(&item[0]);
+    CHECK(out && !memcmp(out, "diavolo diavolo diavolo", 23)); free(out);
+
+    /* 2. 암호(bit 0, AES method 99)와 미지원 방식(method 12)을 구별한다 */
+    Item enc = ITEMS[0]; enc.flags = 9; make(&enc, 1);
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 1u << 20), ZIP_ENCRYPTED);
+    Item aes = ITEMS[0]; aes.method = 99; make(&aes, 1);
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 1u << 20), ZIP_ENCRYPTED);
+    Item bzip = ITEMS[0]; bzip.method = 12; make(&bzip, 1);
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 1u << 20), ZIP_UNSUPPORTED);
+
+    /* 3. 총 크기 제한 초과(ZIP_TOO_BIG)와 로컬 헤더 거짓 크기(ZIP_BAD) */
+    Item big = ITEMS[0]; make(&big, 1);
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 22), ZIP_TOO_BIG);
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 23), ZIP_OK);
+    zip[22] ^= 1;                                                         /* 로컬 헤더의 uncompressed_size만 변조(bit 3 없음) */
+    CHECK_INT(zip_scan(zip, zip_size, item, 2, &count, 1u << 20), ZIP_BAD);
+
+    /* 4. 160개 항목(원본 게임은 140개 이상) */
+    unsigned char *many = calloc(1, 32768); CHECK(many != NULL);
+    if (many) {
+        size_t pos = 0, offs[160]; char nm[32];
+        for (int i = 0; i < 160; i++) {
+            int nlen = snprintf(nm, sizeof nm, "game/data/%03d.mid", i); offs[i] = pos;
+            unsigned char lh[30] = {0x50,0x4b,3,4, 20,0, 0,0, 0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, (unsigned char)nlen,0, 0,0};
+            memcpy(many + pos, lh, 30); pos += 30; memcpy(many + pos, nm, (size_t)nlen); pos += (size_t)nlen;
+        }
+        size_t cd = pos;
+        for (int i = 0; i < 160; i++) {
+            int nlen = snprintf(nm, sizeof nm, "game/data/%03d.mid", i);
+            unsigned char ch[46] = {0x50,0x4b,1,2, 20,0,20,0, 0,0, 0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0,
+                (unsigned char)nlen,0, 0,0, 0,0, 0,0, 0,0, 0,0,0,0,
+                (unsigned char)(offs[i]), (unsigned char)(offs[i] >> 8), (unsigned char)(offs[i] >> 16), (unsigned char)(offs[i] >> 24)};
+            memcpy(many + pos, ch, 46); pos += 46; memcpy(many + pos, nm, (size_t)nlen); pos += (size_t)nlen;
+        }
+        size_t clen = pos - cd;
+        unsigned char eocd[22] = {0x50,0x4b,5,6, 0,0,0,0, 160,0, 160,0,
+            (unsigned char)clen, (unsigned char)(clen >> 8), (unsigned char)(clen >> 16), (unsigned char)(clen >> 24),
+            (unsigned char)cd, (unsigned char)(cd >> 8), (unsigned char)(cd >> 16), (unsigned char)(cd >> 24), 0,0};
+        memcpy(many + pos, eocd, 22); pos += 22;
+        ZipItem many_items[200];
+        CHECK_INT(zip_scan(many, pos, many_items, 200, &count, 1u << 20), ZIP_OK);
+        CHECK_INT(count, 160);
+        CHECK_INT(zip_scan(many, pos, many_items, 100, &count, 1u << 20), ZIP_TOO_BIG);
+        free(many);
+    }
+}
+
+TEST_MAIN(RUN(unpacks_the_three_kinds) RUN(wants_the_exact_size) RUN(reads_the_list) RUN(refuses_what_it_cannot_trust) RUN(survives_damage) RUN(reads_our_package) RUN(scans_general_archives))

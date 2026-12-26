@@ -75,7 +75,8 @@ int inflate_raw(const unsigned char *in, size_t in_size, unsigned char *out, siz
             b.held = 0; b.have = 0;
             unsigned n = take(&b, 16), other = take(&b, 16);
             if (b.bad || (n ^ other) != 0xFFFF || n > (size_t)(b.end - b.in) || n > out_size - at) return 0;
-            memcpy(out + at, b.in, n); b.in += n; at += n;
+            if (n) memcpy(out + at, b.in, n);
+            b.in += n; at += n;
             continue;
         }
         if (kind == 1) fixed_codes(&text, &far); else if (!read_codes(&b, &text, &far)) return 0;
@@ -98,40 +99,86 @@ int inflate_raw(const unsigned char *in, size_t in_size, unsigned char *out, siz
 static unsigned u16(const unsigned char *p) { return p[0] | p[1] << 8; }
 static unsigned u32(const unsigned char *p) { return u16(p) | u16(p + 2) << 16; }
 
-int zip_list(const unsigned char *zip, size_t size, ZipEntry *out, int cap) {
-    size_t end = size, left = TOTAL;
-    if (size < 22) return -1;
+ZipStatus zip_scan(const unsigned char *zip, size_t size, ZipItem *out, int cap, int *out_count, size_t max_total) {
+    size_t end = size, left = max_total;
+    if (out_count) *out_count = 0;
+    if (!zip || size < 22 || cap < 0) return ZIP_BAD;
     for (end = size - 22; u32(zip + end) != 0x06054b50 || end + 22 + u16(zip + end + 20) != size; end--)
-        if (!end || size - end > 22 + 0xFFFF) return -1;
-    int count = (int)u16(zip + end + 10);
+        if (!end || size - end > 22 + 0xFFFF) return ZIP_BAD;
+    unsigned ucount = u16(zip + end + 10);
     size_t length = u32(zip + end + 12), at = u32(zip + end + 16), list = at;
-    if (u32(zip + end + 4) || u16(zip + end + 8) != (unsigned)count || count > cap || at > end || length != end - at) return -1;
-    for (int i = 0; i < count; i++) {
-        const unsigned char *p = zip + at; ZipEntry *e = out + i;
-        if (end - at < 46 || u32(p) != 0x02014b50) return -1;
-        unsigned method = u16(p + 10), name = u16(p + 28), more = name + u16(p + 30) + u16(p + 32); size_t head = u32(p + 42);
-        e->crc = u32(p + 16); e->packed_size = u32(p + 20); e->size = u32(p + 24); e->deflated = method == 8;
-        if (u16(p + 8) & 1 || (method && method != 8) || !name || name >= sizeof e->name || end - at - 46 < more) return -1;
-        memcpy(e->name, p + 46, name); e->name[name] = 0;
-        if (strlen(e->name) != name || e->size > left || (!method && e->size != e->packed_size)) return -1;
-        if (list < 30 || head > list - 30 || u32(zip + head) != 0x04034b50) return -1;
-        head += 30 + u16(zip + head + 26) + u16(zip + head + 28);
-        if (head > list || e->packed_size > list - head) return -1;
-        e->packed = zip + head; left -= e->size; at += 46 + more;
+    if (u32(zip + end + 4) || u16(zip + end + 8) != ucount || ucount == 0xFFFFu || length == 0xFFFFFFFFu || at == 0xFFFFFFFFu) return ZIP_BAD;
+    if (at > end || length != end - at) return ZIP_BAD;
+    if ((int)ucount > cap) return ZIP_TOO_BIG;
+    for (unsigned i = 0; i < ucount; i++) {
+        const unsigned char *p = zip + at;
+        if (end - at < 46 || u32(p) != 0x02014b50) return ZIP_BAD;
+        unsigned flags = u16(p + 8), method = u16(p + 10);
+        size_t name_len = u16(p + 28), more = name_len + u16(p + 30) + u16(p + 32);
+        unsigned crc = u32(p + 16), packed_size = u32(p + 20), unpacked_size = u32(p + 24), lhead = u32(p + 42);
+        if (!name_len || end - at - 46 < more || memchr(p + 46, 0, name_len)) return ZIP_BAD;
+        if ((flags & 1) || (flags & 0x40) || method == 99) return ZIP_ENCRYPTED;
+        if (method && method != 8) return ZIP_UNSUPPORTED;
+        if (packed_size == 0xFFFFFFFFu || unpacked_size == 0xFFFFFFFFu || lhead == 0xFFFFFFFFu) return ZIP_BAD;
+        if (!method && unpacked_size != packed_size) return ZIP_BAD;
+        if (unpacked_size > left) return ZIP_TOO_BIG;
+        if (list < 30 || lhead > list - 30 || u32(zip + lhead) != 0x04034b50) return ZIP_BAD;
+        unsigned lflags = u16(zip + lhead + 6), lmethod = u16(zip + lhead + 8);
+        if ((lflags & 1) || (lflags & 0x40) || lmethod == 99) return ZIP_ENCRYPTED;
+        if (lmethod != method) return ZIP_BAD;
+        if (!(flags & 8) && !(lflags & 8))
+            if (u32(zip + lhead + 14) != crc || u32(zip + lhead + 18) != packed_size || u32(zip + lhead + 22) != unpacked_size) return ZIP_BAD;
+        size_t lmore = u16(zip + lhead + 26) + u16(zip + lhead + 28);
+        if (lmore > list - lhead - 30) return ZIP_BAD;
+        size_t data = lhead + 30 + lmore;
+        if (packed_size > list - data) return ZIP_BAD;
+        if (out) out[i] = (ZipItem){(const char *)(p + 46), name_len, zip + data, packed_size, unpacked_size, crc, (unsigned short)flags, (unsigned short)method};
+        left -= unpacked_size; at += 46 + more;
     }
-    return at == end ? count : -1;
+    if (at != end) return ZIP_BAD;
+    if (out_count) *out_count = (int)ucount;
+    return ZIP_OK;
+}
+
+int zip_list(const unsigned char *zip, size_t size, ZipEntry *out, int cap) {
+    int count = 0;
+    if (cap < 0) return -1;
+    ZipItem *items = cap ? malloc((size_t)cap * sizeof *items) : NULL;
+    if (cap && !items) return -1;
+    if (zip_scan(zip, size, items, cap, &count, TOTAL) != ZIP_OK) { free(items); return -1; }
+    for (int i = 0; i < count; i++) {
+        if (items[i].name_len >= sizeof out[i].name) { free(items); return -1; }
+        memcpy(out[i].name, items[i].name, items[i].name_len); out[i].name[items[i].name_len] = 0;
+        out[i].packed = items[i].packed; out[i].packed_size = items[i].packed_size;
+        out[i].size = items[i].size; out[i].crc = items[i].crc; out[i].deflated = items[i].method == 8;
+    }
+    free(items);
+    return count;
 }
 
 static unsigned crc32(const unsigned char *p, size_t n) {
+    static const unsigned t[16] = {
+        0x00000000u, 0x1db71064u, 0x3b6e20c8u, 0x26d930acu, 0x76dc4190u, 0x6b6b51f4u, 0x4db26158u, 0x5005713cu,
+        0xedb88320u, 0xf00f9344u, 0xd6d6a3e8u, 0xcb61b38cu, 0x9b64c2b0u, 0x86d3d2d4u, 0xa00ae278u, 0xbdbdf21cu};
     unsigned crc = ~0u;
-    while (n--) { crc ^= *p++; for (int k = 0; k < 8; k++) crc = crc >> 1 ^ (0xEDB88320 & (0u - (crc & 1))); }
+    while (n--) { crc ^= *p++; crc = (crc >> 4) ^ t[crc & 15]; crc = (crc >> 4) ^ t[crc & 15]; }
     return ~crc;
 }
 
-unsigned char *zip_unpack(const ZipEntry *e) {
-    unsigned char *out = malloc(e->size + 1); int ok = out != NULL;
-    if (ok && e->deflated) ok = inflate_raw(e->packed, e->packed_size, out, e->size);
-    else if (ok) memcpy(out, e->packed, e->size);
-    if (ok && crc32(out, e->size) == e->crc) { out[e->size] = 0; return out; }
+int zip_extract(const ZipItem *e, unsigned char *out) {
+    int ok = 0;
+    if (e->method == 8) ok = inflate_raw(e->packed, e->packed_size, out, e->size);
+    else if (!e->method && e->packed_size == e->size) { if (e->size) memcpy(out, e->packed, e->size); ok = 1; }
+    return ok && crc32(out, e->size) == e->crc;
+}
+
+unsigned char *zip_unpack_item(const ZipItem *e) {
+    unsigned char *out = malloc(e->size + 1);
+    if (out && zip_extract(e, out)) { out[e->size] = 0; return out; }
     free(out); return NULL;
+}
+
+unsigned char *zip_unpack(const ZipEntry *e) {
+    ZipItem item = {NULL, 0, e->packed, e->packed_size, e->size, e->crc, 0, (unsigned short)(e->deflated ? 8 : 0)};
+    return zip_unpack_item(&item);
 }
