@@ -21,7 +21,7 @@ class Table(unittest.TestCase):
         for cells in ROWS:
             version, date, size, md5, name, translated = cells
             with self.subTest(version=version):
-                self.assertRegex(version, r'^(0\.\d{2}|0\.16-\d{2})$')
+                self.assertRegex(version, r'^(0\.\d{2}|0\.16-\d{2}( [A-Z][A-Za-z ]*)?)$')
                 self.assertRegex(date, r'^(\d{4}-\d{2}-\d{2})?$')
                 self.assertRegex(size, r'^(\d+)?$')
                 self.assertRegex(md5, r'^[0-9a-f]{32}$')
@@ -35,8 +35,8 @@ class Table(unittest.TestCase):
     def test_at_least_130_builds(self):
         self.assertGreaterEqual(len(ROWS), 130)
 
-    def test_only_the_two_builds_that_the_loader_translates_are_marked(self):
-        self.assertEqual(sorted(cells[0] for cells in ROWS if cells[5] == 'o'), ['0.16-03', '0.16-10'])
+    def test_only_the_three_builds_that_the_loader_translates_are_marked(self):
+        self.assertEqual(sorted(cells[0] for cells in ROWS if cells[5] == 'o'), ['0.16-03', '0.16-10', '0.16-12 The Run'])
 
     def test_generated_table_has_every_row(self):
         text = gen_tables.builds_text(ROWS)
@@ -48,6 +48,9 @@ class Table(unittest.TestCase):
 
     def test_game_on_this_pc_0_16_10_has_the_table_md5(self):
         self.check_game('10', '0.16-10')
+
+    def test_game_on_this_pc_0_16_12_has_the_table_md5(self):
+        self.check_game('run', '0.16-12 The Run')
 
     def check_game(self, key, version):
         exe = devenv.GAMES[key] / 'diavo.exe'

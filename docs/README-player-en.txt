@@ -1,7 +1,7 @@
 Diavolo no Daibouken 0.16 - language selection (translation {translation} / loader {loader})
 
 Play the original Japanese game in English, Korean or Japanese, and switch while the game is running.
-The game itself is not included. You need the original 0.16. Tested with 0.16-03 and 0.16-10.
+The game itself is not included. You need the original 0.16. Tested with 0.16-03, 0.16-10 and 0.16-12 (The Run).
 Tested on Windows 10 (Korean edition). It may not start on older versions of Windows.
 
 The English text was made with AI, directly from the Japanese. No person has checked every line yet.
@@ -36,8 +36,9 @@ A patched diavo.exe cannot be used with this. Please prepare the original game i
 You can copy your save files and continue: 00.dat, and the .dat files whose names start with 01, 02 or 03
 (01.dat, 01n.dat, 01e.dat and so on). Saves of 0.16-03 and 0.16-10 are not alike, but if you put one into
 the other version and start the game, it converts them and tells you. The files as they were before are kept in
-diavo_lang\saves, sorted by date. Saves of any other version (0.15 and so on) cannot be converted. Do not put
-them in: items and enemies can get mixed up.
+diavo_lang\saves, sorted by date. Saves of 0.16-12 (The Run) are laid out differently from those of 0.16-03 and
+0.16-10 and cannot be converted. Do not mix them: the floor, level and more are read wrong. Saves of any other
+version (0.15 and so on) cannot be converted either. Do not put them in: items and enemies can get mixed up.
 
 
 == Updating
@@ -61,7 +62,7 @@ A window then lets you choose when you start the game.
   <game folder>\diavo.exe, winmm.dll, diavo_lang
   <game folder>\versions\0.15\diavo.exe, data.dat ...
 - We do not hand out the game itself. Its makers do not allow others to distribute it.
-- 0.16-03 and 0.16-10 are translated. Other versions start in Japanese. 0.15 and older are not tested.
+- 0.16-03, 0.16-10 and 0.16-12 (The Run) are translated. Other versions start in Japanese. 0.15 and older are not tested.
 - Each version keeps its saves in its own folder. The chosen language is shared.
 - winmm.dll is copied into the folder of the version you start. If another winmm.dll is already there, it is left alone.
 

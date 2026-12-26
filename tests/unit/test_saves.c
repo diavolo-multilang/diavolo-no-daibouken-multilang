@@ -37,6 +37,7 @@ static void narrow_file(const unsigned char *old, unsigned char *out) {
 static void knows_the_two_builds(void) {
     CHECK_INT(saves_record(0x6162537bu), 80); CHECK_INT(saves_record(0x61583147u), 76);
     CHECK_INT(saves_record(0), 0); CHECK_INT(saves_record(0x6162537au), 0); CHECK_INT(saves_record(0x61583148u), 0);
+    CHECK_INT(saves_record(0x61c94b52u), 0);                                    /* 0.16-12(The Run)는 바꾸지 않는다 */
 }
 
 static void widens_the_way_the_table_says(void) {
