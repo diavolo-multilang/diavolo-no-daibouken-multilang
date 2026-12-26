@@ -41,10 +41,10 @@ def main():
         build.build_dll()
     build.build_tests()
     with ThreadPoolExecutor(4) as pool:
-        jobs = [pool.submit(run, 'unit/' + e.stem, [e], 30) for e in sorted(build.TESTS.glob('test_*.exe'))
-                if (ROOT / 'tests' / 'unit' / (e.stem + '.c')).exists()]
-        if list((ROOT / 'tests' / 'tools').glob('test_*.py')):
-            jobs.append(pool.submit(run, 'tools', [sys.executable, '-X', 'utf8', '-m', 'unittest', 'discover', '-s', 'tests/tools', '-t', 'tests/tools']))
+        python = [sys.executable, '-X', 'utf8', '-m', 'unittest', 'discover', '-s', 'tests/tools', '-t', 'tests/tools', '-p']
+        jobs = [pool.submit(run, 'tools/' + t.stem, python + [t.name]) for t in sorted((ROOT / 'tests' / 'tools').glob('test_*.py'))]     # 오래 걸리는 쪽부터
+        jobs += [pool.submit(run, 'unit/' + e.stem, [e], 30) for e in sorted(build.TESTS.glob('test_*.exe'))
+                 if (ROOT / 'tests' / 'unit' / (e.stem + '.c')).exists()]
         results = [j.result() for j in jobs]
     if opt.ingame is not None:
         checks = sorted((ROOT / 'tests' / 'ingame').glob('check_*.py'))
