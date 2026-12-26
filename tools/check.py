@@ -14,7 +14,7 @@ PARTICLE = re.compile('은\\(는\\)|이\\(가\\)|을\\(를\\)|과\\(와\\)|와\\
 NAME_BYTES, NUMBER_BYTES = 29, 4      # %s와 %d에 들어갈 수 있는 긴 값의 어림. 아이템 이름 칸은 30바이트다
 OTHER_NAMES = {'%s: 적 이름': 19, '%s: 색 이름': 13}      # 줄의 note에 이렇게 적혀 있으면 이 길이로 본다
 ODD = {        # 그 언어에 쓰지 않는 글자. 퍼센트 기호만은 어느 언어에서나 전각이다. 반각은 게임이 서식으로 읽는다
-    'ko': re.compile('[\u3041-\u3096\u30a1-\u30fa\uff66-\uff9d\u4e00-\u9fff々〆\uff01-\uff04\uff06-\uff5e]'),      # 가나, 한자, 전각 숫자·영문·부호
+    'ko': re.compile('[\x01-\x09\x0b-\x1f\u3041-\u3096\u30a1-\u30fa\uff66-\uff9d\u4e00-\u9fff々〆\uff01-\uff04\uff06-\uff5e]'),      # 탭 같은 제어 문자(네모로 나온다), 가나, 한자, 전각 숫자·영문·부호
     'en': re.compile('[^ -\\[\\]-~\n％★☆♪※→←○]'),      # ASCII(¥로 보이는 역슬래시만 빼고)와 게임의 기호 몇 개를 뺀 모든 글자
 }
 NAME, MESSAGE = screen.Place('이름', 3, 285), screen.Place('메시지', 3, 312)      # screen.tsv에 없는 글의 자리. 칸이 20이나 30바이트면 이름이다

@@ -1262,7 +1262,7 @@ ea4ff6bf	ｴｺｰｽﾞの卵はｴｺｰｽﾞACT1に成長した！	에코즈
 13a69f5f	ｴｺｰｽﾞACT1はさなぎになった！	에코즈 ACT 1이 번데기가 됐다!	Echoes Act 1 became a chrysalis!	40	text	imported	
 8d8648d1	ｴｺｰｽﾞACT2はさなぎになった！	에코즈 ACT 2가 번데기가 됐다!	Echoes Act 2 became a chrysalis!	40	text	imported	
 39faef7a	中からﾌﾞﾁｬﾗﾃｨが現れた！	안에서 부차라티가 나타났다!	Bucciarati appeared from inside!	40	text	imported	
-29322f77	罪悪感で動きが鈍くなった！	죄책감에 몸놀림이 둔해졌다!	Guilt slows your movements!	40	text	edited	
+29322f77	罪悪感で動きが鈍くなった！	죄책감에 몸놀림이 둔해졌다!	Slowed down by guilt!	40	text	edited	
 5f5734b3	ｽｰﾊﾟｰﾌﾗｲが攻撃を跳ね返した！	슈퍼 플라이가 공격을 반사했다!	Super Fly reflected the attack!	40	text	imported	
 688e637b	%sがダメージを反射した！	%s이(가) 피해를 반사했다!	%s reflected the damage!	40	text	imported	%s: 적 이름
 432b4dc4	ドロボーーー！	도둑이야아아!	Thieeeeeef!	40	text	imported	
@@ -2500,7 +2500,7 @@ b4713a80	床の摩擦を奪った！	바닥의 마찰력을 빼앗았다!	Stole 
 9711ab55	視力を奪った！	시력을 빼앗았다!	eyesight was stolen!	40	text	imported	
 95152783	太陽から発射されたレーザーが降り注ぐ！	태양에서 쏜 레이저가 쏟아진다!	Lasers rain down from the Sun!	45	text	imported	
 e61dab8b	「罪を犯した者にゃあ	「죄를 지은 놈한테는	"Them that commit a sin	40	text	edited	
-dc3fde44	\t\tつぐないを支払ってもらう」	\t\t대가를 받아 내겠어」	        have got to pay for it!"	40	text	edited	
+dc3fde44	\t\tつぐないを支払ってもらう」	　　　　대가를 받아 내겠어」	        have got to pay for it!"	40	text	edited	
 d5ca8a19	この階で殴られたら	이 층에서 얻어맞으면	If you're struck on this floor,	40	text	edited	
 693e0be3	お金をもらえるようになった！	돈을 받게 됐다!	you now get money!	40	text	edited	
 833fa777	君…健康状態は…………	당신… 건강 상태는…	You... are you in........	40	text	edited	
@@ -4893,17 +4893,17 @@ e2630312	ﾏﾝ･ｲﾝ･ｻﾞ･ﾐﾗｰの鏡にかかった！	맨 인 �
 d4a68246	ﾀﾞｲｱｰさん「フフ……は…波紋入りの	다이어 씨「후후… 파, 파문이 든	Dire: "Heh... The thorns of this	40	text	edited	term: on a neighbouring line
 66a873ba	　　　　　薔薇の棘は 痛か…ろう…」	　　　　　장미의 가시는 아플… 테지…」	       Hamon-laden rose... hurt, eh..."	40	text	edited	
 a8adfe87	しかし気の毒なことに、	하지만 안타깝게도,	Unfortunately for Dire, though,	40	text	imported	
-42199baa	レベルが退化してしまった！	레벨이 퇴화해 버렸다!	Your level has regressed!		text	edited	
-0f20f100	記憶できなくて混乱している！	기억을 못 해 혼란에 빠졌다!	Couldn't memorize it! You got confused!	40	text	edited	
+42199baa	レベルが退化してしまった！	레벨이 퇴화해 버렸다!	level has regressed!	40	text	edited	
+0f20f100	記憶できなくて混乱している！	기억을 못 해 혼란에 빠졌다!	couldn't memorize it and got confused!	40	text	edited	
 ae13e0fe	%sにﾀﾞｲﾊﾞｰﾀﾞｳﾝが	%s에게 다이버 다운이	Diver Down hits %s,	40	text	edited	%s: 적 이름
 de6d688b	%dのダメージを与えた！	%d의 피해를 주었다!	dealing %d damage!	40	text	edited	
-627a49fe	落とし穴に引きずり込まれた！	함정 구덩이에 끌려 들어갔다!	Dragged down into a pitfall!	40	text	edited	
+627a49fe	落とし穴に引きずり込まれた！	함정 구덩이에 끌려 들어갔다!	was dragged down into a pitfall!	40	text	edited	
 bff638af	しょうがない…	어쩔 수 없지…	Can't be helped...	40	text	edited	
 28048880	あなたもお入りください	당신도 들어오십시오.	Do come in as well.	40	text	edited	
-465f3543	その場に固定された！	그 자리에 고정됐다!	You're fixed in place!	40	text	edited	
-3f5f0b47	ﾛｰﾄﾞﾛｰﾗｰにぶっつぶされた！	로드롤러에 깔아뭉개졌다!	Crushed by a steamroller!	40	text	edited	
-1e90b580	少し焦げた！	살짝 그을렸다!	You got slightly scorched!	40	text	edited	
-27a96a27	鉄球で20のダメージを受けた！	철구에 20의 피해를 입었다!	A Steel Ball dealt you 20 damage!	40	text	edited	
+465f3543	その場に固定された！	그 자리에 고정됐다!	was fixed in place!	40	text	edited	
+3f5f0b47	ﾛｰﾄﾞﾛｰﾗｰにぶっつぶされた！	로드롤러에 깔아뭉개졌다!	was crushed by a steamroller!	40	text	edited	
+1e90b580	少し焦げた！	살짝 그을렸다!	was slightly scorched!	40	text	edited	
+27a96a27	鉄球で20のダメージを受けた！	철구에 20의 피해를 입었다!	took 20 damage from a Steel Ball!	40	text	edited	
 edeb2819	虹村屋敷	니지무라 저택	Nijimura Mansion	30	text	imported	
 8d1d8898	杜王町埠頭	모리오초 부두	Morioh Pier	30	text	imported	
 e2353a81	吉良屋敷	키라 저택	Kira Estate	30	text	imported	

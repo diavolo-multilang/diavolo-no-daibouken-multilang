@@ -91,7 +91,7 @@ class Check(unittest.TestCase):
     def test_korean_uses_no_japanese_and_no_wide_letters(self):
         def wrong(ko):
             return names(row('あ', ko, note='괄호: 글자만 본다'))
-        self.assertEqual([wrong(ko) for ko in ('は', 'ゴ', 'ﾊ', '開始', '々', '１', 'Ａ', '공격：3', '（가）', '가！', '＋3')], [['character']] * 11)
+        self.assertEqual([wrong(ko) for ko in ('は', 'ゴ', 'ﾊ', '開始', '々', '１', 'Ａ', '공격：3', '（가）', '가！', '＋3', '\t가')], [['character']] * 12)      # 탭은 게임 글꼴에서 네모로 나온다
         self.assertEqual([wrong(ko) for ko in ('50％ 1개', '「가…」', '『나・다』 ★ ♪', '가\n나')], [[]] * 4)      # 반각 %는 게임이 서식으로 읽는다
 
     def test_english_uses_only_plain_letters(self):

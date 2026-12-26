@@ -26,8 +26,9 @@ static void narrow(const unsigned char *e, unsigned char *r) {
     memcpy(r + 36, e + 40, 33); memcpy(r + 70, e + 73, 6);
 }
 
-/* 0.16-12(The Run, 만든 시각 0x61c94b52)는 칸이 80바이트이지만 첫 조각의 구조가 -10, -03과 다르다(-10의 0x174 자리 4바이트가 없어 그 뒤가 밀린다).
-   서로 넣으면 층과 레벨이 엉뚱하게 읽힌다. 크기가 같아 어느 버전의 세이브인지 알아보지도 못하므로 바꾸지 않는다 */
+/* 0.16-12(The Run, 만든 시각 0x61c94b52)는 칸이 80바이트이지만 첫 조각의 구조가 -10, -03과 다르다(-10의 0x150 자리 4바이트가 없어 그 뒤가 밀린다).
+   서로 넣으면 층과 레벨이 엉뚱하게 읽힌다. 크기가 같아 크기로는 -10과 가려내지 못한다. 그래서 바꾸지 않는다.
+   가려내려면 첫 조각의 암호를 풀어 레벨(1 이상)이 0x258에 있는지(-12) 0x25c에 있는지(-10, -03) 보면 된다 */
 int saves_record(unsigned built) { return built == 0x6162537bu ? 80 : built == 0x61583147u ? 76 : 0; }
 
 unsigned char *saves_convert(const unsigned char *data, size_t size, int record, size_t *out_size) {
