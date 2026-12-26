@@ -154,7 +154,7 @@ const wchar_t *lang_label(int i, int label) {
         L"Check for updates", L"Check now", L"A new translation is available", L"Update now", L"Open the GitHub page",
         L"Your save files are not touched", L"Checking…", L"Downloading…", L"You have the latest translation", L"Could not connect to GitHub",
         L"The downloaded file is not valid, so it was not installed", L"The files could not be replaced. Nothing was changed", L"This update has to be installed by hand", L"Updated", L"Restart the game",
-        L"Restart the game to use the new translation", L"Files you edited were kept in diavo_lang\\mine", L"Saves from another version were converted for this one", L"The original files are in diavo_lang\\saves", L"Choose a version",
+        L"Restart the game to use the new translation", L"Files you edited were kept in diavo_lang\\mine", L"Saves from another version were converted for this one", L"The original files are in diavo_lang\\saves", L"Saves from another version were moved aside", L"Choose a version",
         L"Each version keeps its own saves"};
     static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語",
         [LABEL_ON] = L"オン", [LABEL_OFF] = L"オフ", [LABEL_OK] = L"OK",
@@ -165,6 +165,7 @@ const wchar_t *lang_label(int i, int label) {
         [LABEL_UPDATE_BAD] = L"ダウンロードしたファイルが正しくないため、更新しませんでした", [LABEL_UPDATE_BLOCKED] = L"ファイルを置き換えられませんでした。何も変わっていません", [LABEL_UPDATE_BY_HAND] = L"今回の更新は手動で入れる必要があります",
         [LABEL_UPDATE_DONE] = L"更新しました", [LABEL_UPDATE_RESTART] = L"ゲームを再起動", [LABEL_UPDATE_NEXT] = L"ゲームを再起動すると新しい翻訳になります",
         [LABEL_UPDATE_MINE] = L"自分で直したファイルは diavo_lang\\mine に残しました", [LABEL_SAVES_DONE] = L"別のバージョンのセーブをこのバージョン用に変換しました", [LABEL_SAVES_KEPT] = L"元のファイルは diavo_lang\\saves にあります",
+        [LABEL_SAVES_ASIDE] = L"別のバージョンのセーブを別の場所に移しました",
         [LABEL_SHELF_TITLE] = L"バージョンを選ぶ", [LABEL_SHELF_NOTE] = L"セーブはバージョンごとに別々です"};
     const wchar_t *own = i ? langs[i].file->labels[label] : JAPANESE[label];
     return own && *own ? own : ENGLISH[label];

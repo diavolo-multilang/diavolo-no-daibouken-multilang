@@ -236,6 +236,9 @@ typedef struct { const wchar_t *save, *kept; const SavesIo *io; int delay, resul
 static DWORD WINAPI start_fix(void *p) {
     Start *s = p; Sleep(s->delay); s->result = saves_fix_with(s->save, s->kept, 80, s->io); return 0;
 }
+static DWORD WINAPI start_aside(void *p) {
+    Start *s = p; Sleep(s->delay); s->result = saves_settle(s->save, s->kept, 0x61c94b52u, s->io).moved; return 0;
+}
 static void two_starts_at_staggered_times(void) {
     static const int delays[] = {0, 1, 2, 3, 4, 5, 7, 9, 12, 15, 20, 30, 60};            /* 겹치는 간격만 본다. 한 번 바꾸는 데 수십 밀리초 */
     wchar_t save[MAX_PATH], keep1[MAX_PATH], keep2[MAX_PATH];
@@ -440,6 +443,241 @@ static void a_temp_another_call_writes_after_a_move_survives(void) {
     widen_file(c, back); CHECK(same(save, L"03.dat", back, SAVE_BIG));
 }
 
+/* ---- 버전이 다른 세이브를 섞지 않기 ---- */
+#define BUILD10 0x6162537bu
+#define BUILD03 0x61583147u
+#define BUILD12 0x61c94b52u
+static unsigned get32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+/* 게임이 저장하는 모양의 첫 조각. y(0x24c), -12의 레벨(0x258), -10·-03의 레벨(0x25c)을 적고, 204개의 합을 0x330에 붙여 바이트마다 암호를 건다. 나머지는 임의의 바이트다 */
+static void save_of(unsigned char *out, size_t size, unsigned y, unsigned run_level, unsigned level) {
+    unsigned char p[0x330]; unsigned sum = 0;
+    fill(out, size); fill(p, sizeof p);
+    put32(p + 0x24c, y); put32(p + 0x258, run_level); put32(p + 0x25c, level);
+    for (int i = 0; i < 0x330; i += 4) sum += get32(p + i);
+    for (int i = 0; i < 0x330; i++) {
+        int k = 8 * (i & 3); unsigned row = (unsigned)i >> 4;
+        unsigned add = (0xa82bedf8u >> k & 255) + row * (0x10dd2399u >> k & 255), mix = (sum >> k & 255) + row * (0x58d2c678u >> k & 255);
+        out[i] = (unsigned char)((p[i] ^ (mix & 255)) - add);
+    }
+    put32(out + 0x330, sum);
+}
+static unsigned char run[SAVE_BIG], old10[SAVE_BIG], old03[SAVE_SMALL], odd10[SAVE_BIG], odd03[SAVE_SMALL];
+static void make_saves(void) {
+    save_of(run, SAVE_BIG, 0, 7, 3); save_of(old10, SAVE_BIG, 9, 0, 1); save_of(old03, SAVE_SMALL, 4, 0, 12);
+    save_of(odd10, SAVE_BIG, 9, 0, 1); odd10[100] ^= 1;                                       /* 합이 맞지 않는다 */
+    save_of(odd03, SAVE_SMALL, 9, 0, 1); odd03[0x330] ^= 1;
+}
+/* 칸 slot에 세이브와 짝 파일(n.dat, e.dat)을 놓는다. 짝 파일의 내용은 칸마다 다르다 */
+static const unsigned char *pair_of(int slot, int e) { static unsigned char p[3][2][4]; unsigned char *q = p[slot - 1][e]; q[0] = 'p'; q[1] = (unsigned char)slot; q[2] = (unsigned char)e; q[3] = '.'; return q; }
+static const wchar_t *slot_name(int slot, const wchar_t *tail) { static wchar_t n[4][16]; static int next; wchar_t *o = n[next++ % 4]; swprintf(o, 16, L"0%d%ls", slot, tail); return o; }
+static void put_slot(const wchar_t *dir, int slot, const unsigned char *data, size_t size) {
+    put(dir, slot_name(slot, L".dat"), data, size); put(dir, slot_name(slot, L"n.dat"), pair_of(slot, 0), 4); put(dir, slot_name(slot, L"e.dat"), pair_of(slot, 1), 4);
+}
+/* 세 파일이 모두 dir에 바이트 그대로 있는지 */
+static int whole(const wchar_t *dir, int slot, const unsigned char *data, size_t size) {
+    return same(dir, slot_name(slot, L".dat"), data, size) && same(dir, slot_name(slot, L"n.dat"), pair_of(slot, 0), 4) && same(dir, slot_name(slot, L"e.dat"), pair_of(slot, 1), 4);
+}
+static int nothing_of(const wchar_t *dir, int slot) { return !exists(dir, slot_name(slot, L".dat")) && !exists(dir, slot_name(slot, L"n.dat")) && !exists(dir, slot_name(slot, L"e.dat")); }
+static void table_scene(wchar_t *save, wchar_t *kept) {
+    reset(); sub(save, L"save"); make_saves();
+    swprintf(kept, MAX_PATH, L"%ls%ls\\", base, L"kept\\2026-12-26 153012");
+}
+
+static void tells_the_versions_apart_by_the_first_piece(void) {
+    make_saves();
+    CHECK_INT(saves_kind(run, SAVE_BIG, SAVE_BIG), SAVE_RUN); CHECK_INT(saves_kind(run, 820, SAVE_BIG), SAVE_RUN);
+    CHECK_INT(saves_kind(old10, SAVE_BIG, SAVE_BIG), SAVE_OLD); CHECK_INT(saves_kind(old03, SAVE_SMALL, SAVE_SMALL), SAVE_OLD);
+    CHECK_INT(saves_kind(odd10, SAVE_BIG, SAVE_BIG), SAVE_UNKNOWN); CHECK_INT(saves_kind(odd03, SAVE_SMALL, SAVE_SMALL), SAVE_UNKNOWN);
+    CHECK_INT(saves_kind(run, 819, SAVE_BIG), SAVE_UNKNOWN); CHECK_INT(saves_kind(run, 0, 0), SAVE_UNKNOWN);
+    CHECK_INT(saves_kind(run, SAVE_BIG, SAVE_SMALL), SAVE_UNKNOWN);                          /* The Run의 세이브는 299006바이트뿐이다 */
+    static const struct { unsigned y, run_level, level; int kind; } rows[] = {
+        {0, 1, 0, SAVE_RUN}, {0, 99, 99, SAVE_RUN}, {1, 0, 1, SAVE_OLD}, {0, 0, 1, SAVE_UNKNOWN}, {1, 0, 0, SAVE_UNKNOWN}, {1, 1, 1, SAVE_UNKNOWN}, {0, 0, 0, SAVE_UNKNOWN}};
+    for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) {
+        save_of(want, SAVE_BIG, rows[i].y, rows[i].run_level, rows[i].level);
+        CHECK_INT(saves_kind(want, SAVE_BIG, SAVE_BIG), rows[i].kind);
+    }
+}
+
+/* 명세의 표: 켜는 게임과 세이브의 종류마다 그대로 두는지, 바꾸는지, 따로 옮기는지 */
+static void does_what_the_table_says(void) {
+    enum { LEAVE, CONVERT, ASIDE };
+    static const unsigned builds[] = {BUILD10, BUILD03, BUILD12, 0x12345678u};
+    static const int what[4][5] = {          /* run, old10, old03, odd10, odd03 */
+        {ASIDE, LEAVE, CONVERT, LEAVE, CONVERT}, {ASIDE, CONVERT, LEAVE, CONVERT, LEAVE}, {LEAVE, ASIDE, ASIDE, LEAVE, LEAVE}, {LEAVE, LEAVE, LEAVE, LEAVE, LEAVE}};
+    wchar_t save[MAX_PATH], kept[MAX_PATH];
+    for (int b = 0; b < 4; b++)
+        for (int k = 0; k < 5; k++) {
+            table_scene(save, kept);
+            const unsigned char *data = (const unsigned char *[]){run, old10, old03, odd10, odd03}[k];
+            size_t size = k == 2 || k == 4 ? SAVE_SMALL : SAVE_BIG, out = 0;
+            put_slot(save, 1, data, size); make_old(save, L"01.dat");
+            SavesDone done = saves_settle(save, kept, builds[b], &saves_real_io);
+            int ok = done.converted == (what[b][k] == CONVERT) && done.moved == (what[b][k] == ASIDE);
+            if (what[b][k] == LEAVE) ok &= whole(save, 1, data, size) && untouched(save, L"01.dat") && !exists(base, L"kept");
+            else if (what[b][k] == ASIDE) ok &= nothing_of(save, 1) && whole(kept, 1, data, size);
+            else {
+                unsigned char *made = saves_convert(data, size, saves_record(builds[b]), &out);
+                ok &= made && same(save, L"01.dat", made, out) && whole(kept, 1, data, size); free(made);
+            }
+            if (!ok) printf("  build %d kind %d: converted %d moved %d\n", b, k, done.converted, done.moved);
+            CHECK(ok);
+        }
+}
+
+/* 다른 버전의 칸을 옮겨도 옆의 제 버전 칸은 그대로다. 바꾼 것의 백업과 옮긴 것이 한 폴더에 남는다. 다시 켜면 아무것도 하지 않는다 */
+static void a_foreign_slot_leaves_the_others_alone(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], again[MAX_PATH]; size_t out = 0;
+    table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG); put_slot(save, 2, old10, SAVE_BIG); put_slot(save, 3, old03, SAVE_SMALL);
+    put(save, L"00.dat", run, SAVE_BIG); make_old(save, L"00.dat"); make_old(save, L"02.dat");
+    SavesDone done = saves_settle(save, kept, BUILD10, &saves_real_io);
+    CHECK_INT(done.converted, 1); CHECK_INT(done.moved, 1);
+    CHECK(nothing_of(save, 1)); CHECK(whole(kept, 1, run, SAVE_BIG));
+    CHECK(whole(save, 2, old10, SAVE_BIG)); CHECK(untouched(save, L"02.dat")); CHECK(!exists(kept, L"02.dat")); CHECK(untouched(save, L"00.dat"));
+    unsigned char *made = saves_convert(old03, SAVE_SMALL, 80, &out); CHECK(made && same(save, L"03.dat", made, out)); free(made);
+    CHECK(whole(kept, 3, old03, SAVE_SMALL));
+    swprintf(again, MAX_PATH, L"%ls%ls\\", base, L"again");
+    done = saves_settle(save, again, BUILD10, &saves_real_io);
+    CHECK_INT(done.converted, 0); CHECK_INT(done.moved, 0); CHECK(!exists(base, L"again"));
+
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); put_slot(save, 2, run, SAVE_BIG); put_slot(save, 3, old03, SAVE_SMALL); make_old(save, L"02.dat");
+    done = saves_settle(save, kept, BUILD12, &saves_real_io);
+    CHECK_INT(done.converted, 0); CHECK_INT(done.moved, 2);
+    CHECK(whole(kept, 1, old10, SAVE_BIG)); CHECK(whole(kept, 3, old03, SAVE_SMALL)); CHECK(nothing_of(save, 1)); CHECK(nothing_of(save, 3));
+    CHECK(whole(save, 2, run, SAVE_BIG)); CHECK(untouched(save, L"02.dat"));
+}
+
+/* 옮기기를 바꿔 끼운다: 순서를 적고, refuse에 있는 이름으로 끝나는 곳에서 떠나는 옮기기는 실패한다 */
+static wchar_t shifted[16][MAX_PATH]; static int shifts; static const wchar_t *refuse_from[2];
+static int ends_with(const wchar_t *path, const wchar_t *tail) { size_t n = wcslen(path), m = wcslen(tail); return n >= m && !wcscmp(path + n - m, tail); }
+static int shift_refusing(const wchar_t *from, const wchar_t *to) {
+    if (shifts < 16) wcscpy(shifted[shifts++], from);
+    for (int i = 0; i < 2; i++) if (refuse_from[i] && ends_with(from, refuse_from[i])) return 0;
+    return saves_real_io.shift(from, to);
+}
+/* .dat을 마지막에 옮긴다. 도중에 꺼져도 .dat이 남아 있어 다음에 켤 때 다시 가려 마저 옮긴다 */
+static void the_save_itself_moves_last(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; io.shift = shift_refusing;
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); shifts = 0; refuse_from[0] = refuse_from[1] = NULL;
+    CHECK_INT(saves_settle(save, kept, BUILD12, &io).moved, 1);
+    CHECK_INT(shifts, 3); CHECK(ends_with(shifted[2], L"\\01.dat"));
+}
+
+static void a_move_that_fails_puts_the_whole_slot_back(void) {
+    static const wchar_t *const fails[] = {L"save\\01n.dat", L"save\\01e.dat", L"save\\01.dat"};
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; io.shift = shift_refusing;
+    for (int i = 0; i < 3; i++) {
+        table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); shifts = 0; refuse_from[0] = fails[i]; refuse_from[1] = NULL;
+        CHECK_INT(saves_settle(save, kept, BUILD12, &io).moved, 0);
+        CHECK(whole(save, 1, old10, SAVE_BIG)); CHECK(!exists(base, L"kept"));                  /* 우리가 만든 빈 폴더는 지운다 */
+        table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); put_slot(save, 2, old03, SAVE_SMALL); shifts = 0;
+        CHECK_INT(saves_settle(save, kept, BUILD12, &io).moved, 1);                             /* 다른 칸은 옮긴다 */
+        CHECK(whole(save, 1, old10, SAVE_BIG)); CHECK(nothing_of(kept, 1)); CHECK(whole(kept, 2, old03, SAVE_SMALL));
+    }
+}
+
+/* 되돌리기까지 실패해도 잃는 파일은 없다. 옮긴 것은 kept에, 못 옮긴 것은 게임 폴더에 있다 */
+static void a_put_back_that_fails_loses_nothing(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], back_from[MAX_PATH]; SavesIo io = saves_real_io; io.shift = shift_refusing;
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); shifts = 0;
+    swprintf(back_from, MAX_PATH, L"%ls01n.dat", kept); refuse_from[0] = L"save\\01.dat"; refuse_from[1] = back_from;
+    CHECK_INT(saves_settle(save, kept, BUILD12, &io).moved, 0);
+    CHECK(same(save, L"01.dat", old10, SAVE_BIG)); CHECK(same(save, L"01e.dat", pair_of(1, 1), 4));
+    CHECK(same(kept, L"01n.dat", pair_of(1, 0), 4)); CHECK(!exists(save, L"01n.dat"));
+    refuse_from[0] = refuse_from[1] = NULL;
+}
+
+/* 읽기 전용이거나 다른 프로그램이 연 파일이 하나라도 있으면 그 칸은 통째로 남는다. 남은 The Run 세이브도 -03은 바꾸지 않는다 */
+static void a_file_that_cannot_move_keeps_its_whole_slot(void) {
+    static const wchar_t *const names[] = {L"01.dat", L"01n.dat", L"01e.dat"};
+    wchar_t save[MAX_PATH], kept[MAX_PATH], p[MAX_PATH];
+    for (int held = 0; held < 2; held++)
+        for (int i = 0; i < 3; i++) {
+            table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG); put_slot(save, 2, run, SAVE_BIG); path_of(p, save, names[i]);
+            HANDLE h = INVALID_HANDLE_VALUE;
+            if (held) { h = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); CHECK(h != INVALID_HANDLE_VALUE); }
+            else lock(save, names[i], 1);
+            SavesDone done = saves_settle(save, kept, BUILD03, &saves_real_io);
+            if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+            CHECK_INT(done.converted, 0); CHECK_INT(done.moved, 1);
+            CHECK(whole(save, 1, run, SAVE_BIG)); CHECK(nothing_of(kept, 1)); CHECK(whole(kept, 2, run, SAVE_BIG));
+        }
+}
+
+static void a_file_already_in_the_kept_folder_is_not_overwritten(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], leaf[MAX_PATH];
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); put_slot(save, 2, old10, SAVE_BIG);
+    swprintf(leaf, MAX_PATH, L"%ls%ls", base, L"kept"); CreateDirectoryW(leaf, NULL);
+    wcscpy(leaf, kept); leaf[wcslen(leaf) - 1] = 0; CreateDirectoryW(leaf, NULL);
+    put(kept, L"01e.dat", tag, 4);
+    CHECK_INT(saves_settle(save, kept, BUILD12, &saves_real_io).moved, 1);
+    CHECK(whole(save, 1, old10, SAVE_BIG)); CHECK(same(kept, L"01e.dat", tag, 4)); CHECK(!exists(kept, L"01.dat")); CHECK(!exists(kept, L"01n.dat"));
+    CHECK(whole(kept, 2, old10, SAVE_BIG));
+}
+
+static void a_kept_folder_that_cannot_be_made_moves_nothing(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH], longkept[600];
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); put(base, L"blocker", tag, 4);
+    swprintf(kept, MAX_PATH, L"%ls%ls\\2026-12-26 153012\\", base, L"blocker");
+    CHECK_INT(saves_settle(save, kept, BUILD12, &saves_real_io).moved, 0); CHECK(whole(save, 1, old10, SAVE_BIG));
+    long_dir(longkept, 600);
+    CHECK_INT(saves_settle(save, longkept, BUILD12, &saves_real_io).moved, 0); CHECK(whole(save, 1, old10, SAVE_BIG));
+    int did = 0, did_not = 0;
+    for (size_t n = 225; n < 262; n++) {                                                       /* MAX_PATH 언저리: 다 옮기거나 하나도 옮기지 않는다 */
+        table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG);
+        size_t have = wcslen(base);
+        swprintf(longkept, 600, L"%ls", base); for (size_t i = have; i < n; i++) longkept[i] = (i - have) % 40 == 39 ? L'\\' : L'k';
+        longkept[n] = L'\\'; longkept[n + 1] = 0;
+        int moved = saves_settle(save, longkept, BUILD12, &saves_real_io).moved;
+        CHECK(moved == 1 ? nothing_of(save, 1) : whole(save, 1, old10, SAVE_BIG));
+        did += moved == 1; did_not += moved == 0;
+    }
+    CHECK(did && did_not);                                                                     /* 양쪽을 다 지나갔다 */
+}
+
+static void setting_aside_waits_for_the_same_lock(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; HANDLE t, m; Start s = {NULL, NULL, NULL, 0, -9};
+    table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); io.wait_ms = 200;
+    m = CreateMutexW(NULL, FALSE, L"Local\\diavo-saves"); CHECK(m != NULL);
+    if (m) CHECK(WaitForSingleObject(m, 1000) == WAIT_OBJECT_0);
+    s.save = save; s.kept = kept; s.io = &io;
+    t = CreateThread(NULL, 0, start_aside, &s, 0, NULL); CHECK(t != NULL);
+    if (t) { WaitForSingleObject(t, 30000); CloseHandle(t); }
+    CHECK_INT(s.result, -1);
+    if (m) { ReleaseMutex(m); CloseHandle(m); }
+    CHECK(whole(save, 1, old10, SAVE_BIG)); CHECK(!exists(base, L"kept"));
+}
+
+static void two_starts_set_each_slot_aside_once(void) {
+    static const int delays[] = {0, 1, 2, 3, 5, 9, 15, 30};
+    wchar_t save[MAX_PATH], keep1[MAX_PATH], keep2[MAX_PATH];
+    for (size_t k = 0; k < sizeof delays / sizeof delays[0]; k++) {
+        Start s[2] = {{NULL, NULL, &saves_real_io, 0, -9}, {NULL, NULL, &saves_real_io, 0, -9}}; HANDLE t[2];
+        table_scene(save, keep1); swprintf(keep2, MAX_PATH, L"%ls%ls\\", base, L"kept\\second");
+        put_slot(save, 1, old10, SAVE_BIG); put_slot(save, 3, old03, SAVE_SMALL);
+        s[0].save = s[1].save = save; s[0].kept = keep1; s[1].kept = keep2; s[1].delay = delays[k];
+        for (int i = 0; i < 2; i++) t[i] = CreateThread(NULL, 0, start_aside, &s[i], 0, NULL);
+        for (int i = 0; i < 2; i++) { CHECK(t[i] != NULL); if (t[i]) { WaitForSingleObject(t[i], 20000); CloseHandle(t[i]); } }
+        CHECK_INT(s[0].result + s[1].result, 2);
+        CHECK(nothing_of(save, 1)); CHECK(nothing_of(save, 3));
+        CHECK(whole(keep1, 1, old10, SAVE_BIG) || whole(keep2, 1, old10, SAVE_BIG));
+        CHECK(whole(keep1, 3, old03, SAVE_SMALL) || whole(keep2, 3, old03, SAVE_SMALL));
+    }
+}
+
+/* 바꾸기가 실패해 백업을 지워도(undo) 따로 옮긴 파일은 그대로다. 옮길 칸이 앞이든 뒤든 같다 */
+static void a_failed_conversion_never_touches_what_was_set_aside(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; io.move = move_fails_for_03;
+    table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG); put_slot(save, 3, old03, SAVE_SMALL);
+    SavesDone done = saves_settle(save, kept, BUILD10, &io);
+    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1);
+    CHECK(whole(kept, 1, run, SAVE_BIG)); CHECK(whole(save, 3, old03, SAVE_SMALL)); CHECK(!exists(kept, L"03.dat"));
+    table_scene(save, kept); put_slot(save, 1, old03, SAVE_SMALL); put_slot(save, 3, run, SAVE_BIG);
+    io.write = short_backup_write;
+    done = saves_settle(save, kept, BUILD10, &io);
+    CHECK_INT(done.converted, -1); CHECK_INT(done.moved, 1);
+    CHECK(whole(kept, 3, run, SAVE_BIG)); CHECK(whole(save, 1, old03, SAVE_SMALL)); CHECK(!exists(kept, L"01.dat"));
+}
+
 TEST_MAIN(RUN(knows_the_two_builds) RUN(widens_the_way_the_table_says) RUN(narrows_and_clamps_the_way_the_table_says)
     RUN(round_trip_gives_the_same_bytes) RUN(refuses_other_sizes_and_the_same_version) RUN(record_zero_does_nothing)
     RUN(converts_the_slots_that_need_it) RUN(flips_back_with_the_other_record) RUN(refuses_a_locked_save_and_changes_nothing)
@@ -450,4 +688,9 @@ TEST_MAIN(RUN(knows_the_two_builds) RUN(widens_the_way_the_table_says) RUN(narro
     RUN(a_missing_slot_is_skipped) RUN(a_late_replacement_failure_puts_the_replaced_slots_back)
     RUN(a_put_back_that_fails_keeps_the_originals) RUN(a_backup_that_comes_out_short_is_refused)
     RUN(a_file_that_appears_before_its_backup_survives) RUN(a_temp_this_call_did_not_write_survives)
-    RUN(a_temp_another_call_writes_after_a_move_survives))
+    RUN(a_temp_another_call_writes_after_a_move_survives)
+    RUN(tells_the_versions_apart_by_the_first_piece) RUN(does_what_the_table_says) RUN(a_foreign_slot_leaves_the_others_alone)
+    RUN(the_save_itself_moves_last) RUN(a_move_that_fails_puts_the_whole_slot_back) RUN(a_put_back_that_fails_loses_nothing)
+    RUN(a_file_that_cannot_move_keeps_its_whole_slot) RUN(a_file_already_in_the_kept_folder_is_not_overwritten)
+    RUN(a_kept_folder_that_cannot_be_made_moves_nothing) RUN(setting_aside_waits_for_the_same_lock) RUN(two_starts_set_each_slot_aside_once)
+    RUN(a_failed_conversion_never_touches_what_was_set_aside))

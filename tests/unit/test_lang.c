@@ -53,7 +53,7 @@ static void loads_only_translation_files(void) {
     wchar_t ini[MAX_PATH]; swprintf(ini, MAX_PATH, L"%lssettings.ini", folder);
     SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL); DeleteFileW(ini); settings_open(ini);
     write_file(L"ko.txt", "# language: ko\n# name: 한국어\n# version: 2026.12.1\n# help: 도움말\n# original: 원본\n# name_title: 이름 짓기\n# menu: 언어\n"
-               "# font: hangul.otf | 본고딕\n# font: gone.ttf | 없는 것\n# font: NanumSquareB.ttf | 나눔스퀘어\n# menu_font: 글꼴\n# menu_effects: 효과음 글자\nあ\t가\n나쁜 줄\nい\t뷁\n");
+               "# font: hangul.otf | 본고딕\n# font: gone.ttf | 없는 것\n# font: NanumSquareB.ttf | 나눔스퀘어\n# menu_font: 글꼴\n# menu_effects: 효과음 글자\n# saves_aside: 따로 옮김\nあ\t가\n나쁜 줄\nい\t뷁\n");
     write_file(L"en.txt", "# language: en\n# name: English\nあ\ta\n"); write_file(L"README.txt", "번역 안내\n일본어\t한국어\n");
     write_file(L"ko - 복사본.txt", "# language: ko\n# name: 한국어\n# version: 옛것\nあ\t나\n"); write_file(L"empty.txt", ""); write_picture_texts(); copy_font(L"hangul.otf"); copy_font(L"NanumSquareB.ttf");
     wchar_t log[MAX_PATH]; swprintf(log, MAX_PATH, L"%lslog.txt", folder); log_open(log);
@@ -62,6 +62,8 @@ static void loads_only_translation_files(void) {
     CHECK(!wcscmp(lang_version(KO), L"2026.12.1")); CHECK(!wcscmp(lang_help(KO), L"도움말")); CHECK(!wcscmp(lang_label(KO, LABEL_NAME_TITLE), L"이름 짓기"));
     for (int i = 0; i < LABELS; i++) CHECK(*lang_label(EN, i) && *lang_label(JA, i));                      /* 파일에 없는 말은 영어로 */
     CHECK(!wcscmp(lang_label(KO, LABEL_MENU), L"언어")); CHECK(!wcscmp(lang_label(EN, LABEL_MENU), L"Language")); CHECK(!wcscmp(lang_label(JA, LABEL_MENU), L"言語"));
+    CHECK(!wcscmp(lang_label(KO, LABEL_SAVES_ASIDE), L"따로 옮김")); CHECK(!wcscmp(lang_label(JA, LABEL_SAVES_ASIDE), L"別のバージョンのセーブを別の場所に移しました"));
+    CHECK(!wcscmp(lang_label(EN, LABEL_SAVES_ASIDE), L"Saves from another version were moved aside"));
     CHECK(!wcscmp(lang_label(JA, LABEL_UPDATE_FOUND), L"新しい翻訳があります")); CHECK(!wcscmp(lang_label(EN, LABEL_SHELF_NOTE), L"Each version keeps its own saves"));
     for (int i = LABEL_ON; i < LABELS; i++) CHECK(i == LABEL_OK || wcscmp(lang_label(JA, i), lang_label(EN, i)));     /* 일본어에도 창의 말이 모두 있다 */
     CHECK_STR(lang_code(KO), "ko"); CHECK_STR(lang_code(JA), "ja");
@@ -69,7 +71,7 @@ static void loads_only_translation_files(void) {
 }
 static void reports_bad_lines_with_their_numbers(void) {
     const char *log = read_file(L"log.txt");
-    CHECK(strstr(log, "ko.txt") && strstr(log, "line 14") && strstr(log, "line 15")); CHECK(!strstr(log, "README")); CHECK(!strstr(log, "diavo-lang"));
+    CHECK(strstr(log, "ko.txt") && strstr(log, "line 15") && strstr(log, "line 16")); CHECK(!strstr(log, "README")); CHECK(!strstr(log, "diavo-lang"));
 }
 static void starts_with_the_windows_language_and_remembers_the_choice(void) {
     CHECK_INT(lang_first(0x0412), KO); CHECK_INT(lang_first(0x0411), JA); CHECK_INT(lang_first(0x0407), EN);

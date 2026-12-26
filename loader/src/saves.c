@@ -1,4 +1,5 @@
-/* 세이브 바꾸기. -10(한 칸 80바이트)과 -03(한 칸 76바이트)의 세이브는 300칸만 다르고, 나머지 바이트는 그대로 옮긴다. */
+/* 버전이 다른 세이브를 다룬다. -10(한 칸 80바이트)과 -03(한 칸 76바이트)의 세이브는 300칸만 다르고 나머지 바이트가 같아 서로 바꾼다.
+   0.16-12(The Run)의 세이브는 첫 조각의 모양이 달라 바꾸지 못한다. 잘못 읽고 덮어쓰지 않게 따로 옮긴다 */
 #include "saves.h"
 #include "file.h"
 #include "log.h"
@@ -6,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { SAVE_AT = 108566, SAVE_ROWS = 300, SAVE_BIG = 299006, SAVE_SMALL = 297806, SAVE_SLOTS = 3,
+enum { SAVE_AT = 108566, SAVE_ROWS = 300, SAVE_BIG = 299006, SAVE_SMALL = 297806, SAVE_SLOTS = 3, PIECE = 816, SAVE_HEAD = PIECE + 4,  /* 첫 조각과 그 합 */
        SAVE_BACKUPS = SAVE_SLOTS * 3 };   /* SAVE_AT: 조각 앞 30개의 합. 백업은 칸마다 세 개까지 */
 typedef struct { int slot; size_t size, out_size; unsigned char *data, *out; } Job;                 /* 바꿀 세이브 한 칸 */
 /* 이번에 만든 백업과 처음 만든 가장 위의 폴더. 실패하면 백업을 지우고 폴더는 비었을 때만 지운다 */
@@ -26,9 +27,24 @@ static void narrow(const unsigned char *e, unsigned char *r) {
     memcpy(r + 36, e + 40, 33); memcpy(r + 70, e + 73, 6);
 }
 
-/* 0.16-12(The Run, 만든 시각 0x61c94b52)는 칸이 80바이트이지만 첫 조각의 구조가 -10, -03과 다르다(-10의 0x150 자리 4바이트가 없어 그 뒤가 밀린다).
-   서로 넣으면 층과 레벨이 엉뚱하게 읽힌다. 크기가 같아 크기로는 -10과 가려내지 못한다. 그래서 바꾸지 않는다.
-   가려내려면 첫 조각의 암호를 풀어 레벨(1 이상)이 0x258에 있는지(-12) 0x25c에 있는지(-10, -03) 보면 된다 */
+static unsigned u32_at(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24; }
+/* 첫 조각의 암호는 바이트마다 건다(16바이트마다 느는 두 열쇠). 네 바이트씩 풀면 올림이 번져 틀린다. 푼 204개의 합이 뒤에 적힌 값과 같아야 세이브다.
+   -12는 -10의 0x150 자리 4바이트가 없어 뒤가 당겨졌다. 그래서 레벨(1 이상)이 -12는 0x258, -10과 -03은 0x25c에 있고, 쓰지 않는 값(0)이 엇갈린다 */
+int saves_kind(const unsigned char *data, size_t n, long long size) {
+    unsigned char p[PIECE]; unsigned sum, total = 0;
+    if (n < SAVE_HEAD) return SAVE_UNKNOWN;
+    sum = u32_at(data + PIECE);
+    for (int i = 0; i < PIECE; i++) {
+        int k = 8 * (i & 3); unsigned row = (unsigned)i >> 4;
+        p[i] = (unsigned char)((data[i] + (0xa82bedf8u >> k) + row * (0x10dd2399u >> k)) ^ ((sum >> k) + row * (0x58d2c678u >> k)));
+    }
+    for (int i = 0; i < PIECE; i += 4) total += u32_at(p + i);
+    if (total != sum) return SAVE_UNKNOWN;
+    unsigned y = u32_at(p + 0x24c), run_level = u32_at(p + 0x258), level = u32_at(p + 0x25c);        /* y는 -10, -03에서 세로 위치 */
+    if (run_level && !y && size == SAVE_BIG) return SAVE_RUN;
+    return !run_level && y && level ? SAVE_OLD : SAVE_UNKNOWN;
+}
+/* 0.16-12(The Run, 만든 시각 0x61c94b52)는 칸이 80바이트이고 파일 크기도 -10과 같지만 첫 조각이 다르다. 바꾸지 않으므로 0이다 */
 int saves_record(unsigned built) { return built == 0x6162537bu ? 80 : built == 0x61583147u ? 76 : 0; }
 
 unsigned char *saves_convert(const unsigned char *data, size_t size, int record, size_t *out_size) {
@@ -119,9 +135,8 @@ static int backups(const SavesIo *io, const wchar_t *folder, const wchar_t *kept
         }
     return 1;
 }
-/* 이번에 만든 백업을 지운다. 우리가 만든 폴더는 비었을 때만 위로 지운다 */
-static void undo(const Made *made, const wchar_t *leaf) {
-    for (int i = made->count; i-- > 0;) { SetFileAttributesW(made->path[i], FILE_ATTRIBUTE_NORMAL); DeleteFileW(made->path[i]); }
+/* 우리가 만든 폴더를 아래부터 지운다. 비었을 때만 지워진다 */
+static void remove_folders(const Made *made, const wchar_t *leaf) {
     if (!made->top_new) return;
     wchar_t at[MAX_PATH];
     wcscpy(at, leaf);
@@ -132,6 +147,11 @@ static void undo(const Made *made, const wchar_t *leaf) {
         if (!cut) break;
         *cut = 0;
     }
+}
+/* 이번에 만든 백업을 지운다. 우리가 만든 폴더는 비었을 때만 위로 지운다 */
+static void undo(const Made *made, const wchar_t *leaf) {
+    for (int i = made->count; i-- > 0;) { SetFileAttributesW(made->path[i], FILE_ATTRIBUTE_NORMAL); DeleteFileW(made->path[i]); }
+    remove_folders(made, leaf);
 }
 /* 파일 하나를 쓰고 디스크까지 내린다. temp이면 남아 있던 파일을 먼저 지운다(임시 이름이라 지워도 된다). 있는 파일은 덮지 않는다 */
 static int write_file(const wchar_t *path, const unsigned char *data, size_t size, int temp) {
@@ -145,7 +165,9 @@ static int write_file(const wchar_t *path, const unsigned char *data, size_t siz
     return ok;
 }
 static int move_file(const wchar_t *from, const wchar_t *to) { return MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH); }
-const SavesIo saves_real_io = {write_file, move_file, 10000};
+/* 이름만 바꾼다. to가 있거나 다른 드라이브면 실패한다. 바이트를 옮기지 않아 도중에 꺼져도 파일이 반쪽이 되지 않는다 */
+static int shift_file(const wchar_t *from, const wchar_t *to) { return MoveFileExW(from, to, MOVEFILE_WRITE_THROUGH); }
+const SavesIo saves_real_io = {write_file, move_file, 10000, shift_file};
 
 static void release(Job *jobs, int n) { for (int i = 0; i < n; i++) { free(jobs[i].data); free(jobs[i].out); } }
 
@@ -161,6 +183,7 @@ static int plan(const wchar_t *folder, int record, Job *jobs) {
         if (st == 0 || !needs(now, record)) continue;
         data = file_read(path, &size);
         if (!data || (long long)size != now) { free(data); release(jobs, n); return -1; }
+        if (saves_kind(data, size, now) == SAVE_RUN) { free(data); continue; }           /* The Run의 세이브는 크기가 -10과 같아도 바꾸지 않는다 */
         Job *j = &jobs[n++];
         *j = (Job){slot, size, 0, data, NULL};
         j->out = saves_convert(data, size, record, &j->out_size);
@@ -196,19 +219,76 @@ static int apply(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, 
     return -1;
 }
 
-/* 세이브 바꾸기 한 번. 이름 있는 mutex로 나란히 부르는 것을 막는다. 10초 안에 얻지 못하면 -1 */
-int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io) {
-    Job jobs[SAVE_SLOTS]; int n, done; DWORD waited;
-    if (record != 80 && record != 76) return 0;                                          /* 바꿀 것이 없다. 경로는 건드리지 않는다 */
+/* 세이브를 만지는 일은 이름 있는 mutex로 한 번에 하나씩 한다. 기다려도 얻지 못하면 NULL */
+static HANDLE lock_saves(unsigned wait_ms) {
     HANDLE m = CreateMutexW(NULL, FALSE, L"Local\\diavo-saves");
-    if (!m) return -1;
-    waited = WaitForSingleObject(m, io->wait_ms);
-    if (waited != WAIT_OBJECT_0 && waited != WAIT_ABANDONED) { CloseHandle(m); return -1; }
+    if (!m) return NULL;
+    DWORD waited = WaitForSingleObject(m, wait_ms);
+    if (waited == WAIT_OBJECT_0 || waited == WAIT_ABANDONED) return m;
+    CloseHandle(m);
+    return NULL;
+}
+static void unlock_saves(HANDLE m) { ReleaseMutex(m); CloseHandle(m); }
+
+/* 세이브 바꾸기 한 번. 10초 안에 차례가 오지 않으면 -1 */
+int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io) {
+    Job jobs[SAVE_SLOTS]; int n, done; HANDLE m;
+    if (record != 80 && record != 76) return 0;                                          /* 바꿀 것이 없다. 경로는 건드리지 않는다 */
+    if (!(m = lock_saves(io->wait_ms))) return -1;
     n = plan(folder, record, jobs);
     if (n > 0) { done = apply(io, folder, kept, jobs, n); release(jobs, n); }
     else done = n;
-    ReleaseMutex(m); CloseHandle(m);
+    unlock_saves(m);
     return done;
 }
 
 int saves_fix(const wchar_t *folder, const wchar_t *kept, int record) { return saves_fix_with(folder, kept, record, &saves_real_io); }
+
+/* 파일 앞의 n바이트를 읽는다. 읽은 바이트 수. 열 수 없으면 0 */
+static size_t read_head(const wchar_t *path, unsigned char *out, size_t n) {
+    DWORD got = 0;
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    if (!ReadFile(f, out, (DWORD)n, &got, NULL)) got = 0;
+    CloseHandle(f);
+    return got;
+}
+/* 한 칸의 세 파일을 kept로 옮긴다. 지우거나 덮지 않고 이름만 바꾸므로 어느 순간에도 파일마다 두 곳 가운데 한 곳에 온전히 있다.
+   .dat을 마지막에 옮긴다: 도중에 꺼져도 다음에 켤 때 다시 가려 마저 옮긴다. 하나라도 못 옮기면 옮긴 것을 되돌리고 0 */
+static int aside_slot(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, int slot) {
+    static const wchar_t *const tails[] = {L"n.dat", L"e.dat", L".dat"};
+    wchar_t from[3][MAX_PATH], to[3][MAX_PATH], leaf[MAX_PATH]; long long size; int n = 0, done = 0; Made made = {0};
+    if (!leaf_of(leaf, kept)) return 0;
+    for (int t = 0; t < 3; t++) {
+        if (!name_of(from[n], folder, slot, tails[t]) || !name_of(to[n], kept, slot, tails[t])) return 0;
+        int there = size_of(from[n], &size);
+        if (!there) continue;
+        if (there < 0 || !writable(from[n]) || size_of(to[n], &size)) return 0;        /* 읽기 전용, 열려 있음, 옮길 곳에 이미 있음 */
+        n++;
+    }
+    if (make_folders(kept, &made)) while (done < n && io->shift(from[done], to[done])) done++;
+    if (n && done == n) return 1;
+    while (done-- > 0) if (!io->shift(to[done], from[done])) log_line("saves: a set-aside file could not be put back; it is in the kept folder");
+    remove_folders(&made, leaf);
+    return 0;
+}
+/* 종류가 other인 칸을 kept로 옮긴다. 옮긴 칸 수. 차례가 오지 않으면 -1 */
+static int set_aside(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, int other) {
+    HANDLE m = lock_saves(io->wait_ms); int moved = 0;
+    if (!m) return -1;
+    for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
+        wchar_t path[MAX_PATH]; long long size = 0; unsigned char head[SAVE_HEAD];
+        if (!name_of(path, folder, slot, L".dat") || size_of(path, &size) != 1 || saves_kind(head, read_head(path, head, SAVE_HEAD), size) != other) continue;
+        if (aside_slot(io, folder, kept, slot)) moved++;
+        else log_line("saves: slot %d is from another version but could not be set aside", slot);
+    }
+    unlock_saves(m);
+    return moved;
+}
+/* 바꾸기를 먼저 끝낸다. 그래야 바꾸기가 실패해 백업을 지울 때(undo) 따로 옮긴 파일이 kept에 아직 없다 */
+SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io) {
+    int record = saves_record(built), other = built == 0x61c94b52u ? SAVE_OLD : record ? SAVE_RUN : SAVE_UNKNOWN;
+    SavesDone done = {saves_fix_with(folder, kept, record, io), 0};
+    if (other != SAVE_UNKNOWN) done.moved = set_aside(io, folder, kept, other);
+    return done;
+}

@@ -34,6 +34,7 @@
 # update_mine: Files you edited were kept in diavo_lang\mine
 # saves_done: Saves from another version were converted for this one
 # saves_kept: The original files are in diavo_lang\saves
+# saves_aside: Saves from another version were moved aside
 # shelf_title: Choose a version
 # shelf_note: Each version keeps its own saves
 #

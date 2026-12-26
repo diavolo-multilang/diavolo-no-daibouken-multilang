@@ -53,26 +53,30 @@ static int named_like_the_game(void) {
     const wchar_t *slash = wcsrchr(path, L'\\');
     return !_wcsnicmp(slash ? slash + 1 : path, L"diavo", 5);
 }
-/* 다른 버전의 세이브를 이 버전 것으로 바꾼다. 바꾼 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다 */
-static void convert_saves(const Image *game, int lang) {
-    int record = saves_record(game->built), n;
-    wchar_t name[40]; SYSTEMTIME t; GetLocalTime(&t);
-    if (!record) return;
-    swprintf(name, 40, L"saves\\%04d-%02d-%02d %02d%02d%02d\\", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
-    n = saves_fix(folder_here(L""), folder_lang(name), record);
-    if (n < 0) { log_line("saves: from the other version, but they could not be converted: nothing changed"); return; }
-    if (!n) return;
-    log_line("saves: %d converted from the other version", n);
+/* 세이브 창 하나. 원래 파일이 있는 곳을 둘째 줄에 적는다 */
+static void tell_saves(int lang, int title) {
     DialogRow ok = {lang_label(lang, LABEL_OK), NULL};
-    Dialog d = {lang_label(lang, LABEL_SAVES_DONE), NULL, lang_label(lang, LABEL_SAVES_KEPT), NULL, &ok, 1, 0, NULL};
+    Dialog d = {lang_label(lang, title), NULL, lang_label(lang, LABEL_SAVES_KEPT), NULL, &ok, 1, 0, NULL};
     dialog_run(NULL, &d);
+}
+/* 다른 버전의 세이브를 이 버전 것으로 바꾸고, 읽으면 안 되는 것은 따로 옮긴다. 한 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다 */
+static void settle_saves(const Image *game, int lang) {
+    wchar_t name[40]; SYSTEMTIME t; GetLocalTime(&t);
+    swprintf(name, 40, L"saves\\%04d-%02d-%02d %02d%02d%02d\\", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    SavesDone done = saves_settle(folder_here(L""), folder_lang(name), game->built, &saves_real_io);
+    if (done.converted < 0) log_line("saves: from the other version, but they could not be converted: nothing changed");
+    if (done.converted > 0) log_line("saves: %d converted from the other version", done.converted);
+    if (done.moved > 0) log_line("saves: %d set aside from another version", done.moved);
+    if (done.moved < 0) log_line("saves: another game kept the saves busy: nothing was set aside");
+    if (done.converted > 0) tell_saves(lang, LABEL_SAVES_DONE);
+    if (done.moved > 0) tell_saves(lang, LABEL_SAVES_ASIDE);
 }
 /* 게임을 시작하기 전의 일. 창이 뜨는 동안 한 번 더 켜면 안 되므로 loader_init이 start_hold와 start_release 사이에서 부른다 */
 static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
     /* 여기까지 오는 것은 알아본 게임이나 diavo*뿐이다. 안내창보다 앞이어야 번역하지 않는 버전에서도 다른 버전을 고를 수 있다 */
     if (status != LOADER_NO_TRANSLATION && shelf_run()) { start_release(); ExitProcess(0); }
-    if (status == LOADER_OK) convert_saves(game, lang_first(windows));     /* 이 버전으로 하기로 정한 뒤, 게임이 세이브를 읽기 전 */
+    if (status == LOADER_OK) settle_saves(game, lang_first(windows));      /* 이 버전으로 하기로 정한 뒤, 게임이 세이브를 읽기 전 */
     if (status != LOADER_OK) {
         start_release();            /* 안내창이 떠 있는 동안 하나 더 켠 것이 10초를 기다리지 않게 */
         if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
