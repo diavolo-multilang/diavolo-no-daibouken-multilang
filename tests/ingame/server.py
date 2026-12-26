@@ -155,8 +155,8 @@ class Server:
             old, new = ((b'diavolo-multilang update 1', b'diavolo-multilang update 2') if mode == 'format'
                         else (f'version: {self.version}'.encode(), f'version: {self.installed}'.encode()))
             body = self.signed(body[:body.rindex(b'sign: ')].replace(old, new, 1))
-        if not text and mode == 'tamper':                     # 길이는 같고 내용만 다르다
-            body = body[:-1] + bytes([body[-1] ^ 1])
+        if not text and mode == 'tamper':                     # 길이도 압축 파일로서도 멀쩡하고 첫 파일의 시각만 다르다. 해시로만 알 수 있다
+            body = body[:10] + bytes([body[10] ^ 1]) + body[11:]
         h.send_response(200); h.send_header('Content-Length', str(len(body))); h.end_headers()
         try:
             if text and mode == 'hold':                            # 받는 쪽이 기다리다 끊지 않게 조금씩 보낸다
