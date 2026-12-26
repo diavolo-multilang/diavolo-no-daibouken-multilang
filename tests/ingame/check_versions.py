@@ -9,6 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
+import server
 from harness import BOX, DIALOG_WINDOW, LANG_WINDOW, ROOT, SOURCES, VK, Check, Game, available, sha256
 import analyze
 
@@ -73,6 +74,7 @@ def main_and_other_full():
 
     with Game('10', 'ver-10', prepare=prepare) as g:
         sub_dir = g.dir / 'versions' / sub_name
+        server.cut_off_all(g.dir)                  # start가 하는 일을 먼저 해 두고 견준다
         before_main = dir_snapshot(g.dir)
 
         # 1. 버전 창이 게임보다 먼저 뜨고, 0.16-03을 고르면 한국어로 켜지며 세이브는 그 폴더에만 생긴다
@@ -151,6 +153,7 @@ def reverse_direction():
 
     with Game('03', 'ver-03', prepare=prepare) as g:
         sub_dir = g.dir / 'versions' / sub_name
+        server.cut_off_all(g.dir)                  # start가 하는 일을 먼저 해 두고 견준다
         before_main = dir_snapshot(g.dir)
         g.start()
         if not check(wait_chooser(g), '03→10: 버전 창이 먼저 뜬다'):
