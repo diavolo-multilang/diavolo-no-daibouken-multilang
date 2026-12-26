@@ -138,7 +138,7 @@ static void source_contract(void) {
     CHECK_INT(update_source.secure, 1);
     CHECK(!wcscmp(update_source.path, L"/diavolo-multilang/diavolo-no-daibouken-multilang/releases/"));
     int nonzero = 0; for (int i = 0; i < 64; i++) nonzero |= update_source.key[i];
-    CHECK_INT(nonzero, 0);
+    CHECK(nonzero);                       /* 열쇠를 비워 둔 채 내면 아무도 다음 업데이트를 받지 못한다 */
 }
 
 static void gets_exact_bytes_with_and_without_length(void) {
