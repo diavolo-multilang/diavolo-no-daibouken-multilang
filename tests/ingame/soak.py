@@ -1,5 +1,6 @@
 """오래 돌리기: 아무 키나 누르면서 언어 전환을 되풀이해도 게임이 꺼지지 않는지
-    python tests/ingame/soak.py 1 2 3      번호마다 게임 4개를 1분 안쪽으로 돌린다. 여섯 번이면 합계 20분이 넘는다
+    python tests/ingame/soak.py 1 2 3      번호마다 버전 하나에 게임 2개씩을 1분 안쪽으로 돌린다. 여섯 번이면 합계 20분이 넘는다
+    python tests/ingame/soak.py run 1 2    적은 버전(10, 03, run)만 돌린다
 
 'new'는 새 게임의 대사, 집, 첫 던전에서, 'dungeon'은 저장해 둔 던전에서 전환한다. F9 창과 게임 안의 「언어」 줄을 모두 쓴다. 끝나면 창을 닫아 저장하고 저장 파일도 본다.
 음악은 넷 중 하나만, 번호마다 돌아가며 켠다. 여럿이면 원본도 서로 음악 장치를 기다리느라 멈춘다.
@@ -99,11 +100,13 @@ def session(job):
         return time.time() - began
 
 
-builds = [b for b in ('10', '03') if available(b)]
+BUILDS = ('10', '03', 'run')
+seeds = [a for a in sys.argv[1:] if a not in BUILDS] or ['1']
+builds = [b for b in BUILDS if available(b) and (b in sys.argv[1:] or not set(BUILDS) & set(sys.argv[1:]))]
 if not builds:
     print('건너뜀: 원본 게임이 없음'); sys.exit(0)
 total = 0
-for seed in sys.argv[1:] or ['1']:
+for seed in seeds:
     kinds = [(b, k) for b in builds for k in (0, 1)]
     total += sum(parallel(session, [(b, 'dungeon' if (KEEP / b).exists() and k else 'new', f'{seed}{"ab"[k]}', n == int(seed) % len(kinds))
                                     for n, (b, k) in enumerate(kinds)]))
