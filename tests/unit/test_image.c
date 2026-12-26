@@ -10,8 +10,8 @@ static void finds_byte_patterns(void) {
     CHECK(image_find(&im, "8B EC 03", &n) == NULL); CHECK_INT(n, 0);
 }
 static void opens_the_original_builds(void) {
-    const char *builds[] = {"10", "03"};
-    for (int i = 0; i < 2; i++) {
+    const char *builds[] = {"10", "03", "run"};
+    for (int i = 0; i < 3; i++) {
         Image im; unsigned char *m = map_exe(builds[i]);
         if (!m) continue;
         CHECK(image_open(&im, m));

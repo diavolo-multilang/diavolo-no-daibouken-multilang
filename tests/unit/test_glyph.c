@@ -100,8 +100,8 @@ static void empties_the_letters_dxlib_kept(void) {
     CHECK_INT(clears, 2); CHECK(cleared[0] == a && cleared[1] == b); glyph_flush(handles, 0, reset); CHECK_INT(clears, 2);
 }
 static void finds_the_functions_of_the_game(void) {
-    const struct { const char *build; unsigned list, reset; } known[] = {{"10", 0x1bb440, 0x1bba50}, {"03", 0x1b8a30, 0x1b9040}};
-    for (int i = 0; i < 2; i++) {
+    const struct { const char *build; unsigned list, reset; } known[] = {{"10", 0x1bb440, 0x1bba50}, {"03", 0x1b8a30, 0x1b9040}, {"run", 0x1bfb50, 0x1c0160}};
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
         CHECK(image_find(&x, PATTERN_FONT_LIST, &n) == m + known[i].list); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_FONT_RESET, &n) == m + known[i].reset); CHECK_INT(n, 1); CHECK(glyph_install(&x));

@@ -24,8 +24,9 @@ static Image im; static unsigned char *base; static Copy cpy, cat; static Format
 
 static void finds_each_function_once(void) {
     const struct { const char *build; unsigned cpy, cat, fmt, text, draw, fonts, fixed; } known[] = {
-        {"10", 0x31f49f, 0x31fb55, 0x1060, 0x1ae020, 0x1adb70, 0x13ce03, 0x13cf2a}, {"03", 0x31ca9f, 0x31d156, 0x1060, 0x1ab610, 0x1ab160, 0x13a5f3, 0x13a71a}};
-    for (int i = 0; i < 2; i++) {
+        {"10", 0x31f49f, 0x31fb55, 0x1060, 0x1ae020, 0x1adb70, 0x13ce03, 0x13cf2a}, {"03", 0x31ca9f, 0x31d156, 0x1060, 0x1ab610, 0x1ab160, 0x13a5f3, 0x13a71a},
+        {"run", 0x323c0f, 0x3242c5, 0x1060, 0x1b2730, 0x1b2280, 0x13d883, 0x13d9aa}};
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
         CHECK(image_find(&x, PATTERN_STRCPY_S, &n) == m + known[i].cpy); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_STRCAT_S, &n) == m + known[i].cat); CHECK_INT(n, 1);

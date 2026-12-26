@@ -38,10 +38,10 @@ static void names_the_character_the_game_cannot_show(void) {
 static void a_percent_sign_becomes_the_wide_one(void) {
     CHECK_INT(fill(L"100%s"), NAME_OK); CHECK_STR(stored(), T(L"100％s"));      /* 게임이 이름을 서식으로 쓰는 곳이 있어, %s가 남으면 꺼진다 */
 }
-static void finds_the_function_in_both_builds(void) {
+static void finds_the_function_in_every_build(void) {
     CHECK_INT(MH_Initialize(), MH_OK);
-    const struct { const char *build; unsigned start, frame; } known[] = {{"10", 0x101cc0, 0x101def}, {"03", 0xff930, 0xffa04}};
-    for (int i = 0; i < 2; i++) {
+    const struct { const char *build; unsigned start, frame; } known[] = {{"10", 0x101cc0, 0x101def}, {"03", 0xff930, 0xffa04}, {"run", 0x102220, 0x1022f4}};
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(known[i].build); Image im; if (!m || !image_open(&im, m)) continue;
         unsigned char before = m[known[i].start]; CHECK_INT(m[known[i].frame], 0xA0);
         CHECK(naming_install(&im)); CHECK_INT(m[known[i].frame], 0xE8); CHECK(m[known[i].start] != before);
@@ -49,4 +49,4 @@ static void finds_the_function_in_both_builds(void) {
     Image own; CHECK(image_open(&own, GetModuleHandleW(NULL))); CHECK(!naming_install(&own));
 }
 TEST_MAIN(RUN(puts_one_character_in_each_cell) RUN(holds_twenty_half_width_columns) RUN(trims_spaces_at_both_ends) RUN(names_the_character_the_game_cannot_show)
-          RUN(a_percent_sign_becomes_the_wide_one) RUN(finds_the_function_in_both_builds))
+          RUN(a_percent_sign_becomes_the_wide_one) RUN(finds_the_function_in_every_build))

@@ -83,8 +83,9 @@ static void broken_files_change_nothing(void) {
     DeleteFileW(path(L"diavo-test.pic"));
 }
 static void finds_the_functions_of_the_game(void) {
-    const struct { const char *build; unsigned create, make, draw, extend, release; } known[] = {{"10", 0x17e7d0, 0x1748b0, 0x1775d0, 0x1771f0, 0x1df5e0}, {"03", 0x17bdb0, 0x171e70, 0x174b90, 0x1747b0, 0x1dcbf0}};
-    for (int i = 0; i < 2; i++) {
+    const struct { const char *build; unsigned create, make, draw, extend, release; } known[] = {{"10", 0x17e7d0, 0x1748b0, 0x1775d0, 0x1771f0, 0x1df5e0}, {"03", 0x17bdb0, 0x171e70, 0x174b90, 0x1747b0, 0x1dcbf0},
+                                                                                                  {"run", 0x182ed0, 0x178f90, 0x17bcc0, 0x17b8e0, 0x1e3d00}};
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(known[i].build); Image x; int n; if (!m || !image_open(&x, m)) continue;
         CHECK(image_find(&x, PATTERN_CREATE_GRAPH, &n) == m + known[i].create); CHECK_INT(n, 1);
         CHECK(image_find(&x, PATTERN_GRAPH_FROM_IMAGE, &n) == m + known[i].make); CHECK_INT(n, 1);

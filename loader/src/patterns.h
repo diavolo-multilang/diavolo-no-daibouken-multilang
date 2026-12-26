@@ -1,4 +1,4 @@
-/* 게임 안의 복사·조합·그리기·이름 짓기·메뉴·그림 함수를 찾는 바이트 모양. ??는 아무 값이나. -10과 -03에서 각각 정확히 한 곳이다.
+/* 게임 안의 복사·조합·그리기·이름 짓기·메뉴·그림 함수를 찾는 바이트 모양. ??는 아무 값이나. -03·-10·-12(The Run)에서 각각 정확히 한 곳이다.
    tools/analyze.py도 이 파일을 읽는다. */
 #ifndef PATTERNS_H
 #define PATTERNS_H
@@ -30,8 +30,8 @@
 #define PATTERN_TITLE_OK "6A 01 6A 01 FF 35 ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 C4 0C 5F 5E 5B 8B 4D FC 33 CD E8 ?? ?? ?? ?? 8B E5 5D C3 C6 05 ?? ?? ?? ?? 01 5F 5E 5B"
 /* DxLib이 그림을 만드는 함수들이 모두 거치는 곳(정보, 다시 만드는지, 번호, 색, 알파, 플래그, 나중에). 되면 0 */
 #define PATTERN_CREATE_GRAPH "55 8B EC 81 EC 88 04 00 00 A1 ?? ?? ?? ?? 33 C5 89 45 FC 83 7D 0C 00 53 8B 5D 08 56 8B 75 18 57 8B 7D 14"
-/* DxLib의 CreateGraphFromBaseImage(그림). 만든 그림의 번호 */
-#define PATTERN_GRAPH_FROM_IMAGE "55 8B EC 6A 00 6A 01 6A 00 FF 75 08 E8 0F 00 00 00 83 C4 10 5D C3"
+/* DxLib의 CreateGraphFromBaseImage(그림). 만든 그림의 번호. 부르는 곳까지의 거리는 사이에 끼는 자리에 따라 빌드마다 다르다 */
+#define PATTERN_GRAPH_FROM_IMAGE "55 8B EC 6A 00 6A 01 6A 00 FF 75 08 E8 ?? ?? ?? ?? 83 C4 10 5D C3"
 /* DxLib의 DrawRectGraph(x, y, 네모의 x, y, 폭, 높이, 그림, 투명, 좌우 뒤집기, 위아래 뒤집기) */
 #define PATTERN_DRAW_RECT "55 8B EC 83 EC 24 A1 ?? ?? ?? ?? 33 C5 89 45 FC 8B 45 18 53 8B 5D 20 85 C0 0F 8E D6 02 00 00 8B 4D 1C 85 C9"
 /* DxLib의 DrawRectExtendGraph(왼쪽, 위, 오른쪽, 아래, 네모의 x, y, 폭, 높이, 그림, 투명) */

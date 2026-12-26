@@ -25,6 +25,8 @@ GAMES = {
     'kr': _base / 'diavolo-kr',
 }
 SAVES = _base / 'diavolo trans'      # 기존 한글판으로 하던 저장 파일
+# 0.16-12 The Run의 원본은 주 작업 폴더의 build/run-orig에 풀어 두었다. 작업 트리는 build/wt/ 아래에 있다
+GAMES['run'] = (ROOT.parents[2] if ROOT.parent.name == 'wt' else ROOT) / 'build' / 'run-orig' / 'ディアボロの大冒険'
 
 
 def write(path, text):

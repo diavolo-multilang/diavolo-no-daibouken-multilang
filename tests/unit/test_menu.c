@@ -58,15 +58,16 @@ static void moves_only_into_out_of_and_between_our_rows(void) {
 }
 /* 게임 코드 안의 자리. 로더는 이 주소를 모르고 모양으로 찾는다 */
 static const struct { const char *build; unsigned drawing, ok, move, last, show, title_row, title_ok, cursor; } BUILDS[] = {
-    {"10", 0x78b50, 0x336b7, 0x33664, 0x33806, 0x33598, 0x160042, 0x15eae5, 0xcb7727}, {"03", 0x77ac0, 0x32f0f, 0x32ebe, 0x33235, 0x32e48, 0x15d692, 0x15c135, 0xcb3243}};
+    {"10", 0x78b50, 0x336b7, 0x33664, 0x33806, 0x33598, 0x160042, 0x15eae5, 0xcb7727}, {"03", 0x77ac0, 0x32f0f, 0x32ebe, 0x33235, 0x32e48, 0x15d692, 0x15c135, 0xcb3243},
+    {"run", 0x78700, 0x33373, 0x33320, 0x334c2, 0x332a8, 0x1611e2, 0x15fc85, 0xcbb71f}};
 static const struct { unsigned at; int size; } BOX[] = {{0x18, 0xAD}, {0x8f, 0xEF}, {0x99, 0xEF}, {0xa8, 0xEE}, {0xbe, 0xEE}, {0xec, 0xEE}, {0xf9, 0xEE}};
 enum { START = 8, ROW_TEXT = 0x1c4, ARROW = 0x371 };
 
 static int number_at(const unsigned char *p) { int v; memcpy(&v, p, 4); return v; }
 static const unsigned char *called(const unsigned char *site) { return site + 5 + number_at(site + 1); }
 
-static void changes_the_same_places_in_both_builds(void) {
-    for (int i = 0; i < 2; i++) {
+static void changes_the_same_places_in_every_build(void) {
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(BUILDS[i].build); Image im; if (!m || !image_open(&im, m)) continue;
         unsigned char *drawing = m + BUILDS[i].drawing; const unsigned char *end = m + im.text + im.text_size; signed char *cursor = (signed char *)m + BUILDS[i].cursor;
         const unsigned char *const sites[] = {drawing + ROW_TEXT, drawing + ARROW, m + BUILDS[i].ok, m + BUILDS[i].move, drawing + START, m + BUILDS[i].show, m + BUILDS[i].title_row, m + BUILDS[i].title_ok};
@@ -84,7 +85,7 @@ static void changes_the_same_places_in_both_builds(void) {
     }
 }
 static void changes_nothing_when_one_place_is_different(void) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         unsigned char *m = map_exe(BUILDS[i].build); Image im; if (!m || !image_open(&im, m)) continue;
         const unsigned at[] = {BUILDS[i].drawing + BOX[2].at, BUILDS[i].drawing + ROW_TEXT, BUILDS[i].drawing + ARROW, BUILDS[i].ok, BUILDS[i].move, BUILDS[i].last, BUILDS[i].show - 2, BUILDS[i].title_row - 2, BUILDS[i].title_ok - 10, BUILDS[i].drawing + START};
         unsigned char *before = malloc(im.text_size);
@@ -100,7 +101,7 @@ static void changes_nothing_when_one_place_is_different(void) {
 }
 /* 화면 번호를 적는 자리를 못 찾아도 「언어」 줄은 놓는다. 앞의 시험이 바꾼 것과 섞이지 않게 사본을 펼친다 */
 static void keeps_the_rows_without_the_screen_number(void) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         wchar_t name[32], path[600], temp[MAX_PATH], copy[MAX_PATH];
         swprintf(name, 32, L"DIAVO_EXE_%S", BUILDS[i].build);
         if (!GetEnvironmentVariableW(name, path, 600) || GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) { printf("  건너뜀: 원본 %s 없음\n", BUILDS[i].build); continue; }
@@ -118,4 +119,4 @@ static void keeps_the_rows_without_the_screen_number(void) {
 }
 TEST_MAIN(RUN(load_languages) RUN(says_the_language_in_its_own_words) RUN(shows_the_code_when_the_name_cannot_be_drawn_or_is_too_long) RUN(says_the_font_and_the_sound_effects) RUN(has_a_row_for_everything_that_can_be_chosen)
           RUN(moves_only_into_out_of_and_between_our_rows)
-          RUN(changes_nothing_when_one_place_is_different) RUN(changes_the_same_places_in_both_builds) RUN(keeps_the_rows_without_the_screen_number))
+          RUN(changes_nothing_when_one_place_is_different) RUN(changes_the_same_places_in_every_build) RUN(keeps_the_rows_without_the_screen_number))
