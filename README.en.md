@@ -39,6 +39,31 @@ It does not work with a `diavo.exe` that was already patched. Moving save files,
 
 Dungeon names, the title logo and other words drawn into the pictures change too. In English, sound effects such as `ゴゴゴ` keep their original drawing. In Korean you can choose between the Japanese drawings and Korean ones, and between three fonts.
 
+## What is winmm.dll? Is it safe?
+
+It is this project's own program, the part that shows the translation. Windows has a file of the same name that handles sound, but the game loads the one in its own folder first. That is how the game can be translated without changing its files. Sound is passed on to the real Windows file.
+
+**What it does**
+
+- Shows the running game's texts and pictures in the language you chose.
+- Converts saves from the other version for this one and keeps the original files in `diavo_lang\saves`.
+- Looks once a day at this repository's release page for a new translation. You can switch this off.
+
+**What it does not do**
+
+- It writes no files outside the game folder, does not change the registry and does not start with Windows.
+- It does not collect or send personal information. It connects only to GitHub, which sees your IP address, just as when you open a website.
+- It does not ask for administrator rights.
+
+**How to check for yourself**
+
+- All of the source code is in [`loader/src`](loader/src).
+- GitHub builds `winmm.dll` from the same source and prints its SHA-256 in the [Actions](../../actions) log. Compare it with the value in the release notes and with your own file: `Get-FileHash winmm.dll` in PowerShell shows it.
+
+Malware sometimes also places a DLL with a Windows name next to a program, so an antivirus program may suspect this file by mistake. It is not signed with a paid certificate either. Every release is scanned with Windows Defender first, but we have not been able to check every other antivirus program. If you get a warning, compare the SHA-256 first, and do not use the file if it differs. If it matches and the warning stays, please tell us the name of the antivirus program in [Issues](../../issues/new/choose).
+
+To remove it, delete `winmm.dll` and the `diavo_lang` folder. If versions in your `versions` folder have a `winmm.dll` as well, delete those too.
+
 ## Feedback
 
 Please report awkward lines and errors in [Issues](../../issues/new/choose). A screenshot and `diavo_lang\log.txt` help a lot. `log.txt` does not contain folder paths or your user name.
