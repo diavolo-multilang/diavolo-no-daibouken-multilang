@@ -266,6 +266,23 @@ static void zero_rows_quit_and_owner(void) {
     DestroyWindow(owner);
 }
 
+/* 게임이 최소화되어 있으면 창의 자리가 화면 밖이다. 그때와 크기가 없는 창이 주인이면 바탕 화면 가운데에 띄운다 */
+static void centres_on_the_desktop_when_the_owner_has_no_place(void) {
+    DialogRow one = {L"확인", NULL};
+    Dialog d = {.title = L"주인 없는 자리", .rows = &one, .count = 1};
+    RECT desk; GetWindowRect(GetDesktopWindow(), &desk);
+    for (int minimised = 1; minimised >= 0; minimised--) {
+        HWND owner = CreateWindowExW(0, L"DiavoTestOwner", L"owner", WS_POPUP | WS_VISIBLE, 100, 80, minimised ? 640 : 0, minimised ? 480 : 0, NULL, NULL, GetModuleHandleW(NULL), NULL);
+        CHECK(owner != NULL);
+        if (minimised) { ShowWindow(owner, SW_MINIMIZE); CHECK(IsIconic(owner)); }
+        Driver dr;
+        CHECK_INT(run_driven(owner, &d, act_esc, NULL, &dr), -1);
+        int cx = (dr.win_rect.left + dr.win_rect.right) / 2, cy = (dr.win_rect.top + dr.win_rect.bottom) / 2;
+        CHECK(dr.found && abs(cx - (desk.left + desk.right) / 2) <= 2 && abs(cy - (desk.top + desk.bottom) / 2) <= 2);
+        DestroyWindow(owner);
+    }
+}
+
 /* ---- 30줄 스크롤과 마우스 휠 ---- */
 static void act_scroll_down_15(HWND w, void *ctx) {
     (void)ctx;
@@ -456,6 +473,7 @@ TEST_MAIN(
     setup();
     RUN(keys_and_mouse)
     RUN(zero_rows_quit_and_owner)
+    RUN(centres_on_the_desktop_when_the_owner_has_no_place)
     RUN(scrolls_thirty_rows)
     RUN(tick_updates_and_closes)
     RUN(layout_wrapping_and_shots)

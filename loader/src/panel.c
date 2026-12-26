@@ -33,7 +33,8 @@ HWND panel_create(HWND owner, const wchar_t *class_name, const wchar_t *title, W
     HINSTANCE us; GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)(void *)panel_create, &us);
     WNDCLASSW c = {.lpfnWndProc = on_message, .hInstance = us, .hCursor = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW), .lpszClassName = class_name};
     RegisterClassW(&c);                                                       /* 두 번째부터는 이미 있다고 실패하고, 그대로 쓰면 된다 */
-    RECT r; if (!GetClientRect(owner, &r)) GetWindowRect(GetDesktopWindow(), &r); else MapWindowPoints(owner, NULL, (POINT *)&r, 2);
+    RECT r; if (!owner || IsIconic(owner) || !GetClientRect(owner, &r) || IsRectEmpty(&r)) GetWindowRect(GetDesktopWindow(), &r);   /* 최소화한 창의 자리는 화면 밖이다 */
+    else MapWindowPoints(owner, NULL, (POINT *)&r, 2);
     return CreateWindowExW(0, class_name, title, WS_POPUP | WS_CLIPCHILDREN, (r.left + r.right - cx) / 2, (r.top + r.bottom - cy) / 2, cx, cy, owner, NULL, us, NULL);
 }
 
