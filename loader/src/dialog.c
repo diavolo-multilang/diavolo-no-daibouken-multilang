@@ -164,7 +164,7 @@ static void layout(const Dialog *d) {
 
     int y = 16;
     title_y = y; measure_text(PANEL_BIG, d->title, inner, &title_h); y += title_h;
-    has_small = d->small != NULL || d->tick != NULL;
+    has_small = d->small != NULL;                              /* tick이 글을 바꾸려면 처음 글이 있어야 한다 */
     small_y = small_h = 0;
     if (has_small) { y += 4; small_y = y; measure_text(PANEL_SMALL, L"Ag", inner, &small_h); y += small_h; }
     body_y = body_h = 0;
