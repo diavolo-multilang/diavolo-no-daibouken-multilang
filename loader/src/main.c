@@ -98,6 +98,7 @@ static void loader_init(void) {
     log_line("Diavolo language loader " VERSION);
     settings_open(folder_lang(L"settings.ini"));
     if (!install_clean(folder_home(L""))) log_line("update: an unfinished update could not be undone yet");     /* 번역을 읽기 전에 끊긴 업데이트를 되돌린다 */
+    if (folder_shelved()) install_forget_old(folder_here(L""));     /* 그 버전에서 업데이트하고 남은 옛 로더 */
     if (!image_open(&game, GetModuleHandleW(NULL))) { log_line("not the game: nothing changed"); return; }
     log_line("game: built %08x, code %u bytes; windows: language %04x, code page %u", game.built, game.text_size, windows, GetACP());
     LoaderStatus status = check(&game);

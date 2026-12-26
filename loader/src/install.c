@@ -438,3 +438,7 @@ int install_dll(const wchar_t *from, const wchar_t *folder) {
     free(now);
     return ok;
 }
+void install_forget_old(const wchar_t *folder) {
+    wchar_t root[ROOM], old[ROOM];
+    if (wcslen(folder) <= 400 && reach(root, folder)) { join(old, root, "winmm.old"); drop_ours(old); }
+}

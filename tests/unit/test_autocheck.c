@@ -2,6 +2,7 @@
 #include "test.h"
 #include "crypt.h"
 #include "folder.h"
+#include "install.h"
 #include "lang.h"
 #include "settings.h"
 #include "signing.h"
@@ -201,6 +202,17 @@ static void brings_the_loader_to_the_version_it_was_started_from(void) {
     CHECK_STR(body("versions/x/winmm.dll"), "new dll"); CHECK_STR(body("winmm.dll"), "new dll");
 }
 
+/* versions의 게임을 업데이트하면 켜져 있던 로더가 winmm.old로 남는다. 다음에 그 버전을 켤 때 우리 것만 지운다 */
+static void removes_only_its_own_old_loader(void) {
+    game_folder(1);
+    put("versions/x/winmm.old", OURS, sizeof OURS);
+    install_forget_old(at("versions/x/"));
+    CHECK(GetFileAttributesW(at("versions/x/winmm.old")) == INVALID_FILE_ATTRIBUTES);
+    put_text("versions/x/winmm.old", "somebody else's");
+    install_forget_old(at("versions/x/"));
+    CHECK_STR(body("versions/x/winmm.old"), "somebody else's");
+}
+
 static void prepare(void) {
     GetTempPathW(MAX_PATH, ini); wcscat(ini, L"diavo-update-settings.ini");
     SetFileAttributesW(ini, FILE_ATTRIBUTE_NORMAL); DeleteFileW(ini); settings_open(ini);
@@ -208,4 +220,5 @@ static void prepare(void) {
 }
 TEST_MAIN(prepare(); RUN(checks_unless_it_is_turned_off) RUN(writes_the_choice_down) RUN(follows_the_choice_when_it_cannot_be_saved) RUN(asks_the_server_once_a_day)
     RUN(knows_the_installed_version) RUN(decides_what_to_do_with_the_answer) RUN(installs_only_what_was_announced)
-    RUN(a_package_it_cannot_take_or_write_changes_nothing) RUN(brings_the_loader_to_the_version_it_was_started_from) wipe(root);)
+    RUN(a_package_it_cannot_take_or_write_changes_nothing) RUN(brings_the_loader_to_the_version_it_was_started_from)
+    RUN(removes_only_its_own_old_loader) wipe(root);)
