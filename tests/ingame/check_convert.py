@@ -180,7 +180,7 @@ def keep_saves(g, tag):
 def reference(dungeon):
     """-10 원본이 던전을 이어 한 메모리와 화면. 세이브 창이 뜨지 않고, 저장 파일은 그대로다.
     게임이 스스로 바꾸는 자리(vol)를 여러 번 읽어 찾는다"""
-    with Game('10', 'ref', saves=dungeon) as g:
+    with Game('10', 'convert-ref', saves=dungeon) as g:
         quiet_start(g, '-10 원본')
         g.begin(); time.sleep(1.5)
         check(slots(files_of(g.dir)) == slots(dungeon), '-10 원본: 같은 버전 세이브는 켜서 이어 해도 바이트가 그대로다')
@@ -196,7 +196,7 @@ def ten_to_three(dungeon, ref):
     같은 폴더에 -10 세이브를 다시 넣고 켜면 백업 폴더가 하나 더 생기고 두 번째도 바뀐다.
     저장한 파일의 폴더와 저장할 때의 화면을 돌려준다"""
     ref_recs, ref_shot, vol = ref
-    with Game('03', 'to03', saves=dungeon) as g:
+    with Game('03', 'convert-to03', saves=dungeon) as g:
         if not open_game(g, 'ten_to_three'):
             return None
         check_kept(g, dungeon, '03', 'ten_to_three')
@@ -227,7 +227,7 @@ def three_to_ten(made):
     """-03이 저장한 세이브를 -10에 넣는다. 파일은 바이트 단위로 맞고, 메모리는 파일과 같아야 한다 (게임이 스스로 바꾸는 자리만 뺀다)"""
     saved, scene = made
     inputs = files_of(saved)
-    with Game('10', 'to10', saves=inputs) as g:
+    with Game('10', 'convert-to10', saves=inputs) as g:
         if not open_game(g, 'three_to_ten'):
             return
         check_kept(g, inputs, '10', 'three_to_ten')
@@ -260,7 +260,7 @@ def first_language(dungeon):
     def update_off(folder):
         (folder / 'diavo_lang' / 'settings.ini').write_bytes(b'[update]\r\ncheck=off\r\n')
 
-    with Game('03', 'first', saves=dungeon, first=True, prepare=update_off) as g:
+    with Game('03', 'convert-first', saves=dungeon, first=True, prepare=update_off) as g:
         g.start()
         g.wait(lambda: g.window(LANG_WINDOW) or dialogs(g), 40, 0.02)
         first = bool(g.window(LANG_WINDOW)) and not dialogs(g)
@@ -278,7 +278,7 @@ def first_language(dungeon):
 
 def fresh():
     """세이브가 없는 새 게임은 창을 띄우지 않고, 바꿀 것이 없어 diavo_lang 밑에 saves 폴더도 만들지 않는다"""
-    with Game('03', 'fresh') as g:
+    with Game('03', 'convert-fresh') as g:
         quiet_start(g, '세이브 없는 새 게임')
         g.begin(); time.sleep(1.5)
         check(not (g.dir / 'diavo_lang' / 'saves').exists(), '세이브 없는 새 게임은 saves 폴더를 만들지 않는다')
