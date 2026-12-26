@@ -1,0 +1,35 @@
+name: 不具合の報告（日本語）
+description: ゲームが起動しない、終了してしまう、文字が化ける、言語が変わらないとき
+title: "[不具合] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きましたか？
+      description: その直前に何をしていたかも書いてください。画面の画像があれば、ここにドラッグしてください。
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: diavo_lang\log.txt の内容
+      description: ゲームのフォルダーの diavo_lang フォルダーにあります。フォルダーの場所やユーザー名は入っていません。ファイルがなければ、ないと書いてください。
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: ゲームの版
+      description: タイトル画面の右下に出ています。
+      options:
+        - 0.16 -10
+        - 0.16 -12 The Run
+        - 0.16 -03
+        - ほかの版
+        - わからない
+  - type: input
+    id: windows
+    attributes:
+      label: Windows の版と言語
+      placeholder: 例）Windows 11、日本語

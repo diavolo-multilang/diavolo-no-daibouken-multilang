@@ -1,0 +1,27 @@
+name: 翻訳へのご意見（日本語）
+description: 不自然な翻訳や誤訳、日本語のまま残っている文、切れたり枠からはみ出したりする文
+title: "[翻訳] "
+body:
+  - type: textarea
+    id: now
+    attributes:
+      label: 今、表示されている文
+      description: 画面の画像をここにドラッグしてもかまいません。
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: どう直すとよいですか？
+      description: 直した文か、不自然に感じた理由を書いてください。もとになる作品やゲームがあれば、その名前もお願いします。
+  - type: input
+    id: where
+    attributes:
+      label: どこで出ましたか？
+      placeholder: 例）アイテムの説明、トニオに話しかけたとき
+  - type: input
+    id: version
+    attributes:
+      label: 翻訳の版
+      description: ゲームで F9 を押すと、言語の名前の隣に出ます。
+      placeholder: 例）2026.12.5

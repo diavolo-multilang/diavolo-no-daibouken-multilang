@@ -108,7 +108,7 @@
 <details>
 <summary><b>ご意見、翻訳や開発への参加</b></summary>
 
-- 不自然な翻訳や不具合は [Issues](../../issues/new/choose) へお寄せください。日本語でもかまいません。画面の画像と `diavo_lang\log.txt` があると助かります。`log.txt` にフォルダーの場所やユーザー名は入りません。
+- 不自然な翻訳や不具合は [Issues](../../issues/new/choose) へお寄せください。日本語の入力欄があります。画面の画像と `diavo_lang\log.txt` があると助かります。`log.txt` にフォルダーの場所やユーザー名は入りません。
 - 翻訳の直し方、言語の追加、ビルドとテスト：[参加のしかた](CONTRIBUTING.md#日本語) · 名前と用語：[用語集](translations/glossary.tsv)
 
 </details>
