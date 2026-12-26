@@ -460,9 +460,9 @@ static void layout_wrapping_and_shots(void) {
 
         /* 나머지 긴 안내 문구들도 600px 안에 들어오는지 */
         DialogRow ok_row[1] = {{lang_label(L, LABEL_OK), NULL}};
-        int msgs[] = {LABEL_UPDATE_BAD, LABEL_UPDATE_BLOCKED, LABEL_UPDATE_BY_HAND, LABEL_UPDATE_NO_LINE, LABEL_UPDATE_LATEST, LABEL_SAVES_DONE, LABEL_SAVES_ASIDE};
-        for (int k = 0; k < 7; k++) {
-            Dialog dm = {.title = lang_label(L, msgs[k]), .body = msgs[k] == LABEL_SAVES_DONE || msgs[k] == LABEL_SAVES_ASIDE ? lang_label(L, LABEL_SAVES_KEPT) : NULL, .rows = ok_row, .count = 1};
+        int msgs[] = {LABEL_UPDATE_BAD, LABEL_UPDATE_BLOCKED, LABEL_UPDATE_BY_HAND, LABEL_UPDATE_NO_LINE, LABEL_UPDATE_LATEST, LABEL_SAVES_DONE, LABEL_SAVES_ASIDE, LABEL_SAVES_STUCK};
+        for (int k = 0; k < 8; k++) {
+            Dialog dm = {.title = lang_label(L, msgs[k]), .body = msgs[k] == LABEL_SAVES_DONE || msgs[k] == LABEL_SAVES_ASIDE ? lang_label(L, LABEL_SAVES_KEPT) : msgs[k] == LABEL_SAVES_STUCK ? lang_label(L, LABEL_SAVES_RISK) : NULL, .rows = ok_row, .count = 1};
             CHECK_INT(run_driven(NULL, &dm, act_esc, NULL, &dr), -1);
             CHECK(dr.found && dr.rect.right >= 300 && dr.rect.right <= 600 && dr.rect.bottom <= 480);
         }

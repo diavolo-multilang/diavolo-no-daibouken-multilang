@@ -3,7 +3,7 @@
 같은 폴더에서 다시 바꾸면 백업 폴더가 하나 더 생긴다. 처음 켤 때는 언어 창이 먼저 뜬다.
 다른 버전에서 온 세이브는 여섯 짝을 모두 넣어 본다. -10과 -03은 서로 바꾸고, The Run(run)이 끼면 따로 옮긴다. 세이브는 원본 게임 셋이
 새 게임을 시작해 만든다. 옆 칸의 자기 세이브는 그대로 남아 불러진다.
-한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh, cross, both (없으면 모두)."""
+한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh, cross, both, stuck (없으면 모두)."""
 import re
 import shutil
 import struct
@@ -398,7 +398,36 @@ def both(homes):
         check(g.quit() == 0, '둘 다: 정상으로 끝난다')
 
 
-CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh', 'cross', 'both')
+def stuck(homes):
+    """파일이 잡혀 옮길 수 없는 칸은 켤 때마다 창으로 알린다(바꿈, 옮김 창 다음). 게임은 켜지고 파일은 그대로다. 놓고 켜면 옮긴다"""
+    held, three, run = slot_as(homes['run'], '01'), slot_as(homes['03'], '02'), slot_as(homes['run'], '03')
+    line = 'saves: slot 1 is from another version but could not be set aside'
+    with Game('10', 'convert-stuck', saves={**held, **three, **run}) as g:
+        left = slots(held) | slots(three) | {'02.dat': to_ten(three['02.dat'].read_bytes())}
+        with open(g.dir / '01.dat', 'rb'):                  # 함께 읽고 쓰게만 열어 둔다. 게임은 읽지만 옮길 수는 없다
+            for lang, others in (('ko', ('saves_done', 'saves_aside')), ('en', ()), ('ja', ())):
+                language(lang)(g.dir)
+                g.start()
+                if not all(dialog_once(g, f'stuck_{lang}_{key}', lang, key, then=True) for key in others):
+                    return
+                if not dialog_once(g, f'stuck_{lang}', lang, 'saves_stuck'):
+                    return
+                g.wait_menu()
+                check(slots(files_of(g.dir)) == left, f'못 옮김 {lang}: 잡힌 1번 칸은 바이트 그대로다')
+                check(line in g.log() and kept_folders(g) == [slots(three) | slots(run)], f'못 옮김 {lang}: 로그에 남고, 따로 둔 폴더는 그대로다')
+                check(g.quit() == 0 and slots(files_of(g.dir)) == left, f'못 옮김 {lang}: 창을 닫으면 게임이 켜지고 정상으로 끝난다')
+        g.start()
+        if not dialog_once(g, 'stuck_freed', 'ja', 'saves_aside'):
+            return
+        g.wait_menu()
+        expected = {n: d for n, d in left.items() if n[:2] != '01'}
+        check(slots(files_of(g.dir)) == expected and kept_folders(g)[1:] == [slots(held)], '못 옮김: 놓고 켜면 1번 칸을 옮긴다')
+        check(g.quit() == 0, '못 옮김: 옮긴 뒤 정상으로 끝난다')
+        quiet_start(g, '못 옮김: 옮긴 뒤 다시 켜기')
+        check(g.quit() == 0, '못 옮김: 다시 켠 게임이 정상으로 끝난다')
+
+
+CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh', 'cross', 'both', 'stuck')
 DUNGEON = ('ten_to_three', 'three_to_ten', 'first_language')          # 던전 세이브가 있어야 하는 시험
 
 if __name__ == '__main__':
@@ -415,7 +444,7 @@ if __name__ == '__main__':
         cases = [c for c in cases if c not in DUNGEON]
     if not available('run'):
         print('건너뜀: The Run 원본 게임이 없다')
-        cases = [c for c in cases if c not in ('cross', 'both')]
+        cases = [c for c in cases if c not in ('cross', 'both', 'stuck')]
     made = None
     if {'ten_to_three', 'three_to_ten'} & set(cases):
         made = ten_to_three(dungeon, reference(dungeon))        # 한 번만 돌리고, 결과를 three_to_ten에 넘긴다
@@ -426,13 +455,15 @@ if __name__ == '__main__':
             first_language(dungeon)
         elif case == 'fresh':
             fresh()
-    if {'cross', 'both'} & set(cases):
+    if {'cross', 'both', 'stuck'} & set(cases):
         homes = home_saves(Path(tempfile.gettempdir()) / 'diavo-convert-home')
         for case in cases:
             if case == 'cross':
                 cross(homes)
             elif case == 'both':
                 both(homes)
+            elif case == 'stuck':
+                stuck(homes)
     for tag in ('03', '10', 'home'):
         shutil.rmtree(Path(tempfile.gettempdir()) / f'diavo-convert-{tag}', ignore_errors=True)
     check.done()

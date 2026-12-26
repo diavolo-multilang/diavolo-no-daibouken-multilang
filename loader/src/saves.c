@@ -272,23 +272,23 @@ static int aside_slot(const SavesIo *io, const wchar_t *folder, const wchar_t *k
     remove_folders(&made, leaf);
     return 0;
 }
-/* 종류가 other인 칸을 kept로 옮긴다. 옮긴 칸 수. 차례가 오지 않으면 -1 */
-static int set_aside(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, int other) {
-    HANDLE m = lock_saves(io->wait_ms); int moved = 0;
-    if (!m) return -1;
+/* 종류가 other인 칸을 kept로 옮기고, 옮긴 칸과 남은 칸을 done에 센다. 차례가 오지 않으면 옮기지 않고(moved -1) 남은 칸만 센다. 읽기에는 차례가 필요 없다 */
+static void set_aside(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, int other, SavesDone *done) {
+    HANDLE m = lock_saves(io->wait_ms);
+    if (!m) done->moved = -1;
     for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
         wchar_t path[MAX_PATH]; long long size = 0; unsigned char head[SAVE_HEAD];
         if (!name_of(path, folder, slot, L".dat") || size_of(path, &size) != 1 || saves_kind(head, read_head(path, head, SAVE_HEAD), size) != other) continue;
-        if (aside_slot(io, folder, kept, slot)) moved++;
-        else log_line("saves: slot %d is from another version but could not be set aside", slot);
+        if (m && aside_slot(io, folder, kept, slot)) { done->moved++; continue; }
+        done->stuck++;
+        if (m) log_line("saves: slot %d is from another version but could not be set aside", slot);
     }
-    unlock_saves(m);
-    return moved;
+    if (m) unlock_saves(m);
 }
 /* 바꾸기를 먼저 끝낸다. 그래야 바꾸기가 실패해 백업을 지울 때(undo) 따로 옮긴 파일이 kept에 아직 없다 */
 SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io) {
     int record = saves_record(built), other = built == 0x61c94b52u ? SAVE_OLD : record ? SAVE_RUN : SAVE_UNKNOWN;
-    SavesDone done = {saves_fix_with(folder, kept, record, io), 0};
-    if (other != SAVE_UNKNOWN) done.moved = set_aside(io, folder, kept, other);
+    SavesDone done = {saves_fix_with(folder, kept, record, io), 0, 0};
+    if (other != SAVE_UNKNOWN) set_aside(io, folder, kept, other, &done);
     return done;
 }

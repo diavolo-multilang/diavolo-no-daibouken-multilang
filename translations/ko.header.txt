@@ -40,6 +40,8 @@
 # saves_done: 다른 버전의 세이브를 이 버전에 맞게 바꿨습니다
 # saves_kept: 원래 파일은 diavo_lang\saves에 있습니다
 # saves_aside: 다른 버전의 세이브라 따로 옮겨 두었습니다
+# saves_stuck: 다른 버전의 세이브를 옮기지 못했습니다
+# saves_risk: 그 칸을 불러오면 원래 세이브가 사라질 수 있습니다
 # shelf_title: 버전 고르기
 # shelf_note: 세이브는 버전마다 따로 저장됩니다
 #

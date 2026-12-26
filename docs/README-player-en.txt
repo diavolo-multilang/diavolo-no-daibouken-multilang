@@ -38,7 +38,9 @@ You can copy your save files and continue: 00.dat, and the .dat files whose name
 the other version and start the game, it converts them and tells you. The files as they were before are kept in
 diavo_lang\saves, sorted by date. Saves of 0.16-12 (The Run) are laid out differently from those of 0.16-03 and
 0.16-10 and cannot be converted. If you put them into each other's game, the files of a slot from the other
-version are moved to diavo_lang\saves at start and you are told; the game shows that slot as empty. Saves of any other
+version are moved to diavo_lang\saves at start and you are told; the game shows that slot as empty.
+If it says they could not be moved, do not load that slot: close the game, clear the read-only mark or close
+whatever has the file open, and start again. Saves of any other
 version (0.15 and so on) cannot be converted either. Do not put them in: items and enemies can get mixed up.
 
 

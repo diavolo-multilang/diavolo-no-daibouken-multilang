@@ -38,7 +38,7 @@ static int number(const wchar_t *s, int low, int high, int otherwise) {
 static const wchar_t *const LABEL_KEYS[LABELS] = {L"help", L"original", L"name_title", L"name_limit", L"name_help", L"name_unknown", L"menu", L"menu_font", L"menu_effects",
     L"on", L"off", L"ok", L"later", L"cancel", L"update_check", L"update_ask", L"update_found", L"update_do",
     L"update_page", L"update_safe", L"update_asking", L"update_getting", L"update_latest", L"update_no_line", L"update_bad", L"update_blocked", L"update_by_hand",
-    L"update_done", L"update_restart", L"update_next", L"update_mine", L"saves_done", L"saves_kept", L"saves_aside", L"shelf_title", L"shelf_note"};
+    L"update_done", L"update_restart", L"update_next", L"update_mine", L"saves_done", L"saves_kept", L"saves_aside", L"saves_stuck", L"saves_risk", L"shelf_title", L"shelf_note"};
 
 static void trim(wchar_t *s) { for (size_t n = wcslen(s); n && s[n - 1] == L' '; n--) s[n - 1] = 0; }
 

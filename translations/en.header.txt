@@ -35,6 +35,8 @@
 # saves_done: Saves from another version were converted for this one
 # saves_kept: The original files are in diavo_lang\saves
 # saves_aside: Saves from another version were moved aside
+# saves_stuck: Saves from another version could not be moved
+# saves_risk: Loading that slot may destroy the original save
 # shelf_title: Choose a version
 # shelf_note: Each version keeps its own saves
 #

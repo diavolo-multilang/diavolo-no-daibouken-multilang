@@ -26,7 +26,7 @@ extern const SavesIo saves_real_io;
 int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io);
 
 /* 게임이 세이브를 읽기 전에 한 번. built의 게임에 맞게 바꿀 것은 바꾸고, 읽으면 안 되는 칸(파일과 짝 파일)은 kept로 옮긴다.
-   converted는 saves_fix의 값, moved는 옮긴 칸 수(차례가 오지 않으면 -1). 옮기지 못한 칸은 통째로 남는다 */
-typedef struct { int converted, moved; } SavesDone;
+   converted는 saves_fix의 값, moved는 옮긴 칸 수(차례가 오지 않으면 -1), stuck은 다른 버전인데 옮기지 못한 칸 수. 그 칸은 통째로 남는다 */
+typedef struct { int converted, moved, stuck; } SavesDone;
 SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io);
 #endif

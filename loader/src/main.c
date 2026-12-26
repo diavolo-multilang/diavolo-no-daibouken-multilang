@@ -53,13 +53,14 @@ static int named_like_the_game(void) {
     const wchar_t *slash = wcsrchr(path, L'\\');
     return !_wcsnicmp(slash ? slash + 1 : path, L"diavo", 5);
 }
-/* 세이브 창 하나. 원래 파일이 있는 곳을 둘째 줄에 적는다 */
-static void tell_saves(int lang, int title) {
+/* 세이브 창 하나. 둘째 줄에는 원래 파일이 있는 곳이나 조심할 것을 적는다 */
+static void tell_saves(int lang, int title, int body) {
     DialogRow ok = {lang_label(lang, LABEL_OK), NULL};
-    Dialog d = {lang_label(lang, title), NULL, lang_label(lang, LABEL_SAVES_KEPT), NULL, &ok, 1, 0, NULL};
+    Dialog d = {lang_label(lang, title), NULL, lang_label(lang, body), NULL, &ok, 1, 0, NULL};
     dialog_run(NULL, &d);
 }
-/* 다른 버전의 세이브를 이 버전 것으로 바꾸고, 읽으면 안 되는 것은 따로 옮긴다. 한 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다 */
+/* 다른 버전의 세이브를 이 버전 것으로 바꾸고, 읽으면 안 되는 것은 따로 옮긴다. 한 것이 있으면 창으로 알리고, 원래 파일은 diavo_lang 밑 saves에 남긴다.
+   옮기지 못한 칸이 있으면 게임이 그것을 읽기 전에 알린다. 그 칸이 남아 있는 동안은 켤 때마다 뜬다 */
 static void settle_saves(const Image *game, int lang) {
     wchar_t name[40]; SYSTEMTIME t; GetLocalTime(&t);
     swprintf(name, 40, L"saves\\%04d-%02d-%02d %02d%02d%02d\\", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
@@ -68,8 +69,9 @@ static void settle_saves(const Image *game, int lang) {
     if (done.converted > 0) log_line("saves: %d converted from the other version", done.converted);
     if (done.moved > 0) log_line("saves: %d set aside from another version", done.moved);
     if (done.moved < 0) log_line("saves: another game kept the saves busy: nothing was set aside");
-    if (done.converted > 0) tell_saves(lang, LABEL_SAVES_DONE);
-    if (done.moved > 0) tell_saves(lang, LABEL_SAVES_ASIDE);
+    if (done.converted > 0) tell_saves(lang, LABEL_SAVES_DONE, LABEL_SAVES_KEPT);
+    if (done.moved > 0) tell_saves(lang, LABEL_SAVES_ASIDE, LABEL_SAVES_KEPT);
+    if (done.stuck > 0) tell_saves(lang, LABEL_SAVES_STUCK, LABEL_SAVES_RISK);
 }
 /* 게임을 시작하기 전의 일. 창이 뜨는 동안 한 번 더 켜면 안 되므로 loader_init이 start_hold와 start_release 사이에서 부른다 */
 static void before_game(Image *game, LoaderStatus status, LANGID windows) {
