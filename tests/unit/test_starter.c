@@ -1206,18 +1206,23 @@ static void ui_previews_in_three_languages(void) {
         UiPreview cases[] = {
             {.state = UI_DROP, .lang = (StarterLang)l},
             {.state = UI_SCANNING, .lang = (StarterLang)l},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.5"},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-12 The Run", .translated = 1, .plan_status = PLAN_ADD_VERSION, .target = L"C:\\Games\\Diavolo", .version_folder = L"0.16-12 The Run", .embedded_ver = L"2026.12.5"},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_UPDATE_TRANS, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.5", .has_saves = 1},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEWER_INSTALLED, .target = L"C:\\Games\\Diavolo", .installed_ver = L"2026.12.9", .embedded_ver = L"2026.12.5", .has_saves = 1},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.6"},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-12 The Run", .translated = 1, .plan_status = PLAN_ADD_VERSION, .target = L"C:\\Games\\Diavolo", .version_folder = L"0.16-12 The Run", .embedded_ver = L"2026.12.6"},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_UPDATE_TRANS, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.6", .has_saves = 1},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEWER_INSTALLED, .target = L"C:\\Games\\Diavolo", .installed_ver = L"2026.12.9", .embedded_ver = L"2026.12.6", .has_saves = 1},
             {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 62, .phase = PHASE_UNPACK},
             {.state = UI_DONE, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo", .skipped_count = 2, .has_shortcut_note = 1, .shortcut_note = SHORTCUT_OK},
+            {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 8, .phase = PHASE_UNPACK},
+            {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 35, .phase = PHASE_UNPACK},
+            {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 88, .phase = PHASE_VERIFY},
+            {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 100, .phase = PHASE_TRANSLATE},
+            {.state = UI_DONE, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo"},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_NEED_UNPACK},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_PATCHED_EXE},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_SBR_UNSUPPORTED},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_MULTIPLE_EXES},
         };
-        static const wchar_t *const cname[] = {L"drop", L"scan", L"confirm", L"versions_run", L"update_saves", L"newer", L"progress", L"done", L"err_unpack", L"err_patched", L"err_sbr", L"err_multi"};
+        static const wchar_t *const cname[] = {L"drop", L"scan", L"confirm", L"versions_run", L"update_saves", L"newer", L"progress", L"done", L"gif_8", L"gif_35", L"gif_88", L"gif_100", L"gif_done", L"err_unpack", L"err_patched", L"err_sbr", L"err_multi"};
         for (int i = 0; i < (int)(sizeof cases / sizeof *cases); i++) {
             wchar_t path[MAX_PATH];
             swprintf(path, MAX_PATH, L"build\\shots\\starter_%ls_%ls.png", cname[i], lcode[l]);
