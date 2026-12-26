@@ -4,8 +4,12 @@
 #include "test.h"
 #include "crypt.h"
 #include "file.h"
+#include "folder.h"
 #include "install.h"
+#include "lang.h"
 #include "news.h"
+#include "settings.h"
+#include "shelf.h"
 #include "zip.h"
 #include "MinHook.h"
 #include "text.h"
@@ -658,6 +662,219 @@ static void collection_unwrap_and_dropped_saves(void) {
     wipe(dir);
 }
 
+/* ---- 6c. Fix Round 1: versions\ 무시, 기존 대상 세이브 안내, 언어별 글꼴, 공백 버전명과 버전 고르기 ---- */
+static void versions_folder_ignored_when_top_exe_exists(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    StarterSource src = {0};
+    next_dir(dir);
+
+    /* 1. 폴더: 주 게임 + versions\0.16-03\diavo.exe + diavo_lang → 주 게임(0.16-10)으로 받아들인다 */
+    wchar_t gdir[STARTER_PATH_MAX];
+    swprintf(gdir, STARTER_PATH_MAX, L"%ls\\with_versions", dir); CreateDirectoryW(gdir, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\data", gdir); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang", gdir); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions", gdir); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.16-03", gdir); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo.exe", gdir); CHECK(write_all(p, FAKE_EXE_10, strlen(FAKE_EXE_10)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\data.dat", gdir); CHECK(write_all(p, "D10", 3));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\settings.ini", gdir); CHECK(write_all(p, "[loader]\r\nlanguage=ko\r\n", 23));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.16-03\\diavo.exe", gdir); CHECK(write_all(p, FAKE_EXE_03, strlen(FAKE_EXE_03)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.16-03\\data.dat", gdir); CHECK(write_all(p, "D03", 3));
+
+    CHECK_INT(starter_inspect(gdir, &src, NULL), INPUT_OK);
+    CHECK(src.build != NULL && !strcmp(src.build->version, "0.16-10"));
+    CHECK_INT(src.has_saves, 0);
+    starter_source_close(&src);
+
+    /* 2. 폴더: versions\ 없는 평범한 폴더도 정상 */
+    wchar_t plain[STARTER_PATH_MAX];
+    swprintf(plain, STARTER_PATH_MAX, L"%ls\\plain", dir); CreateDirectoryW(plain, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo.exe", plain); CHECK(write_all(p, FAKE_EXE_10, strlen(FAKE_EXE_10)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\data.dat", plain); CHECK(write_all(p, "D10", 3));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\01.dat", plain); CHECK(write_all(p, "SAVE", 4));
+    CHECK_INT(starter_inspect(plain, &src, NULL), INPUT_OK);
+    CHECK(src.build != NULL && !strcmp(src.build->version, "0.16-10"));
+    CHECK_INT(src.has_saves, 1);
+    starter_source_close(&src);
+
+    /* 3. zip: 루트에 diavo.exe + versions/0.16-03/diavo.exe (순서가 versions 먼저여도 통과) */
+    size_t zsz = 0; unsigned char *zb;
+    RawZipEntry z_root_v[4] = {
+        {"versions/0.16-03/diavo.exe", 0, FAKE_EXE_03, strlen(FAKE_EXE_03), 0, 0, 0, 0},
+        {"versions/0.16-03/data.dat", 0, "D03", 3, 0, 0, 0, 0},
+        {"diavo.exe", 0, FAKE_EXE_10, strlen(FAKE_EXE_10), 0, 0, 0, 0},
+        {"data.dat", 0, "D10", 3, 0, 0, 0, 0},
+    };
+    zb = build_zip(z_root_v, 4, &zsz);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\root_vers.zip", dir); CHECK(write_all(p, zb, zsz)); free(zb);
+    CHECK_INT(starter_inspect(p, &src, NULL), INPUT_OK);
+    CHECK(src.build != NULL && !strcmp(src.build->version, "0.16-10"));
+    starter_source_close(&src);
+
+    /* 4. zip: 최상위 폴더 하나 + versions/0.16-03/diavo.exe */
+    RawZipEntry z_top_v[5] = {
+        {"Diavolo/versions/0.16-03/diavo.exe", 0, FAKE_EXE_03, strlen(FAKE_EXE_03), 0, 0, 0, 0},
+        {"Diavolo/versions/0.16-03/data.dat", 0, "D03", 3, 0, 0, 0, 0},
+        {"Diavolo/diavo.exe", 0, FAKE_EXE_10, strlen(FAKE_EXE_10), 0, 0, 0, 0},
+        {"Diavolo/data.dat", 0, "D10", 3, 0, 0, 0, 0},
+        {"Diavolo/00.dat", 0, "S0", 2, 0, 0, 0, 0},
+    };
+    zb = build_zip(z_top_v, 5, &zsz);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\top_vers.zip", dir); CHECK(write_all(p, zb, zsz)); free(zb);
+    CHECK_INT(starter_inspect(p, &src, NULL), INPUT_OK);
+    CHECK(src.build != NULL && !strcmp(src.build->version, "0.16-10"));
+    CHECK_INT(src.has_saves, 1);
+    starter_source_close(&src);
+
+    /* 5. zip: versions 없는 최상위 폴더 하나 */
+    RawZipEntry z_top_no_v[2] = {
+        {"Diavolo/diavo.exe", 0, FAKE_EXE_10, strlen(FAKE_EXE_10), 0, 0, 0, 0},
+        {"Diavolo/data.dat", 0, "D10", 3, 0, 0, 0, 0},
+    };
+    zb = build_zip(z_top_no_v, 2, &zsz);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\top_plain.zip", dir); CHECK(write_all(p, zb, zsz)); free(zb);
+    CHECK_INT(starter_inspect(p, &src, NULL), INPUT_OK);
+    CHECK_INT(src.has_saves, 0);
+    starter_source_close(&src);
+
+    /* 6. 공통 주 게임 없이 나란히 있는 두 게임(폴더 & zip)은 여전히 INPUT_MULTIPLE_EXES */
+    wchar_t side[STARTER_PATH_MAX];
+    swprintf(side, STARTER_PATH_MAX, L"%ls\\side_by_side", dir); CreateDirectoryW(side, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\g1", side); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\g2", side); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\g1\\diavo.exe", side); CHECK(write_all(p, FAKE_EXE_10, strlen(FAKE_EXE_10)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\g2\\diavo.exe", side); CHECK(write_all(p, FAKE_EXE_03, strlen(FAKE_EXE_03)));
+    CHECK_INT(starter_inspect(side, &src, NULL), INPUT_MULTIPLE_EXES);
+    starter_source_close(&src);
+
+    /* versions가 아닌 하위 폴더에 다른 게임이 있어도 여전히 거절 */
+    wchar_t nonver[STARTER_PATH_MAX];
+    swprintf(nonver, STARTER_PATH_MAX, L"%ls\\nonver", dir); CreateDirectoryW(nonver, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\other", nonver); CreateDirectoryW(p, NULL);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo.exe", nonver); CHECK(write_all(p, FAKE_EXE_10, strlen(FAKE_EXE_10)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\other\\diavo.exe", nonver); CHECK(write_all(p, FAKE_EXE_03, strlen(FAKE_EXE_03)));
+    CHECK_INT(starter_inspect(nonver, &src, NULL), INPUT_MULTIPLE_EXES);
+    starter_source_close(&src);
+
+    wipe(dir);
+}
+
+static DWORD WINAPI chooser_driver_thread(void *arg) {
+    (void)arg; SetThreadDesktop(hidden_desk);
+    HWND w = NULL;
+    for (DWORD t0 = GetTickCount(); GetTickCount() - t0 < 10000; Sleep(20)) {
+        w = FindWindowW(L"DiavoDialogWindow", NULL);
+        if (w && IsWindowVisible(w)) break;
+        w = NULL;
+    }
+    if (w) {
+        Sleep(20);
+        PostMessageW(w, WM_KEYDOWN, VK_DOWN, 0); Sleep(30);
+        PostMessageW(w, WM_KEYDOWN, VK_RETURN, 0);
+    }
+    return 0;
+}
+
+static void confirm_saves_note_fonts_and_spaced_version_chooser(void) {
+    /* 1. 확인 창 세이브 안내: PLAN_UPDATE_TRANS / PLAN_NEWER_INSTALLED + has_saves일 때만 표시 */
+    for (int l = 0; l < STARTER_LANG_COUNT; l++) {
+        const wchar_t *note = starter_text((StarterLang)l, STR_CONFIRM_SAVES_KEPT);
+        CHECK(note && note[0] != 0);
+        wchar_t buf[1024];
+        PlanStatus states[4] = {PLAN_NEW_MAIN, PLAN_ADD_VERSION, PLAN_UPDATE_TRANS, PLAN_NEWER_INSTALLED};
+        for (int s = 0; s < 4; s++) {
+            for (int hs = 0; hs < 2; hs++) {
+                starter_format_confirm_body((StarterLang)l, states[s], 1, hs, L"C:\\Games\\Diavolo", L"0.16-12 The Run", L"2026.12.9", buf, 1024);
+                int expect = hs && (states[s] == PLAN_UPDATE_TRANS || states[s] == PLAN_NEWER_INSTALLED);
+                CHECK_INT(wcsstr(buf, note) != NULL, expect);
+            }
+        }
+    }
+
+    /* 2. 언어별 UI 글꼴 선택 */
+    const wchar_t *f_ko = starter_ui_font_face(STARTER_KO);
+    const wchar_t *f_en = starter_ui_font_face(STARTER_EN);
+    const wchar_t *f_ja = starter_ui_font_face(STARTER_JA);
+    CHECK(f_ko && (!_wcsicmp(f_ko, L"맑은 고딕") || !_wcsicmp(f_ko, L"Malgun Gothic")));
+    CHECK(f_en && (!_wcsicmp(f_en, L"Segoe UI") || !_wcsicmp(f_en, L"맑은 고딕")));
+    CHECK(f_ja && (!_wcsicmp(f_ja, L"Yu Gothic UI") || !_wcsicmp(f_ja, L"Meiryo UI") || !_wcsicmp(f_ja, L"맑은 고딕")));
+
+    /* 3. 공백이 든 버전명("0.16-12 The Run") → 폴더 이름 + 버전 고르기(shelf_list)가 공백을 그대로 다룬다 */
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], z10[STARTER_PATH_MAX], z12[STARTER_PATH_MAX], dst[STARTER_PATH_MAX], home_slash[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    next_dir(dir);
+    size_t zsz = 0, pkgsz = 0;
+    unsigned char *pkg = make_pkg_zip("2026.12.5", "ko v5", &pkgsz);
+    RawZipEntry e10[2] = {{"g/diavo.exe", 0, FAKE_EXE_10, strlen(FAKE_EXE_10), 0, 0, 0, 0}, {"g/data.dat", 0, "D10", 3, 0, 0, 0, 0}};
+    RawZipEntry e12[2] = {{"g/diavo.exe", 0, FAKE_EXE_12, strlen(FAKE_EXE_12), 0, 0, 0, 0}, {"g/data.dat", 0, "D12", 3, 0, 0, 0, 0}};
+    unsigned char *zb;
+    zb = build_zip(e10, 2, &zsz); swprintf(z10, STARTER_PATH_MAX, L"%ls\\10.zip", dir); CHECK(write_all(z10, zb, zsz)); free(zb);
+    zb = build_zip(e12, 2, &zsz); swprintf(z12, STARTER_PATH_MAX, L"%ls\\12.zip", dir); CHECK(write_all(z12, zb, zsz)); free(zb);
+
+    StarterSource s10 = {0}, s12 = {0};
+    CHECK_INT(starter_inspect(z10, &s10, NULL), INPUT_OK);
+    CHECK_INT(starter_inspect(z12, &s12, NULL), INPUT_OK);
+    CHECK(s12.build && !strcmp(s12.build->version, "0.16-12 The Run") && s12.build->translated == 1);
+
+    StarterEnv env = {0}; starter_env_default(&env);
+    swprintf(dst, STARTER_PATH_MAX, L"%ls\\Diavolo", dir);
+    StarterPlan plan = {0}; StarterProgress prog = {0}; ApplyResult res = {0};
+    starter_plan(&env, &s10, dst, pkg, pkgsz, &plan);
+    CHECK_INT(starter_apply(&env, &s10, &plan, pkg, pkgsz, &prog, &res), APPLY_OK);
+
+    starter_plan(&env, &s12, dst, pkg, pkgsz, &plan);
+    CHECK_INT(plan.status, PLAN_ADD_VERSION);
+    CHECK(!wcscmp(plan.version_folder, L"0.16-12 The Run"));
+    wchar_t confirm_buf[1024];
+    starter_format_confirm_body(STARTER_KO, plan.status, 1, 0, dst, plan.version_folder, L"", confirm_buf, 1024);
+    CHECK(wcsstr(confirm_buf, L"0.16-12 The Run") != NULL);
+    CHECK_INT(starter_apply(&env, &s12, &plan, pkg, pkgsz, &prog, &res), APPLY_OK);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.16-12 The Run\\diavo.exe", dst);
+    CHECK(file_eq(p, FAKE_EXE_12, strlen(FAKE_EXE_12)));
+
+    /* 로더의 버전 고르기 목록(shelf_list)과 실제 창(shelf_run)이 공백이 든 "0.16-12 The Run" 폴더를 그대로 다룬다 */
+    swprintf(home_slash, STARTER_PATH_MAX, L"%ls\\", dst);
+    ShelfEntry shelf[8];
+    int sn = shelf_list(home_slash, shelf, 8);
+    CHECK_INT(sn, 1);
+    if (sn == 1) {
+        CHECK(!wcscmp(shelf[0].name, L"0.16-12 The Run"));
+        CHECK(!_wcsicmp(shelf[0].path, p));
+    }
+
+    /* shelf_run까지 실제 선택·실행·last 저장 확인 (실행 가능한 self_exe를 versions\0.16-12 The Run\diavo.exe로 교체) */
+    wchar_t lang_dir[STARTER_PATH_MAX], ko_dst[STARTER_PATH_MAX], ini_p[STARTER_PATH_MAX], dll_p[STARTER_PATH_MAX], child_out[STARTER_PATH_MAX];
+    swprintf(lang_dir, STARTER_PATH_MAX, L"%ls\\diavo_lang\\", dst);
+    swprintf(ko_dst, STARTER_PATH_MAX, L"%lsko.txt", lang_dir);
+    CHECK(CopyFileW(L"translations\\ko.header.txt", ko_dst, FALSE));
+    { FILE *kf = _wfopen(ko_dst, L"ab"); CHECK(kf && fputs("\nはい\tOK\n", kf) >= 0 && !fclose(kf)); }
+    swprintf(dll_p, STARTER_PATH_MAX, L"%ls\\winmm.dll", dst);
+    swprintf(ini_p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\settings.ini", dst);
+    folder_at(dll_p); settings_open(ini_p); settings_write(L"loader", L"language", L"ko");
+    CHECK(lang_load_all(lang_dir) >= 2);
+    CHECK(CopyFileW(self_exe, p, FALSE));
+    swprintf(child_out, STARTER_PATH_MAX, L"%ls\\chooser_child.txt", dir);
+    SetEnvironmentVariableW(L"DIAVO_STARTER_CHOOSER_OUT", child_out);
+    HANDLE ct = CreateThread(NULL, 0, chooser_driver_thread, NULL, 0, NULL); CHECK(ct != NULL);
+    CHECK_INT(shelf_run(), 1);
+    if (ct) { WaitForSingleObject(ct, 10000); CloseHandle(ct); }
+    SetEnvironmentVariableW(L"DIAVO_STARTER_CHOOSER_OUT", NULL);
+    wchar_t saved_last[64] = L"";
+    settings_read(L"versions", L"last", saved_last);
+    CHECK(!wcscmp(saved_last, L"0.16-12 The Run\\diavo.exe"));
+    int saw_child = 0;
+    for (int i = 0; i < 60 && !saw_child; i++) {
+        size_t csz = 0; unsigned char *cd = read_all(child_out, &csz);
+        if (cd) { saw_child = strstr((char *)cd, "0.16-12 The Run") != NULL; free(cd); }
+        if (!saw_child) Sleep(30);
+    }
+    CHECK(saw_child);
+
+    free(pkg); starter_source_close(&s10); starter_source_close(&s12);
+    wipe(dir);
+}
+
 /* ---- 7. 기본 자리, 여유 공간, 실행 중 감지, 버전 추가·재설치·새 번역 보호 ---- */
 static int deny_dir(const wchar_t *p) { (void)p; return 0; }
 static int allow_dir(const wchar_t *p) { (void)p; return 1; }
@@ -986,8 +1203,9 @@ static void ui_previews_in_three_languages(void) {
             {.state = UI_DROP, .lang = (StarterLang)l},
             {.state = UI_SCANNING, .lang = (StarterLang)l},
             {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.5"},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-12", .translated = 0, .plan_status = PLAN_ADD_VERSION, .target = L"C:\\Games\\Diavolo", .version_folder = L"0.16-12", .embedded_ver = L"2026.12.5"},
-            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEWER_INSTALLED, .target = L"C:\\Games\\Diavolo", .installed_ver = L"2026.12.9", .embedded_ver = L"2026.12.5"},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-12 The Run", .translated = 1, .plan_status = PLAN_ADD_VERSION, .target = L"C:\\Games\\Diavolo", .version_folder = L"0.16-12 The Run", .embedded_ver = L"2026.12.5"},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_UPDATE_TRANS, .target = L"C:\\Games\\Diavolo", .embedded_ver = L"2026.12.5", .has_saves = 1},
+            {.state = UI_CONFIRM, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEWER_INSTALLED, .target = L"C:\\Games\\Diavolo", .installed_ver = L"2026.12.9", .embedded_ver = L"2026.12.5", .has_saves = 1},
             {.state = UI_WORKING, .lang = (StarterLang)l, .version = L"0.16-10", .progress_pct = 62, .phase = PHASE_UNPACK},
             {.state = UI_DONE, .lang = (StarterLang)l, .version = L"0.16-10", .translated = 1, .plan_status = PLAN_NEW_MAIN, .target = L"C:\\Games\\Diavolo", .skipped_count = 2, .has_shortcut_note = 1, .shortcut_note = SHORTCUT_OK},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_NEED_UNPACK},
@@ -995,7 +1213,7 @@ static void ui_previews_in_three_languages(void) {
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_SBR_UNSUPPORTED},
             {.state = UI_ERROR, .lang = (StarterLang)l, .error_str = STR_ERR_MULTIPLE_EXES},
         };
-        static const wchar_t *const cname[] = {L"drop", L"scan", L"confirm", L"versions_ja", L"newer", L"progress", L"done", L"err_unpack", L"err_patched", L"err_sbr", L"err_multi"};
+        static const wchar_t *const cname[] = {L"drop", L"scan", L"confirm", L"versions_run", L"update_saves", L"newer", L"progress", L"done", L"err_unpack", L"err_patched", L"err_sbr", L"err_multi"};
         for (int i = 0; i < (int)(sizeof cases / sizeof *cases); i++) {
             wchar_t path[MAX_PATH];
             swprintf(path, MAX_PATH, L"build\\shots\\starter_%ls_%ls.png", cname[i], lcode[l]);
@@ -1056,8 +1274,17 @@ static void ui_interactive_flow_installs_zip(void) {
 
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
-    wchar_t child[8];
+    wchar_t child[8], chooser_out[STARTER_PATH_MAX];
     if (GetEnvironmentVariableW(L"DIAVO_STARTER_SLEEP_CHILD", child, 8)) { Sleep(30000); return 0; }
+    if (GetEnvironmentVariableW(L"DIAVO_STARTER_CHOOSER_OUT", chooser_out, STARTER_PATH_MAX)) {
+        wchar_t cwd[MAX_PATH]; GetCurrentDirectoryW(MAX_PATH, cwd);
+        FILE *f = _wfopen(chooser_out, L"wb");
+        if (f) {
+            char u[512]; WideCharToMultiByte(CP_UTF8, 0, cwd, -1, u, sizeof u, NULL, NULL);
+            fprintf(f, "%s\n", u); fclose(f);
+        }
+        return 0;
+    }
 
     GetModuleFileNameW(NULL, self_exe, 1024);
     GetTempPathW(MAX_PATH, root_tmp);
@@ -1078,6 +1305,8 @@ int main(void) {
     RUN(archive_filters_foreign_and_dangerous_files)
     RUN(identifies_versions_and_patched_exe)
     RUN(collection_unwrap_and_dropped_saves)
+    RUN(versions_folder_ignored_when_top_exe_exists)
+    RUN(confirm_saves_note_fonts_and_spaced_version_chooser)
     RUN(target_rules_versions_saves_and_running)
     RUN(long_unicode_folder_cancel_and_rollback)
     RUN(shortcut_creation_and_foreign_protection)

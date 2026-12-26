@@ -288,6 +288,14 @@ static int depth_of(const wchar_t *rel) {
 static int is_primary_exe_name(const wchar_t *leaf) { return !_wcsicmp(leaf, L"diavo.exe"); }
 static int is_alt_exe_name(const wchar_t *leaf) { return !_wcsicmp(leaf, L"diavoH.exe") || !_wcsicmp(leaf, L"diavoL.exe"); }
 
+static int is_save_filename(const wchar_t *rel) {
+    if (wcschr(rel, L'\\')) return 0;
+    size_t n = wcslen(rel);
+    if (n < 6 || _wcsicmp(rel + n - 4, L".dat") != 0) return 0;
+    if (!_wcsicmp(rel, L"00.dat")) return 1;
+    return rel[0] == L'0' && (rel[1] == L'1' || rel[1] == L'2' || rel[1] == L'3');
+}
+
 static int is_allowed_game_asset(const wchar_t *rel) {
     if (!_wcsnicmp(rel, L"diavo_lang\\", 11) || !_wcsicmp(rel, L"diavo_lang")) return 0;
     if (!_wcsnicmp(rel, L"versions\\", 9) || !_wcsicmp(rel, L"versions")) return 0;
@@ -357,28 +365,48 @@ typedef struct {
 } RawEntry;
 
 /* 공통 항목 목록(zip 또는 폴더)에서 게임 루트를 찾고 검증·분류한다 */
+static void prefix_of(const wchar_t *rel, wchar_t out[260]) {
+    const wchar_t *leaf = leaf_of(rel);
+    if (leaf > rel) { size_t n = (size_t)(leaf - rel); wmemcpy(out, rel, n); out[n] = 0; }
+    else out[0] = 0;
+}
+
 static InputStatus classify_entries(StarterSource *src, const RawEntry *entries, int count, volatile LONG *cancel) {
-    /* 1. diavo.exe (없으면 diavoH.exe / diavoL.exe) 찾기 (깊이 0, 1, 2) */
+    /* 1. diavo.exe (없으면 diavoH.exe / diavoL.exe) 찾기 (깊이 0, 1, 2).
+       가장 얕은 폴더에 diavo.exe가 하나뿐이면 그 아래 versions\ 안의 실행 파일은 고를 때 무시한다 */
     int cand = -1, alt_mode = 0;
     wchar_t root_prefix[260] = L"";
     for (int pass = 0; pass < 2 && cand < 0; pass++) {
+        int min_d = 99;
         for (int i = 0; i < count; i++) {
             if (entries[i].is_dir) continue;
             int d = depth_of(entries[i].rel);
             if (d > 2) continue;
             const wchar_t *leaf = leaf_of(entries[i].rel);
-            int match = pass == 0 ? is_primary_exe_name(leaf) : is_alt_exe_name(leaf);
-            if (!match) continue;
-            wchar_t pref[260] = L"";
-            if (leaf > entries[i].rel) {
-                size_t plen = (size_t)(leaf - entries[i].rel);
-                wmemcpy(pref, entries[i].rel, plen); pref[plen] = 0;
+            if (pass == 0 ? is_primary_exe_name(leaf) : is_alt_exe_name(leaf)) {
+                if (d < min_d) min_d = d;
             }
-            if (cand < 0) {
-                cand = i; alt_mode = pass; wcscpy(root_prefix, pref);
-            } else if (_wcsicmp(root_prefix, pref) != 0) {
-                return INPUT_MULTIPLE_EXES;
-            }
+        }
+        if (min_d > 2) continue;
+        for (int i = 0; i < count; i++) {
+            if (entries[i].is_dir || depth_of(entries[i].rel) != min_d) continue;
+            const wchar_t *leaf = leaf_of(entries[i].rel);
+            if (!(pass == 0 ? is_primary_exe_name(leaf) : is_alt_exe_name(leaf))) continue;
+            wchar_t pref[260]; prefix_of(entries[i].rel, pref);
+            if (cand < 0) { cand = i; alt_mode = pass; wcscpy(root_prefix, pref); }
+            else if (_wcsicmp(root_prefix, pref) != 0) return INPUT_MULTIPLE_EXES;
+        }
+        wchar_t versions_pref[280];
+        _snwprintf(versions_pref, 279, L"%lsversions\\", root_prefix); versions_pref[279] = 0;
+        size_t vlen = wcslen(versions_pref);
+        for (int i = 0; i < count; i++) {
+            if (entries[i].is_dir) continue;
+            int d = depth_of(entries[i].rel);
+            if (d <= min_d || d > 2) continue;
+            const wchar_t *leaf = leaf_of(entries[i].rel);
+            if (!(pass == 0 ? is_primary_exe_name(leaf) : is_alt_exe_name(leaf))) continue;
+            wchar_t pref[260]; prefix_of(entries[i].rel, pref);
+            if (_wcsnicmp(pref, versions_pref, vlen) != 0) return INPUT_MULTIPLE_EXES;
         }
     }
     if (cand < 0) return INPUT_NO_EXE;
@@ -474,6 +502,7 @@ static InputStatus classify_entries(StarterSource *src, const RawEntry *entries,
             continue;
         }
         if (is_allowed_game_asset(sub)) {
+            if (is_save_filename(sub)) src->has_saves = 1;
             if (!add_source_file(src, sub, entries[i].size, entries[i].zip_index, 0)) return INPUT_BAD_ARCHIVE;
         } else {
             record_skipped(src, entries[i].rel);

@@ -64,6 +64,7 @@ typedef struct {
 
     SourceFile *files;
     int file_count;
+    int has_saves;                        /* 드롭한 폴더·zip 안에 세이브 파일(00, 01~03*.dat)이 있는지 */
     unsigned long long total_bytes;
 
     wchar_t (*skipped)[260];

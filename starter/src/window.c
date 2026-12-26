@@ -79,6 +79,35 @@ static int query_dpi(HWND w) {
 }
 static int S(const Ui *u, int px) { return MulDiv(px, u->dpi, 96); }
 
+static int CALLBACK font_enum_cb(const LOGFONTW *lf, const TEXTMETRICW *tm, DWORD type, LPARAM lp) {
+    (void)lf; (void)tm; (void)type;
+    *(int *)lp = 1;
+    return 0;
+}
+static int font_installed(const wchar_t *face) {
+    HDC dc = GetDC(NULL);
+    if (!dc) return 0;
+    LOGFONTW lf = {0};
+    lf.lfCharSet = DEFAULT_CHARSET;
+    wcsncpy(lf.lfFaceName, face, LF_FACESIZE - 1);
+    int found = 0;
+    EnumFontFamiliesExW(dc, &lf, font_enum_cb, (LPARAM)&found, 0);
+    ReleaseDC(NULL, dc);
+    return found;
+}
+const wchar_t *starter_ui_font_face(StarterLang lang) {
+    if (lang == STARTER_JA) {
+        if (font_installed(L"Yu Gothic UI")) return L"Yu Gothic UI";
+        if (font_installed(L"Meiryo UI")) return L"Meiryo UI";
+    } else if (lang == STARTER_EN) {
+        if (font_installed(L"Segoe UI")) return L"Segoe UI";
+    } else {
+        if (font_installed(L"맑은 고딕")) return L"맑은 고딕";
+        if (font_installed(L"Malgun Gothic")) return L"Malgun Gothic";
+    }
+    return L"맑은 고딕";
+}
+
 static void free_fonts(Ui *u) {
     if (u->owns_fonts) {
         if (u->font_big) DeleteObject(u->font_big);
@@ -88,13 +117,14 @@ static void free_fonts(Ui *u) {
 }
 static void ensure_fonts(Ui *u) {
     free_fonts(u);
-    if (u->dpi == 96) {
+    const wchar_t *face = starter_ui_font_face(u->env.lang);
+    if (u->dpi == 96 && !wcscmp(face, L"맑은 고딕")) {
         u->font_big = panel_font(PANEL_BIG);
         u->font_small = panel_font(PANEL_SMALL);
         u->owns_fonts = 0;
     } else {
-        u->font_big = CreateFontW(-S(u, 17), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"맑은 고딕");
-        u->font_small = CreateFontW(-S(u, 13), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"맑은 고딕");
+        u->font_big = CreateFontW(-S(u, 17), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, face);
+        u->font_small = CreateFontW(-S(u, 13), 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, face);
         u->owns_fonts = 1;
     }
 }
@@ -171,8 +201,25 @@ static StarterStr phase_str(ApplyPhase ph) {
     }
 }
 
+void starter_format_confirm_body(StarterLang lang, PlanStatus ps, int translated, int has_saves,
+                                 const wchar_t *target, const wchar_t *ver_folder, const wchar_t *inst_ver,
+                                 wchar_t *out, size_t cap) {
+    wchar_t note[384] = L"", dst_line[512] = L"";
+    if (ps == PLAN_NEWER_INSTALLED) _snwprintf(note, 383, starter_text(lang, STR_CONFIRM_NOTE_NEWER), inst_ver ? inst_ver : L"");
+    else if (ps == PLAN_UPDATE_TRANS) wcsncpy(note, starter_text(lang, STR_CONFIRM_NOTE_UPDATE), 383);
+    else if (ps == PLAN_ADD_VERSION) _snwprintf(note, 383, starter_text(lang, translated ? STR_CONFIRM_NOTE_VERSIONS : STR_CONFIRM_NOTE_VERSIONS_JA), ver_folder ? ver_folder : L"");
+    else wcsncpy(note, starter_text(lang, translated ? STR_CONFIRM_NOTE_TRANS : STR_CONFIRM_NOTE_JA_ONLY), 383);
+    _snwprintf(dst_line, 511, starter_text(lang, STR_CONFIRM_TARGET), target ? target : L"");
+    if (has_saves && (ps == PLAN_UPDATE_TRANS || ps == PLAN_NEWER_INSTALLED)) {
+        _snwprintf(out, cap - 1, L"%ls\n%ls\n\n%ls", note, starter_text(lang, STR_CONFIRM_SAVES_KEPT), dst_line);
+    } else {
+        _snwprintf(out, cap - 1, L"%ls\n\n%ls", note, dst_line);
+    }
+    out[cap - 1] = 0;
+}
+
 /* 화면 내용(title, subtitle, body, foot, rows, bar)을 현재 상태로 채운다 */
-static void compose_view(Ui *u, const wchar_t *ver, int translated, PlanStatus ps, const wchar_t *target,
+static void compose_view(Ui *u, const wchar_t *ver, int translated, int has_saves, PlanStatus ps, const wchar_t *target,
                          const wchar_t *ver_folder, const wchar_t *inst_ver, const wchar_t *emb_ver,
                          int pct, ApplyPhase ph, int skipped_cnt, int mine_cnt) {
     u->title[0] = u->subtitle[0] = u->body[0] = u->foot[0] = 0;
@@ -195,13 +242,7 @@ static void compose_view(Ui *u, const wchar_t *ver, int translated, PlanStatus p
     case UI_CONFIRM: {
         _snwprintf(u->title, 255, L"%ls %ls", T(u, STR_SHORTCUT_NAME), ver ? ver : L"");
         if (emb_ver && *emb_ver) _snwprintf(u->subtitle, 255, L"v%ls", emb_ver);
-        wchar_t note[384] = L"", dst_line[512] = L"";
-        if (ps == PLAN_NEWER_INSTALLED) _snwprintf(note, 383, T(u, STR_CONFIRM_NOTE_NEWER), inst_ver ? inst_ver : L"");
-        else if (ps == PLAN_UPDATE_TRANS) wcsncpy(note, T(u, STR_CONFIRM_NOTE_UPDATE), 383);
-        else if (ps == PLAN_ADD_VERSION) _snwprintf(note, 383, T(u, translated ? STR_CONFIRM_NOTE_VERSIONS : STR_CONFIRM_NOTE_VERSIONS_JA), ver_folder ? ver_folder : L"");
-        else wcsncpy(note, T(u, translated ? STR_CONFIRM_NOTE_TRANS : STR_CONFIRM_NOTE_JA_ONLY), 383);
-        _snwprintf(dst_line, 511, T(u, STR_CONFIRM_TARGET), target ? target : L"");
-        _snwprintf(u->body, 1023, L"%ls\n\n%ls", note, dst_line);
+        starter_format_confirm_body(u->env.lang, ps, translated, has_saves, target, ver_folder, inst_ver, u->body, 1024);
         wcsncpy(u->foot, T(u, STR_CONFIRM_SAFE), 255);
         if (ps == PLAN_NEWER_INSTALLED) {
             add_row(u, STR_START_NOW, ACT_START_NOW);
@@ -277,7 +318,7 @@ static void compose_live(Ui *u) {
     if (pct < 0) pct = 0;
     if (pct > 100) pct = 100;
     ApplyPhase ph = (ApplyPhase)InterlockedCompareExchange(&u->prog.phase, 0, 0);
-    compose_view(u, ver, translated, u->plan.status, u->target, u->plan.version_folder,
+    compose_view(u, ver, translated, u->has_src ? u->src.has_saves : 0, u->plan.status, u->target, u->plan.version_folder,
                  u->plan.installed_ver, u->plan.embedded_ver, pct, ph, u->result.skipped_count, u->result.mine_count);
 }
 
@@ -684,7 +725,7 @@ int starter_ui_preview(const UiPreview *p, void (*on_shown)(HWND w, void *ctx), 
 
     HWND w = create_starter_window(u);
     if (!w) { free(u); g_ui = NULL; return 0; }
-    compose_view(u, p->version, p->translated, p->plan_status, p->target, p->version_folder,
+    compose_view(u, p->version, p->translated, p->has_saves, p->plan_status, p->target, p->version_folder,
                  p->installed_ver, p->embedded_ver, p->progress_pct, p->phase, p->skipped_count, p->mine_count);
     layout_ui(u); resize_window(w, u, 1);
     ShowWindow(w, SW_SHOW); UpdateWindow(w);

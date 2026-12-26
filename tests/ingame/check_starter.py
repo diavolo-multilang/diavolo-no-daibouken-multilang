@@ -282,6 +282,42 @@ def main():
                 for forbidden in ('diavo_locale.dll', 'diavo_locale.ini', 'diavo_locale.tsv', 'lc'):
                     check(not (t_run / forbidden).exists(), f'모음집 0.16-12 {forbidden} 미복사 확인')
 
+        # 4. 입력 4: 우리 번역·설정·세이브·versions\0.16-03가 이미 들어 있는 0.16-10 폴더
+        if want('versions') and available('03'):
+            src_v = tmp / 'ExistingWithVersions'
+            shutil.copytree(SOURCES['10'], src_v)
+            shutil.copytree(ROOT / 'build' / 'dist', src_v, dirs_exist_ok=True)
+            ini_v = src_v / 'diavo_lang' / 'settings.ini'
+            ini_bytes = b'[loader]\r\nlanguage=ko\r\n[update]\r\ncheck=off\r\n'
+            ini_v.write_bytes(ini_bytes)
+            save_v = src_v / '01.dat'
+            save_bytes = b'EXISTING_TRANSLATED_SAVE_01'
+            save_v.write_bytes(save_bytes)
+            v03_dir = src_v / 'versions' / '0.16-03'
+            shutil.copytree(SOURCES['03'], v03_dir)
+            v03_exe_sha = sha256(v03_dir / 'diavo.exe')
+
+            # 4a. 자기 자신 폴더에 다시 놓기 → versions\0.16-03 때문에 거절하지 않고, 세이브·설정·versions\0.16-03 그대로 유지
+            st, rc = run_starter(src_v, src_v, desk)
+            check(st == UI_DONE and rc == 0, f'입력4a(번역+versions 폴더 제자리 실행) 완료 (state={st}, rc={rc})')
+            check(save_v.read_bytes() == save_bytes, '입력4a 기존 세이브 바이트 동일')
+            check(ini_v.read_bytes() == ini_bytes, '입력4a 기존 settings.ini 바이트 동일')
+            check(sha256(v03_dir / 'diavo.exe') == v03_exe_sha, '입력4a versions\\0.16-03 그대로 유지')
+
+            # 4b. 새 대상 폴더에 놓기 → 주 게임 0.16-10과 세이브만 복사, versions\는 제외, 한국어로 정상 실행
+            t_from_v = tmp / 'TargetFromVersions'
+            st, rc = run_starter(src_v, t_from_v, desk)
+            check(st == UI_DONE and rc == 0, f'입력4b(번역+versions 폴더 → 새 자리) 설치 완료 (state={st}, rc={rc})')
+            check(md5_file(t_from_v / 'diavo.exe') == 'cdabc2a2644077cfb11c8f7a36435999', '입력4b 주 게임 0.16-10 MD5 일치')
+            check((t_from_v / '01.dat').read_bytes() == save_bytes, '입력4b 드롭 폴더의 세이브가 새 자리로 복사됨')
+            check(not (t_from_v / 'versions').exists(), '입력4b versions 폴더는 복사하지 않음')
+            (t_from_v / '01.dat').unlink()
+            with open_installed_game(t_from_v, '10') as g:
+                g.start().wait_menu()
+                rows = title_rows(g)
+                check(rows == ('모험 떠나기', '언어: 한국어'), f'입력4b 한국어 타이틀 메뉴: {rows}')
+                check(g.quit() == 0, '입력4b 정상 종료')
+
     check.done()
 
 

@@ -87,6 +87,11 @@ static const wchar_t *const TEXTS[STR_COUNT][STARTER_LANG_COUNT] = {
         L"別のバージョンがあるため versions\\%ls に追加します。\nこの版は日本語のまま起動します。",
         L"Will add under versions\\%ls.\nThis version is not translated and stays in Japanese."
     },
+    [STR_CONFIRM_SAVES_KEPT] = {
+        L"놓은 쪽의 세이브는 옮기지 않고, 원래 있던 세이브를 그대로 둡니다.",
+        L"置いた側のセーブは移さず、今あるセーブをそのまま残します。",
+        L"Saves in the dropped folder are not moved; the ones already there stay."
+    },
     [STR_CONFIRM_TARGET] = {
         L"넣을 자리: %ls",
         L"導入先: %ls",
