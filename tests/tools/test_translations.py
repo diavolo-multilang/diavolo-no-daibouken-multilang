@@ -29,7 +29,7 @@ class RepositoryTable(unittest.TestCase):
 
     def test_has_every_name_from_the_data_files(self):
         data = [r for r in self.rows if r.kind == 'data']; causes = [r for r in data if r.note.startswith('사망 원인')]
-        self.assertEqual((len(data) - len(causes), len(causes)), (236, 297)); self.assertEqual([r.ja for r in data if not r.ko or not r.limit], [])
+        self.assertEqual((len(data) - len(causes), len(causes)), (236, 298)); self.assertEqual([r.ja for r in data if not r.ko or not r.limit], [])
 
     def test_the_game_finds_the_part_it_shortens(self):
         for lang in tsv.LANGS:                                  # 자리가 좁으면 게임이 이 부분을 이름에서 찾아 S, BB로 바꾼다

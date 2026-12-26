@@ -6,6 +6,7 @@
 #include "strings.h"
 
 static int ko;
+enum { RUN_ONLY = 75 };       /* 0.16-12(The Run)에만 있는 문장. -10과 -03의 실행 파일에는 없다 */
 static unsigned char *base; static Image im;
 
 static unsigned checksum(void) {           /* 코드와 데이터 전체 */
@@ -33,18 +34,27 @@ static void rejects_a_program_that_is_not_the_game(void) {
 }
 static void finds_every_string_in_build_03(void) {
     ScanStats st; if (!open_build("03")) return;
-    CHECK(patcher_scan(&im, &st)); CHECK(!st.already_translated); CHECK_INT(st.slots, 27); CHECK(st.keys_found * 1000 >= st.keys_total * 990); CHECK(st.refs > 6000);
+    CHECK(patcher_scan(&im, &st)); CHECK(!st.already_translated); CHECK_INT(st.slots, 27); CHECK(st.keys_found * 1000 >= (st.keys_total - RUN_ONLY) * 990); CHECK(st.refs > 6000);
     unsigned before = checksum(); patcher_apply(ko); CHECK(checksum() != before); patcher_apply(0); CHECK_INT(checksum(), before);
 }
 static void switches_build_10_both_ways(void) {
     ScanStats st; if (!open_build("10")) return;
     unsigned before = checksum();
-    CHECK(patcher_scan(&im, &st)); CHECK_INT(st.slots, 29); CHECK_INT(st.keys_found, st.keys_total - 1);  /* 하나는 -03의 창 제목 */
+    CHECK(patcher_scan(&im, &st)); CHECK_INT(st.slots, 29); CHECK_INT(st.keys_found, st.keys_total - 1 - RUN_ONLY);  /* 하나는 -03의 창 제목 */
     CHECK_INT(checksum(), before);                                                                     /* 훑기만 할 때는 바꾸지 않는다 */
     CHECK_STR(text_at(0x15ffc8), T(L"冒険に出る"));
     patcher_apply(ko);
     CHECK_STR(text_at(0x15ffc8), strings_text(ko, strings_find(T(L"冒険に出る")))); CHECK(strcmp(text_at(0x15ffc8), T(L"冒険に出る")));
     patcher_apply(ko); CHECK(strcmp(text_at(0x15ffc8), T(L"冒険に出る")));                               /* 두 번 해도 같다 */
+    patcher_apply(0); CHECK_INT(checksum(), before);
+}
+static void finds_every_string_in_the_run(void) {
+    ScanStats st; if (!open_build("run")) return;
+    unsigned before = checksum();
+    CHECK(patcher_scan(&im, &st)); CHECK(!st.already_translated); CHECK_INT(st.slots, 29);
+    CHECK_INT(st.keys_found, st.keys_total - 5);       /* -03·-10의 창 제목과, -12에서 바뀌거나 없어진 세 문장 */
+    patcher_apply(ko);
+    CHECK_STR(text_at(0x161168), strings_text(ko, strings_find(T(L"冒険に出る")))); CHECK(strcmp(text_at(0x161168), T(L"冒険に出る")));
     patcher_apply(0); CHECK_INT(checksum(), before);
 }
 static const char *red; static int red_push, red_other, red_pushed, red_kept;
@@ -73,8 +83,9 @@ static void a_strange_extra_file_does_not_block_the_game(void) {
     static char big[100000]; char *p = big + sprintf(big, "# language: zz\n"); ScanStats st;
     for (int i = 0; i < 3000; i++) p += sprintf(p, "no such line %d\tx\n", i);
     strings_add(parse(big)); if (!open_build("10")) return;
-    CHECK(patcher_scan(&im, &st)); CHECK_INT(st.keys_found, st.keys_total - 1); CHECK_INT(st.slots, 29);
+    CHECK(patcher_scan(&im, &st)); CHECK_INT(st.keys_found, st.keys_total - 1 - RUN_ONLY); CHECK_INT(st.slots, 29);
 }
 TEST_MAIN(RUN(loads_the_real_translation) RUN(rejects_the_old_korean_build) RUN(rejects_a_program_that_is_not_the_game) RUN(finds_every_string_in_build_03)
+          RUN(finds_every_string_in_the_run)
           RUN(switches_build_10_both_ways) RUN(colour_names_change_only_where_they_are_passed_on) RUN(dungeon_names_change_in_place)
           RUN(a_strange_extra_file_does_not_block_the_game))

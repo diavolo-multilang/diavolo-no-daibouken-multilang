@@ -12,7 +12,7 @@ class Analyze(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         names = {r.ja for r in tsv.load(STRINGS)} if STRINGS.exists() else set()
-        cls.found = {b: {f.ja: f for f in analyze.scan(EXE[b], names)} for b in ('10', '03')}
+        cls.found = {b: {f.ja: f for f in analyze.scan(EXE[b], names)} for b in ('10', '03', 'run') if EXE[b].exists()}
 
     def test_finds_menu_text_in_both_builds(self):
         for found in self.found.values():
@@ -27,6 +27,8 @@ class Analyze(unittest.TestCase):
     def test_leaves_out_library_messages_numbers_and_letters_the_game_handles_one_by_one(self):
         for ja in ('エラーコード %x', '瓏M', '★%d', 'は', 'ぱ', '赴'):
             self.assertNotIn(ja, self.found['10'])
+        for ja in ('記', "^ネ?ﾁｨ@5p'?D", 'ﾀﾝq', 'ｩ穩'):       # -12에서 글자로도 읽히는 숫자 표와 C++의 표
+            self.assertNotIn(ja, self.found.get('run', {}))
 
     def test_finds_sentences_made_only_of_wide_digits_letters_and_marks(self):
         for found in self.found.values():                       # 일본어 글자가 없어도 화면에 나오고, 언어마다 모양이 다르다
@@ -37,7 +39,7 @@ class Analyze(unittest.TestCase):
 
     def test_every_sentence_of_the_game_is_in_the_table(self):
         rows = {r.ja for r in tsv.load(STRINGS)}
-        self.assertEqual({b: [ja for ja in found if ja not in rows] for b, found in self.found.items()}, {'10': [], '03': []})
+        self.assertEqual({b: [ja for ja in found if ja not in rows] for b, found in self.found.items()}, {b: [] for b in self.found})
 
     def test_finds_dungeon_names_stored_in_place(self):
         slots = [f for f in self.found['10'].values() if f.in_place]
@@ -49,7 +51,8 @@ class Analyze(unittest.TestCase):
         self.assertEqual(len(locked), 85); self.assertEqual(sorted(locked), sorted(analyze.locked(EXE['03'])))
         self.assertLess({'空腹のため', '鉄獄から帰還', 'KING＆QUEEN', '「同じタイプのスタンド！」'}, set(locked))
         self.assertNotIn('ChangeWindowModeA', locked)                       # 함수 이름이다
-        self.assertEqual(set(locked) - {r.ja for r in tsv.load(STRINGS) if r.kind == 'data'}, set())
+        for b in self.found:
+            self.assertEqual(set(analyze.locked(EXE[b])) - {r.ja for r in tsv.load(STRINGS) if r.kind == 'data'}, set(), b)
 
 
 if __name__ == '__main__':
