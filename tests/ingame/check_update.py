@@ -1,11 +1,14 @@
 """게임 안의 업데이트: 타이틀에서 묻는 창, 받아 바꾸고 다시 켜기, 나중에, 끄기, 조용해야 할 때, 던전·집, 창마다의 모양.
-서버는 127.0.0.1의 시험 서버뿐이다(server.py). 인자로 시험 이름(flow, later, off, silent, join, away, tour)을 주면 그것만 한다.
+타이틀이 아닌 화면, 최소화, 언어를 바꾼 때, versions의 게임, 끝내지 못한 업데이트도 본다.
+서버는 127.0.0.1의 시험 서버뿐이다(server.py). 인자로 시험 이름(함수 이름)을 주면 그것만 한다.
 """
 import ctypes as C
 import ctypes.wintypes as W
 import datetime
+import hashlib
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -13,7 +16,7 @@ import traceback
 from pathlib import Path
 
 import server
-from harness import DIALOG_WINDOW, LANG_WINDOW, MENU, ROOT, VK, Check, Game, available, devenv, k32, parallel, sha256
+from harness import DIALOG_WINDOW, LANG_WINDOW, MENU, ROOT, SOURCES, VK, Check, Game, available, devenv, k32, parallel, sha256, u32
 
 check = Check()
 if not available('10'):
@@ -99,6 +102,30 @@ def ask(g):
     """F9 창의 맨 아랫줄 「지금 확인」. 위로 넘어가면 맨 아랫줄이다"""
     assert g.open_window(), 'F9 창이 뜨지 않는다'
     g.press(*['UP'] * (g.row() + 1), 'ENTER')
+
+
+def answer(s):
+    """붙들고 있던 update.txt를 다 보내고, 로더가 받을 틈을 둔다"""
+    s.go.set(); ok = s.served.wait(10); time.sleep(1); return ok
+
+
+def on_screen(w):
+    r = W.RECT(); u32.GetWindowRect(w, C.byref(r))
+    return r.left >= 0 and r.top >= 0 and r.right <= u32.GetSystemMetrics(0) and r.bottom <= u32.GetSystemMetrics(1)
+
+
+def minimise(g, game):
+    u32.ShowWindow(game, 6); return g.wait(lambda: u32.IsIconic(game), 5, 0.02)
+
+
+def restore(g, game):
+    u32.ShowWindow(game, 9); return g.wait(lambda: not u32.IsIconic(game), 5, 0.02)
+
+
+def toggle_checks(g):
+    """F9 창의 아래에서 둘째 줄 「업데이트 확인」"""
+    assert g.open_window(), 'F9 창이 뜨지 않는다'
+    g.press(*['UP'] * (g.row() + 2), 'ENTER', 'ESC'); g.closed()
 
 
 def first_row(g):
@@ -215,8 +242,7 @@ def away(lang):
     with serve(f'away-{lang}') as s, Game('10', f'update-away-{lang}', saves=SAVES, prepare=lambda d: s.point(d, lang)) as g:
         s.mode = 'hold'
         g.start().wait_menu().begin()
-        s.go.set()
-        check(logged(g, f'update: {s.version} is available'), f'{lang}: 조작하는 동안 대답이 왔다')
+        check(answer(s), f'{lang}: 조작하는 동안 대답이 왔다')
         check(quiet(g, 4) and moving(g), f'{lang}: 던전·집에서는 저절로 묻지 않는다')
         s.mode = 'ok'; ask(g)
         check(dialog(g, text['update_found']), f'{lang}: 「지금 확인」으로는 거기서도 묻는다')
@@ -232,6 +258,143 @@ def away(lang):
         g.shot(f'update-done-away-{other}', DIALOG_WINDOW)
         key(g, 'ENTER')
         check(closed(g) and g.quit() == 0, f'{lang}: 정상으로 끝난다')
+
+
+def minimised():
+    """최소화해 둔 동안에는 묻지 않고, 창은 화면 안에 뜬다"""
+    text = TEXT['ko']
+    with serve('minimised') as s, Game('10', 'update-min', prepare=lambda d: s.point(d)) as g:
+        s.mode = 'hold'
+        g.start().wait_menu(); game = g.window()
+        check(minimise(g, game) and answer(s), '최소화해 둔 채로 대답이 왔다')
+        check(quiet(g, 3), '최소화해 두면 묻지 않는다')
+        restore(g, game)
+        check(dialog(g, text['update_found']) and on_screen(g.window(DIALOG_WINDOW)), '다시 키우면 화면 안에서 묻는다')
+        key(g, 'DOWN', 'ENTER')
+        check(closed(g) and u32.IsWindowEnabled(game), '「나중에」 뒤에 게임을 그대로 쓴다')
+        minimise(g, game)
+        u32.PostMessageW(game, 0x100, VK['F9'], 1); u32.PostMessageW(game, 0x101, VK['F9'], 0xC0000001 - (1 << 32))      # 최소화한 창에는 누른 것처럼 넣는 수밖에 없다
+        check(g.wait(lambda: g.window(LANG_WINDOW), 5, 0.02) and on_screen(g.window(LANG_WINDOW)), '최소화한 채의 F9 창도 화면 안에 뜬다')
+        g.press('ESC'); g.wait(lambda: not g.window(LANG_WINDOW), 5, 0.02); restore(g, game)
+        ask(g); dialog(g, text['update_found']); window = g.window(DIALOG_WINDOW)
+        minimise(g, game); time.sleep(0.5); restore(g, game); time.sleep(0.5)
+        check(u32.IsWindowVisible(window) and on_screen(window), '창을 띄운 채 최소화했다가 되살려도 창이 보인다')
+        key(g, 'ESC')
+        check(closed(g) and u32.IsWindowEnabled(game) and g.quit() == 0, '닫으면 게임을 그대로 쓴다')
+
+
+def screens(build):
+    """타이틀 메뉴가 뒤에 그려져 있어도 세이브 고르기, 지우기, 불러오는 동안은 타이틀이 아니다"""
+    text, tag = TEXT['ko'], f'-{build}:'
+    with serve(f'screens-{build}') as s, Game(build, 'update-screens', saves=SAVES, prepare=lambda d: s.point(d)) as g:
+        s.mode = 'hold'
+
+        def title():
+            s.go.clear(); s.served.clear(); s.point(g.dir)
+            g.start()
+            if build == '03' and dialog(g, text['saves_done'], 10):          # -10 세이브를 이 버전 것으로 바꿨다는 창. 처음 켤 때만 뜬다
+                key(g, 'ENTER')
+            g.wait_menu()
+        for row, name in ((0, '세이브 고르기'), (1, '일기 지우기')):
+            title()
+            if row == 0:
+                line = re.findall(r'title screen number at ([0-9A-Fa-f]+)', g.log())
+                check(line and int(line[-1], 16) == g.base + g.addr['state'], f'{tag} 로더가 찾은 화면 번호의 자리가 맞다: {line}')
+            g.choose(row); time.sleep(1.0)
+            check(g.state() != MENU and answer(s), f'{tag} {name}에 있는 동안 대답이 왔다 (상태 {g.state()})')
+            check(quiet(g, 2), f'{tag} {name}에서는 묻지 않는다')
+            g.tap('X', gap=0.5)
+            check(dialog(g, text['update_found']), f'{tag} 타이틀로 돌아오면 묻는다')
+            key(g, 'ESC'); closed(g); g.quit()
+        title()
+        g.choose(0); time.sleep(1.0); g.tap('Z'); answer(s)
+        g.skip()
+        check(quiet(g, 2), f'{tag} 세이브를 불러오는 동안 온 대답으로 묻지 않는다')
+        s.mode = 'ok'; ask(g)
+        check(dialog(g, text['update_found']), f'{tag} 거기서는 「지금 확인」으로만 묻는다')
+        key(g, 'ENTER')
+        check(dialog(g, text['update_done'], 60) and not rows_move(g), f'{tag} 받아 바꾼 뒤에도 다시 켜기가 없다')
+        key(g, 'ENTER')
+        check(closed(g) and g.quit() == 0, f'{tag} 정상으로 끝난다')
+
+
+def language():
+    """대답이 온 뒤에 언어를 바꿔도 소식까지 그 언어로 보인다"""
+    with serve('language-en') as s, Game('10', 'update-en', prepare=lambda d: s.point(d, 'en')) as g:
+        g.start().wait_menu()
+        check(dialog(g, TEXT['en']['update_found']), '영어로 켠 게임이 묻는다')
+        want = g.shot(cls=DIALOG_WINDOW).tobytes(); key(g, 'ESC'); closed(g); g.quit()
+    with serve('language') as s, Game('10', 'update-switch', prepare=lambda d: s.point(d)) as g:
+        g.start()
+        check(s.served.wait(20) and g.wait(lambda: g.window() and g.frames() > 2, 20), '대답이 왔다')
+        time.sleep(0.5)
+        check(g.state() < MENU and g.speak('en'), f'타이틀 전에 영어로 바꾼다 (상태 {g.state()})')
+        g.wait_menu()
+        check(dialog(g, TEXT['en']['update_found']), '타이틀에서 묻는다')
+        g.shot('update-found-switched-en', DIALOG_WINDOW)
+        check(g.shot(cls=DIALOG_WINDOW).tobytes() == want, '소식까지 영어로 켠 게임의 창과 똑같다')
+        key(g, 'ESC')
+        check(closed(g) and g.quit() == 0, '정상으로 끝난다')
+
+
+def shelved():
+    """versions의 게임에서 업데이트하면 주 폴더와 그 폴더의 로더가 새것이 되고, 옛 로더는 남지 않는다"""
+    text = TEXT['ko']
+    sub = Path('versions') / '0.16-03 시험'
+
+    def prepare(d):
+        s.point(d); (d / sub).mkdir(parents=True)
+        for n in ('diavo.exe', 'data.dat'):
+            shutil.copyfile(SOURCES['03'] / n, d / sub / n)
+        shutil.copytree(SOURCES['03'] / 'data', d / sub / 'data')
+    with serve('shelved') as s, Game('10', 'update-shelved', prepare=prepare) as g:
+        exe = str(sub / 'diavo.exe')
+        g.start()
+        check(dialog(g, text['shelf_title']), '버전 창이 뜬다')
+        key(g, 'DOWN', 'ENTER')
+        g.follow(exe=exe, build='03').wait_menu()
+        check(dialog(g, text['update_found']), 'versions의 게임이 묻는다')
+        key(g, 'ENTER')
+        check(dialog(g, text['update_done'], 60), '받아 바꾼다')
+        key(g, 'ENTER')
+        g.follow(exe=exe, build='03').wait_menu()
+        check(first_row(g) == server.TITLE and quiet(g), '다시 켜면 새 번역이다')
+        same = [str(d) for d in (g.dir, g.dir / sub) if (d / 'winmm.dll').read_bytes() != s.files['winmm.dll']]
+        check(not same, f'두 폴더의 로더가 새것이다: {same}')
+        check(not (g.dir / sub / 'winmm.old').exists(), '다시 켠 뒤에는 옛 로더가 남지 않는다')
+        check(g.quit() == 0, '정상으로 끝난다')
+
+
+def switched_off():
+    """저절로 하는 확인이 끝나기 전에 꺼 버리면 묻지 않는다"""
+    with serve('switched-off') as s, Game('10', 'update-switched', prepare=lambda d: s.point(d)) as g:
+        s.mode = 'hold'
+        g.start().wait_menu()
+        toggle_checks(g)
+        check(answer(s) and quiet(g, 3), '확인을 꺼 두면 먼저 시작한 확인의 대답으로도 묻지 않는다')
+        toggle_checks(g)
+        check(dialog(g, TEXT['ko']['update_found']), '다시 켜면 받아 둔 대답으로 묻는다')
+        key(g, 'ESC')
+        check(closed(g) and g.quit() == 0, '정상으로 끝난다')
+
+
+def half_done():
+    """끊긴 업데이트는 번역을 읽기 전에 되돌린다"""
+    def prepare(d):
+        lang = d / 'diavo_lang'; run = lang / 'update' / '1'
+        for part in ('old', 'new'):
+            (run / part / 'diavo_lang').mkdir(parents=True)
+        original = (lang / 'ko.txt').read_bytes()
+        (run / 'old' / 'diavo_lang' / 'ko.txt').write_bytes(original); (d / 'ko.original').write_bytes(original)
+        (lang / 'ko.txt').chmod(0o666); (lang / 'ko.txt').write_bytes(original.replace('모험 떠나기'.encode(), server.TITLE.encode()))
+        (run / 'new' / 'diavo_lang' / 'version.txt').write_bytes(b'version: 2099.1.1\n')       # 마지막에 놓을 것이 남았다: 끝내지 못했다
+        (run / 'added').write_bytes(hashlib.sha256((lang / 'version.txt').read_bytes()).hexdigest().encode() + b'\n')
+    with Game('10', 'update-half', prepare=prepare) as g:
+        g.start().wait_menu()
+        check(first_row(g) == '모험 떠나기', f'반만 바뀐 번역은 읽히지 않는다: {first_row(g)}')
+        same = (g.dir / 'diavo_lang' / 'ko.txt').read_bytes() == (g.dir / 'ko.original').read_bytes()
+        check(same and not (g.dir / 'diavo_lang' / 'update').exists(), '옛 것으로 되돌리고 치운다')
+        check(g.quit() == 0, '정상으로 끝난다')
 
 
 def tour(build, lang):
@@ -302,9 +465,10 @@ def run(job):
         traceback.print_exc(); check(False, f'{job[0].__name__}{job[1:]}: 끝까지 가지 못했다')
 
 
-jobs = [(flow, '10', 'ko'), (later,), (off,), (silent,), (join,), (tour, '10', 'ko')]
+jobs = [(flow, '10', 'ko'), (later,), (off,), (silent,), (join,), (minimised,), (language,), (switched_off,), (half_done,), (tour, '10', 'ko')]
 jobs += [(flow, '03', 'ko'), (tour, '03', 'en')] * available('03')
-jobs += [(away, 'en')] * bool(SAVES)
+jobs += [(away, 'en'), (screens, '10')] * bool(SAVES)
+jobs += [(screens, '03'), (shelved,)] * bool(available('03') and SAVES)
 jobs = [j for j in jobs if len(sys.argv) < 2 or j[0].__name__ in sys.argv[1:]]
 parallel(run, jobs, int(os.environ.get('AT_ONCE', 3)))
 check.done()

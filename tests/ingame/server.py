@@ -69,7 +69,7 @@ class Server:
     ok, latest(깔린 것과 같은 버전), drop(대답 없이 끊는다), 404, sign(서명이 틀림), format(다른 형식), slow(압축 파일을 천천히),
     cut(압축 파일을 중간에 끊는다), tamper(압축 파일의 한 바이트가 다르다), hold(update.txt를 go를 켤 때까지 조금씩)"""
     def __init__(self, work):
-        self.mode, self.requests, self.go = 'ok', [], threading.Event()
+        self.mode, self.requests, self.go, self.served = 'ok', [], threading.Event(), threading.Event()     # served: update.txt를 다 보냈다
         outer = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
@@ -172,5 +172,7 @@ class Server:
                 h.wfile.write(body[:len(body) // 2]); h.close_connection = True
             else:
                 h.wfile.write(body)
+            if text:
+                self.served.set()
         except OSError:
             h.close_connection = True

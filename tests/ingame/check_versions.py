@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import server
-from harness import BOX, DIALOG_WINDOW, LANG_WINDOW, ROOT, SOURCES, VK, Check, Game, available, sha256
+from harness import BOX, DIALOG_WINDOW, LANG_WINDOW, ROOT, SOURCES, VK, Check, Game, available, devenv, sha256
 import analyze
 
 check = Check()
@@ -304,7 +304,28 @@ def unsupported_main_and_no_translations():
             g.dismiss(); g.wait_menu(); g.quit()
 
 
+def esc_leaves_other_saves():
+    """주 폴더의 세이브가 다른 버전의 것이어도, 버전 창에서 Esc를 누르면 손대지 않는다. 고르기 전에는 세이브를 바꾸지 않는다"""
+    if not devenv.SAVES.exists():
+        print('건너뜀: -10 세이브가 없음'); return
+    saves = {p.name: p for p in devenv.SAVES.glob('0*.dat')}
+    with Game('03', 'ver-esc', saves=saves, prepare=lambda d: copy_game('10', d / 'versions' / '0.16-10 시험')) as g:
+        files = lambda: {p.name: p.read_bytes() for p in g.dir.glob('0*.dat')}
+        before, kept = files(), g.dir / 'diavo_lang' / 'saves'
+        g.start()
+        check(wait_chooser(g) and g.title(DIALOG_WINDOW) == '버전 고르기', f'Esc: 버전 창이 먼저 뜬다 ({g.title(DIALOG_WINDOW)!r})')
+        press_dialog(g, 'ESC')
+        check(g.ended(15) == 0, 'Esc: 게임 없이 끝난다')
+        check(files() == before and not kept.exists(), f'Esc: 다른 버전의 세이브를 바꾸지도 남기지도 않는다 {[n for n in before if files().get(n) != before[n]]}')
+        g.start()                                                       # 주 게임을 고르면 그때 바꾼다
+        wait_chooser(g); press_dialog(g, 'ENTER')
+        check(g.wait(lambda: kept.exists(), 30, 0.05), '주 게임을 고르면 그때 세이브를 바꾼다')
+        time.sleep(0.5); press_dialog(g, 'ENTER'); g.wait_menu()
+        check(g.quit() == 0, '정상으로 끝난다')
+
+
 CASES = {
+    'esc': esc_leaves_other_saves,
     'main': main_and_other_full,
     'reverse': reverse_direction,
     'none': nothing_to_choose,
