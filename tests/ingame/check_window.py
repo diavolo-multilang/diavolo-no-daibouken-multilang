@@ -60,7 +60,7 @@ with Game('10', f'window-{os.getpid()}') as g:
     g.press('ESC'); g.closed()
 
     # ---- 글꼴과 효과음 글자: 언어 아래의 두 줄. 바꿔도 창은 열려 있다 ----
-    g.open_window(); check(height(g) == 44 + 28 * 3 + 13 + 28 * 3 + 42, f'한국어에서는 언어 셋 아래에 세 줄이 더 있다 (높이 {height(g)})')
+    g.open_window(); check(height(g) == 44 + 28 * 3 + 13 + 28 * 4 + 42, f'한국어에서는 언어 셋 아래에 네 줄이 더 있다 (높이 {height(g)})')
     seen = []
     for key in ('DOWN', 'DOWN', 'RIGHT', 'RIGHT', 'RIGHT', 'LEFT', 'ENTER', 'Z'):
         g.press(key); time.sleep(0.15); seen.append(saved(g).get('font', {}).get('ko')); g.shot(f'window-font-{len(seen)}', LANG_WINDOW)
@@ -91,9 +91,9 @@ with Game('10', f'window-{os.getpid()}') as g:
     time.sleep(0.5); g.shot('window-after-ja')
     check((g.state(), g.u32(g.addr['cursor'])) == (state, cursor), '창에서 누른 Enter가 게임 메뉴를 움직이지 않는다')
 
-    g.open_window(); g.shot('window-ja', LANG_WINDOW); check(height(g) == 44 + 28 * 3 + 13 + 28 + 42, '일본어에서는 언어 아래에 업데이트 확인만 있다'); g.press('RIGHT', 'LEFT', 'ENTER')
+    g.open_window(); g.shot('window-ja', LANG_WINDOW); check(height(g) == 44 + 28 * 3 + 13 + 28 * 2 + 42, '일본어에서는 언어 아래에 업데이트 확인과 지금 확인만 있다'); g.press('RIGHT', 'LEFT', 'ENTER')
     check(g.closed() and text(g) == '冒険に出る'.encode('cp932'), '처음 선택은 지금 언어다')
-    g.open_window(); g.press('DOWN', 'DOWN', 'Z')
+    g.open_window(); g.press('DOWN', 'DOWN', 'DOWN', 'Z')
     check(g.closed() and text(g) == b'Adventure', '맨 아랫줄에서 아래로 넘어가면 처음으로 돌아오고, 게임처럼 Z로도 고른다')
     g.open_window(); g.shot('window-en', LANG_WINDOW); g.press('ESC'); g.closed()
 

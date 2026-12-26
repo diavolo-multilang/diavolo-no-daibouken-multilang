@@ -1,8 +1,11 @@
 """게임 시험의 로더는 진짜 GitHub에 닿지 않아야 한다. 복사한 winmm.dll의 주소를 바꾸는 것(tests/ingame/server.py)"""
+import io
 import shutil
 import sys
 import tempfile
 import unittest
+import urllib.request
+import zipfile
 from pathlib import Path
 
 import common
@@ -58,6 +61,40 @@ class CutOff(unittest.TestCase):
         server.cut_off_all(self.dir)
         self.assertEqual((self.dir / 'winmm.dll').read_bytes(), b'MZ somebody else')
 
+
+class Releases(unittest.TestCase):
+    """새 판을 만들고 게임 폴더를 시험 서버로 돌리는 것"""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup); self.dir = Path(folder.name)
+        self.server = server.Server(self.dir / 'server'); self.addCleanup(self.server.close)
+        self.game = self.dir / 'game'; (self.game / 'diavo_lang').mkdir(parents=True); shutil.copyfile(DLL, self.game / 'winmm.dll')
+
+    def get(self, path):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        return opener.open(f'http://127.0.0.1:{self.server.port}{path}', timeout=10).read()
+
+    def test_the_new_loader_points_back_at_this_server(self):
+        # 업데이트를 깐 게임은 하네스가 손대기 전에 새 DLL을 올린다. 그 DLL이 GitHub를 가리키면 시험이 밖으로 나간다
+        with zipfile.ZipFile(io.BytesIO(self.server.package)) as z:
+            dll = z.read('winmm.dll')
+        self.assertEqual(server.source(dll)[:3], ('127.0.0.1', self.server.port, 0))
+        self.assertNotIn(GITHUB, dll); self.assertNotEqual(dll, DLL.read_bytes())
+
+    def test_point_turns_the_check_on_against_this_server_only(self):
+        self.server.point(self.game, 'en')
+        self.assertEqual(server.source((self.game / 'winmm.dll').read_bytes())[:4], ('127.0.0.1', self.server.port, 0, self.server.key))
+        self.assertEqual((self.game / 'diavo_lang' / 'settings.ini').read_bytes(), b'[loader]\r\nlanguage=en\r\n[update]\r\ncheck=on\r\n')
+
+    def test_point_fails_when_there_is_no_loader(self):
+        (self.game / 'winmm.dll').unlink()
+        with self.assertRaises(AssertionError):
+            self.server.point(self.game)
+
+    def test_answers_with_the_release_and_writes_down_each_request(self):
+        zip_path = f'/releases/download/{self.server.version}/{self.server.name}'
+        self.assertEqual(self.get('/releases/latest/download/update.txt'), self.server.update)
+        self.assertEqual(self.get(zip_path), self.server.package)
+        self.assertEqual(self.server.requests, ['/releases/latest/download/update.txt', zip_path])
 
 if __name__ == '__main__':
     unittest.main()

@@ -571,7 +571,7 @@ class Game:
                 self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
 
     def row(self, lang=None):
-        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴, 효과음 글자, 업데이트 확인이다"""
+        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴, 효과음 글자, 업데이트 확인, 지금 확인이다"""
         return (LANGS.index(lang or re.findall(r'language: (\w+)', self.log())[-1]) - 1) % len(LANGS)
 
     def speak(self, lang):
@@ -580,7 +580,7 @@ class Game:
         self.press(*['DOWN' if down > 0 else 'UP'] * abs(down), 'ENTER'); return self.closed()
 
     def toggle_effects(self):
-        """언어 창의 효과음 글자 줄(아래에서 둘째)에서 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
+        """언어 창의 효과음 글자 줄(아래에서 셋째)에서 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
         self.open_window(); self.press(*['DOWN'] * (len(LANGS) + 1 - self.row()), 'RIGHT', 'ESC'); return self.closed()
 
     def window_size(self):
