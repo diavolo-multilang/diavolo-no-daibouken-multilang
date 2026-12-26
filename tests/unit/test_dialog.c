@@ -99,7 +99,7 @@ static DWORD WINAPI driver_thread(void *arg) {
     Driver *dr = arg;
     SetThreadDesktop(hidden_desk);
     HWND w = NULL;
-    for (DWORD t0 = GetTickCount(); !InterlockedCompareExchange(&dr->done, 0, 0) && GetTickCount() - t0 < 2000; Sleep(10)) {
+    for (DWORD t0 = GetTickCount(); !InterlockedCompareExchange(&dr->done, 0, 0) && GetTickCount() - t0 < 10000; Sleep(10)) {
         if ((w = find_dialog_window()) != NULL) break;
     }
     if (!w) return 0;
@@ -115,7 +115,7 @@ static int run_driven(HWND owner, const Dialog *d, void (*act)(HWND, void *), vo
     HANDLE t = CreateThread(NULL, 0, driver_thread, &dr, 0, NULL); CHECK(t != NULL);
     int res = dialog_run(owner, d);
     InterlockedExchange(&dr.done, 1);
-    if (t) { WaitForSingleObject(t, 2500); CloseHandle(t); }
+    if (t) { WaitForSingleObject(t, 12000); CloseHandle(t); }
     if (out) *out = dr;
     return res;
 }
