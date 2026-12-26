@@ -1,6 +1,7 @@
 import ctypes as C
 import os
 import shutil
+import re
 import struct
 import subprocess
 import sys
@@ -43,6 +44,8 @@ class Dll(unittest.TestCase):
 
     def test_has_nothing_about_this_pc(self):
         data = DLL.read_bytes().lower()
+        address = re.search(r'L"(/[^"]+/releases/)"', (common.ROOT / 'loader/src/source.c').read_text(encoding='utf-8')).group(1)
+        data = data.replace(address.lower().encode('utf-16-le'), b'')       # 업데이트 주소에는 저장소 이름이 있다. GitHub에서는 폴더 이름도 그것이다
         for word in ('\\users\\', '/users/', Path.home().name, common.ROOT.name):
             for code in ('utf-8', 'utf-16-le'):
                 self.assertNotIn(word.lower().encode(code), data)
