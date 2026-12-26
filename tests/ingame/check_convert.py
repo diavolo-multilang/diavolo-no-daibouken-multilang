@@ -3,7 +3,8 @@
 같은 폴더에서 다시 바꾸면 백업 폴더가 하나 더 생긴다. 처음 켤 때는 언어 창이 먼저 뜬다.
 다른 버전에서 온 세이브는 여섯 짝을 모두 넣어 본다. -10과 -03은 서로 바꾸고, The Run(run)이 끼면 따로 옮긴다. 세이브는 원본 게임 셋이
 새 게임을 시작해 만든다. 옆 칸의 자기 세이브는 그대로 남아 불러진다.
-한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh, cross, both, stuck (없으면 모두)."""
+한 번에 한 게임만 켠다. 인수로 시험을 고른다: ten_to_three, three_to_ten, first_language, fresh, cross, both, stuck.
+인수가 없으면 앞의 넷만 한다. 뒤의 셋(The Run과 섞인 세이브)은 한 파일에서 다 하면 5분을 넘어 check_mixed.py가 한다."""
 import re
 import shutil
 import struct
@@ -427,15 +428,15 @@ def stuck(homes):
         check(g.quit() == 0, '못 옮김: 다시 켠 게임이 정상으로 끝난다')
 
 
-CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh', 'cross', 'both', 'stuck')
+MIXED = ('cross', 'both', 'stuck')
+CASES = ('ten_to_three', 'three_to_ten', 'first_language', 'fresh') + MIXED
 DUNGEON = ('ten_to_three', 'three_to_ten', 'first_language')          # 던전 세이브가 있어야 하는 시험
 
-if __name__ == '__main__':
+def main(cases):
     dungeon = {p.name: p for p in devenv.SAVES.glob('0*.dat')}
     if not (available('10') and available('03')):
         print('건너뜀: -10과 -03 원본 게임이 있어야 한다')
         sys.exit(0)
-    cases = sys.argv[1:] or list(CASES)
     if [c for c in cases if c not in CASES]:
         print(f'모르는 시험: {[c for c in cases if c not in CASES]}')
         sys.exit(2)
@@ -444,7 +445,7 @@ if __name__ == '__main__':
         cases = [c for c in cases if c not in DUNGEON]
     if not available('run'):
         print('건너뜀: The Run 원본 게임이 없다')
-        cases = [c for c in cases if c not in ('cross', 'both', 'stuck')]
+        cases = [c for c in cases if c not in MIXED]
     made = None
     if {'ten_to_three', 'three_to_ten'} & set(cases):
         made = ten_to_three(dungeon, reference(dungeon))        # 한 번만 돌리고, 결과를 three_to_ten에 넘긴다
@@ -455,7 +456,7 @@ if __name__ == '__main__':
             first_language(dungeon)
         elif case == 'fresh':
             fresh()
-    if {'cross', 'both', 'stuck'} & set(cases):
+    if set(MIXED) & set(cases):
         homes = home_saves(Path(tempfile.gettempdir()) / 'diavo-convert-home')
         for case in cases:
             if case == 'cross':
@@ -467,3 +468,7 @@ if __name__ == '__main__':
     for tag in ('03', '10', 'home'):
         shutil.rmtree(Path(tempfile.gettempdir()) / f'diavo-convert-{tag}', ignore_errors=True)
     check.done()
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:] or [c for c in CASES if c not in MIXED])

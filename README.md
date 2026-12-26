@@ -46,6 +46,7 @@
 
 | 版 | 主な変更 |
 |---|---|
+| [2026.12.7](../../releases/tag/2026.12.7) | The Run のセーブが 0.16-03・0.16-10 と混ざっても失われないようにしました。起動時に見分けて `diavo_lang\saves` に移し、画面で知らせます。変換できなかったときも知らせます。 |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12「The Run」に対応しました。ゲームのフォルダーか zip をドロップするだけで使える `Diavolo-Starter.exe` を加えました。日本語のご意見フォームを用意し、ライセンスを変更しました。 |
 | [2026.12.5](../../releases/tag/2026.12.5) | ゲームの中から翻訳を更新できるようになりました。初回起動時に言語を選ぶ画面が出ます。0.16-03 と 0.16-10 のセーブを引き継げます。`versions` フォルダーに入れた別の版を選んで起動できます。 |
 | [2026.12.4](../../releases/tag/2026.12.4) | 英語を追加しました。タイトルロゴやダンジョン名など、画像の中の文字も切り替わります。韓国語の効果音の文字と、3 種類の書体を選べるようになりました。 |
@@ -177,6 +178,7 @@
 
 | 배포판 | 주요 변경 |
 |---|---|
+| [2026.12.7](../../releases/tag/2026.12.7) | 더 런의 세이브가 0.16-03, 0.16-10과 섞여도 사라지지 않게 했습니다. 켤 때 알아보고 `diavo_lang\saves`로 옮긴 뒤 창으로 알립니다. 세이브를 바꾸지 못했을 때도 알려 줍니다. |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12 「더 런」을 지원합니다. 게임 폴더나 zip을 끌어다 놓기만 하면 되는 `Diavolo-Starter.exe`를 더했습니다. 일본어 의견 양식을 만들고 라이선스를 바꾸었습니다. |
 | [2026.12.5](../../releases/tag/2026.12.5) | 게임 안에서 번역을 업데이트할 수 있습니다. 처음 켤 때 언어를 고르는 창이 뜹니다. 0.16-03과 0.16-10의 세이브를 서로 이어 할 수 있습니다. `versions` 폴더에 넣은 다른 버전을 골라 켤 수 있습니다. |
 | [2026.12.4](../../releases/tag/2026.12.4) | 영어를 더했습니다. 타이틀 로고와 던전 이름 등 그림 속의 글자도 바뀝니다. 한국어 효과음 글자와 글꼴 3가지를 고를 수 있습니다. |
@@ -311,6 +313,7 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 
 | Release | Main changes |
 |---|---|
+| [2026.12.7](../../releases/tag/2026.12.7) | Saves of The Run are no longer lost when they get mixed with 0.16-03 or 0.16-10. They are recognised at the start, moved to `diavo_lang\saves`, and a window tells you. You are also told when a save could not be converted. |
 | [2026.12.6](../../releases/tag/2026.12.6) | Support for 0.16-12 "The Run". `Diavolo-Starter.exe` was added: just drop your game folder or zip onto it. There are Japanese feedback forms now, and the license has changed. |
 | [2026.12.5](../../releases/tag/2026.12.5) | The translation can be updated inside the game. A window asks for the language at the first start. Saves carry over between 0.16-03 and 0.16-10. Other versions in the `versions` folder can be chosen at the start. |
 | [2026.12.4](../../releases/tag/2026.12.4) | English was added. Words inside pictures, such as the title logo and dungeon names, change too. Korean sound effect lettering and three Korean fonts can be chosen. |

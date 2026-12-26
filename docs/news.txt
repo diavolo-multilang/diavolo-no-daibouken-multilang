@@ -1,13 +1,10 @@
-version: 2026.12.6
-ko: 0.16-12 「더 런」을 번역했습니다.
-ko: 게임 폴더를 놓기만 하면 되는 도우미가 생겼습니다.
-ko: 더 런의 세이브는 다른 버전과 섞지 마세요.
+version: 2026.12.7
+ko: 버전이 다른 세이브가 섞여도 사라지지 않습니다.
+ko: 켤 때 알아보고 따로 옮긴 뒤 알려 줍니다.
 ko: 어색한 문장은 GitHub에 알려 주세요.
-en: 0.16-12 "The Run" is now translated.
-en: A helper installs the game from a dropped folder.
-en: Do not mix saves of The Run with other versions.
+en: Mixing saves of different versions is safe now.
+en: They are moved aside at the start and you are told.
 en: Please report awkward lines on GitHub.
-ja: 0.16-12「The Run」に対応しました。
-ja: フォルダーを置くだけの導入ツールができました。
-ja: The Runのセーブは他の版と混ぜないでください。
+ja: 違う版のセーブが混ざっても失われません。
+ja: 起動時に見分けて別の場所に移し、お知らせします。
 ja: 不自然な文はGitHubでお知らせください。
