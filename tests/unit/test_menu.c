@@ -103,7 +103,7 @@ static void keeps_the_rows_without_the_screen_number(void) {
     for (int i = 0; i < 2; i++) {
         wchar_t name[32], path[600], temp[MAX_PATH], copy[MAX_PATH];
         swprintf(name, 32, L"DIAVO_EXE_%S", BUILDS[i].build);
-        if (!GetEnvironmentVariableW(name, path, 600)) continue;
+        if (!GetEnvironmentVariableW(name, path, 600) || GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) { printf("  건너뜀: 원본 %s 없음\n", BUILDS[i].build); continue; }
         GetTempPathW(MAX_PATH, temp); GetTempFileNameW(temp, L"dia", 0, copy);
         unsigned char *m = CopyFileW(path, copy, FALSE) ? (unsigned char *)LoadLibraryExW(copy, NULL, DONT_RESOLVE_DLL_REFERENCES) : NULL;
         Image im; CHECK(m && image_open(&im, m)); if (!m) continue;
